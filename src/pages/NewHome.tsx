@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
+import lottie from 'lottie-web';
 import { useProjects } from '../contexts/ProjectContext';
 import { getRoute } from '../utils/routes';
 
@@ -336,36 +337,52 @@ function HeroSection() {
    FULLWIDTH CARD SECTION
    ============================================================ */
 
-function ScrollTriggeredVideo({
-  videoSrc,
+function ScrollTriggeredAnimation({
+  animationSrc,
   imageSrc,
   imageAlt,
 }: {
-  videoSrc: string;
+  animationSrc: string;
   imageSrc?: string;
   imageAlt: string;
 }) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [hasPlayed, setHasPlayed] = useState(false);
-  const [videoFailed, setVideoFailed] = useState(false);
+  const animationRef = useRef<HTMLDivElement>(null);
+  const [animationFailed, setAnimationFailed] = useState(false);
 
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video || hasPlayed || videoFailed) return;
+    const container = animationRef.current;
+    if (!container || animationFailed) return;
 
+    let isVisible = false;
+    const animation = lottie.loadAnimation({
+      container,
+      renderer: 'svg',
+      loop: false,
+      autoplay: false,
+      path: animationSrc,
+      rendererSettings: {
+        preserveAspectRatio: 'xMidYMid meet',
+      },
+    });
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const updatePlayback = () => {
+      if (motionQuery.matches) {
+        animation.goToAndStop(0, true);
+      } else if (isVisible) {
+        animation.play();
+      } else {
+        animation.pause();
+      }
+    };
+    const handleAnimationFailure = () => {
+      console.error(`Unable to load animation: ${animationSrc}`);
+      setAnimationFailed(true);
+    };
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
-          // Déclenche la lecture dès que la vidéo apparaît à l'écran
-          if (entry.isIntersecting && !hasPlayed) {
-            video
-              .play()
-              .then(() => {
-                setHasPlayed(true);
-              })
-              .catch(() => {});
-          }
-        });
+        isVisible = entries.some((entry) => entry.isIntersecting);
+        updatePlayback();
       },
       {
         threshold: 0.25,
@@ -373,11 +390,20 @@ function ScrollTriggeredVideo({
       }
     );
 
-    observer.observe(video);
-    return () => observer.disconnect();
-  }, [hasPlayed, videoFailed]);
+    observer.observe(container);
+    animation.addEventListener('data_ready', updatePlayback);
+    animation.addEventListener('data_failed', handleAnimationFailure);
+    motionQuery.addEventListener('change', updatePlayback);
+    return () => {
+      observer.disconnect();
+      animation.removeEventListener('data_ready', updatePlayback);
+      animation.removeEventListener('data_failed', handleAnimationFailure);
+      motionQuery.removeEventListener('change', updatePlayback);
+      animation.destroy();
+    };
+  }, [animationSrc, animationFailed]);
 
-  if (videoFailed && imageSrc) {
+  if (animationFailed && imageSrc) {
     return (
       <img
         src={imageSrc}
@@ -390,35 +416,20 @@ function ScrollTriggeredVideo({
   }
 
   return (
-    <video
-      ref={videoRef}
-      muted
-      playsInline
-      preload="metadata"
-      poster={imageSrc}
+    <div
+      ref={animationRef}
+      role="img"
       aria-label={imageAlt}
-      onError={() => setVideoFailed(true)}
       style={{ backgroundColor: '#F8FAFC' }}
       className="w-full h-full object-contain object-center transition-transform duration-700 ease-out group-hover:scale-105"
-    >
-      <source src={videoSrc} type="video/webm" />
-      {imageSrc && (
-        <img
-          src={imageSrc}
-          alt={imageAlt}
-          width="1600"
-          height="900"
-          className="w-full h-full object-contain object-center"
-        />
-      )}
-    </video>
+    />
   );
 }
 
 function FullwidthCardSection({
   to,
   imageSrc,
-  videoSrc,
+  animationSrc,
   imageAlt,
   title,
   description,
@@ -426,7 +437,7 @@ function FullwidthCardSection({
 }: {
   to: string;
   imageSrc?: string;
-  videoSrc?: string;
+  animationSrc?: string;
   imageAlt: string;
   title: string;
   description: string;
@@ -452,9 +463,9 @@ function FullwidthCardSection({
           </div>
 
           <div className="relative w-full h-[210px] sm:h-[250px] md:h-[270px] bg-[#F8FAFC] overflow-hidden mt-3 mb-4 flex items-center justify-center">
-            {videoSrc ? (
-              <ScrollTriggeredVideo
-                videoSrc={videoSrc}
+            {animationSrc ? (
+              <ScrollTriggeredAnimation
+                animationSrc={animationSrc}
                 imageSrc={imageSrc}
                 imageAlt={imageAlt}
               />
@@ -552,7 +563,7 @@ function LearnSection() {
   return (
     <FullwidthCardSection
       to={getRoute.apprendre()}
-      videoSrc="/mideessi_learn.webm"
+      animationSrc="/mideessi_learn_animation.json"
       imageSrc="/mideessi_learn.webp"
       imageAlt="Animation d’apprentissage numérique MIDEESSI"
       title="Formations et Livres"
@@ -570,6 +581,7 @@ function LabsSection() {
   return (
     <FullwidthCardSection
       to={getRoute.laboratoire()}
+      animationSrc="/mideessi_labs_animation.json"
       imageSrc="/mideessi_labs.webp"
       imageAlt="Illustration MIDEESSI Labs"
       title="Nos Innovations Maison"

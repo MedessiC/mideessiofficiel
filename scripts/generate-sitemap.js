@@ -5,7 +5,6 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { createClient } from '@supabase/supabase-js';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -15,9 +14,6 @@ const __dirname = path.dirname(__filename);
 
 const disableSupabase = ['DISABLE_SUPABASE', 'SUPABASE_DISABLED', 'VITE_DISABLE_SUPABASE'].some((key) => String(process.env[key] || '').toLowerCase() === 'true');
 const hasSupabaseConfig = Boolean(process.env.VITE_SUPABASE_URL && process.env.VITE_SUPABASE_ANON_KEY);
-const supabase = !disableSupabase && hasSupabaseConfig
-  ? createClient(process.env.VITE_SUPABASE_URL, process.env.VITE_SUPABASE_ANON_KEY)
-  : null;
 
 const BASE_URL = 'https://mideessi.com';
 
@@ -86,19 +82,33 @@ async function generateSitemap() {
   console.log('🗺️  Génération du sitemap MIDEESSI.com\n');
 
   try {
-    if (!supabase) {
+    if (disableSupabase || !hasSupabaseConfig) {
       console.warn('⚠️ Supabase non configuré: génération du sitemap ignorée.');
       return;
     }
 
-    // Récupérer les articles
-    const { data: posts, error } = await supabase
-      .from('blog_posts')
-      .select('slug, updated_at, published_at, is_featured, views, title')
-      .eq('is_published', true)
-      .order('published_at', { ascending: false });
+    const supabaseUrl = new URL('/rest/v1/blog_posts', process.env.VITE_SUPABASE_URL);
+    supabaseUrl.search = new URLSearchParams({
+      select: 'slug,updated_at,published_at,is_featured,views,title',
+      is_published: 'eq.true',
+      order: 'published_at.desc',
+    }).toString();
+    const response = await fetch(supabaseUrl, {
+      headers: {
+        apikey: process.env.VITE_SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${process.env.VITE_SUPABASE_ANON_KEY}`,
+      },
+      signal: AbortSignal.timeout(10000),
+    });
 
-    if (error) throw error;
+    if (!response.ok) {
+      throw new Error(`Supabase request failed with status ${response.status}`);
+    }
+
+    const posts = await response.json();
+    if (!Array.isArray(posts)) {
+      throw new Error('Supabase returned an invalid posts response');
+    }
     
     console.log(`✅ ${posts?.length || 0} articles récupérés\n`);
 
