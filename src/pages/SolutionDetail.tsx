@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import lottie from 'lottie-web';
 import SEO from '../components/SEO';
 import { useProjects } from '../contexts/ProjectContext';
 import { getRoute } from '../utils/routes';
@@ -10,6 +11,7 @@ type ProductDefinition = {
   headline: string;
   subtitle: string;
   image: string;
+  animation?: string;
   price: string;
   accessPrice: string;
   accessInstallment: string;
@@ -25,6 +27,7 @@ const siteVitrineProduct: ProductDefinition = {
   headline: 'Le site qui vous présente au monde.',
   subtitle: 'Un site vitrine pour être trouvé facilement, n\'importe où dans le monde par n\'importe qui.',
   image: 'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1200&q=80',
+  animation: '/site_vitrine_animation.json',
   price: '75 000 FCFA',
   accessPrice: '26 000 FCFA',
   accessInstallment: '× 3 mois',
@@ -36,6 +39,44 @@ const siteVitrineProduct: ProductDefinition = {
     { name: 'Application Mobile', description: 'Vos services directement sur smartphone.', href: '/solution/siteweb/application-mobile' },
   ],
 };
+
+function ProductAnimation({ src, alt, fallbackImage }: { src: string; alt: string; fallbackImage: string }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [animationFailed, setAnimationFailed] = useState(false);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || animationFailed) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const animation = lottie.loadAnimation({
+      container,
+      renderer: 'svg',
+      loop: false,
+      autoplay: !prefersReducedMotion,
+      path: src,
+      rendererSettings: {
+        preserveAspectRatio: 'xMidYMid meet',
+      },
+    });
+    const handleAnimationFailure = () => {
+      console.error(`Unable to load animation: ${src}`);
+      setAnimationFailed(true);
+    };
+
+    animation.addEventListener('data_failed', handleAnimationFailure);
+    return () => {
+      animation.removeEventListener('data_failed', handleAnimationFailure);
+      animation.destroy();
+    };
+  }, [animationFailed, src]);
+
+  if (animationFailed) {
+    return <img src={fallbackImage} alt={alt} className="h-full w-full rounded-[28px] object-cover" />;
+  }
+
+  return <div ref={containerRef} role="img" aria-label={alt} className="h-full w-full" />;
+}
 
 const siteECommerceProduct: ProductDefinition = {
   name: 'Site E-Commerce',
@@ -358,10 +399,20 @@ const SolutionDetail = () => {
           </div>
 
           {/* Interactive Mockup Frame */}
-          <div className="relative min-h-[300px]">
+          <div className="relative flex min-h-[440px] items-center justify-center">
             <div className={`absolute left-[-18px] top-8 h-[220px] w-[220px] rounded-[28px] ${isDark ? 'bg-indigo-900/30' : 'bg-[#eef0f8]'} blur-2xl`} />
             <div className={`absolute right-0 top-3 h-[220px] w-[220px] rounded-[28px] ${isDark ? 'bg-amber-900/20' : 'bg-[#ece9e4]'} blur-2xl`} />
 
+            {product.animation ? (
+              <div className="relative h-[440px] w-full max-w-[560px]">
+                <ProductAnimation
+                  src={product.animation}
+                  alt="Animation de présentation d’un site vitrine"
+                  fallbackImage={product.image}
+                />
+              </div>
+            ) : (
+              <>
             <div className={`relative mx-auto -mt-10 h-[260px] w-[68%] max-w-[510px] rounded-[28px] border-[3px] ${
               isDark ? 'border-slate-700 bg-[#0F172A] shadow-2xl' : 'border-[#191970]/20 bg-white shadow-[0_20px_40px_rgba(25,25,112,0.08)]'
             }`}>
@@ -403,6 +454,8 @@ const SolutionDetail = () => {
                 <div className={`mt-3 h-10 rounded-[10px] ${isDark ? 'bg-[#FFD700]/30' : 'bg-[#191970]/10'}`} />
               </div>
             </div>
+              </>
+            )}
           </div>
         </div>
 
