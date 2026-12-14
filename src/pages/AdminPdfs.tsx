@@ -22,6 +22,7 @@ type Book = {
   author: string;
   cover_color: string;
   cover_image: string;
+  back_cover_image?: string;
   article_url: string;
   buy_url: string;
   pdf_url: string;
@@ -54,9 +55,9 @@ type Toast = { id: string; type: 'success' | 'error'; message: string };
 type FormStep = 'infos' | 'fichiers' | 'apparence' | 'quiz' | 'recap';
 
 const EMPTY_BOOK: Book = {
-  id: null, title: '', category: 'mobile', description: '',
-  price: 1000, author: 'MIDEESSI Team', cover_color: 'from-blue-500 to-blue-700',
-  cover_image: '', article_url: '', buy_url: '', pdf_url: '',
+  id: null, title: '', category: 'Cybersécurité', description: '',
+  price: 0, author: 'MIDEESSI Learn', cover_color: 'from-[#191970] to-[#2d2daa]',
+  cover_image: '', back_cover_image: '', article_url: '', buy_url: '', pdf_url: '',
   week_added: new Date().toLocaleDateString('fr-FR', { year: 'numeric', month: 'long', day: 'numeric' }),
   is_new: true, is_bestseller: false, rating: 4.5, students: 0, pages: 50, level: 'Débutant'
 };
@@ -68,9 +69,12 @@ const EMPTY_QUIZ: QuizDraft = {
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const CATEGORIES = [
-  { id: 'mobile', name: 'Mobile' }, { id: 'cybersec', name: 'Cybersec' },
-  { id: 'webdev', name: 'Web Dev' }, { id: 'design', name: 'Design' },
-  { id: 'business', name: 'Business' }, { id: 'data', name: 'Data & IA' },
+  { id: 'Cybersécurité', name: 'Cybersécurité' },
+  { id: 'Développement', name: 'Développement' },
+  { id: 'Design', name: 'Design' },
+  { id: 'Entrepreneuriat', name: 'Entrepreneuriat' },
+  { id: 'Data & IA', name: 'Data & IA' },
+  { id: 'Mobile', name: 'Mobile' },
 ];
 
 const COVER_COLORS = [
@@ -386,7 +390,8 @@ export default function AdminPdfs() {
       const payload = {
         title: formData.title, category: formData.category, description: formData.description,
         price: formData.price, author: formData.author, cover_color: formData.cover_color,
-        cover_image: coverImageUrl, article_url: formData.article_url, buy_url: formData.buy_url,
+        cover_image: coverImageUrl, back_cover_image: formData.back_cover_image || '',
+        article_url: formData.article_url, buy_url: formData.buy_url,
         pdf_url: pdfUrl, week_added: formData.week_added, is_new: formData.is_new,
         is_bestseller: formData.is_bestseller, rating: formData.rating,
         students: formData.students, pages: formData.pages, level: formData.level,
@@ -960,6 +965,19 @@ export default function AdminPdfs() {
                 {uploadProgress && uploadProgress.cover > 0 && (
                   <ProgressBar label="Upload couverture..." value={uploadProgress.cover} color="bg-[var(--brand-gold)]" />
                 )}
+
+                <div className="mt-4 pt-4 border-t border-white/10">
+                  <label className="text-[11px] font-semibold text-gray-300 block mb-1.5">
+                    4e de couverture / dernière page (optionnel, URL pour aperçu 3D)
+                  </label>
+                  <input
+                    type="url"
+                    value={formData.back_cover_image || ''}
+                    onChange={e => setFormData({ ...formData, back_cover_image: e.target.value })}
+                    className={`${INPUT_CLS} text-xs`}
+                    placeholder="https://..."
+                  />
+                </div>
               </FormSection>
             </div>
           )}

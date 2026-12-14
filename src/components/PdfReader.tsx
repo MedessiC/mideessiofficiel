@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import {
-  X, Download, ExternalLink, ChevronLeft, ChevronRight,
+  X, Download, ChevronLeft, ChevronRight,
   ZoomIn, ZoomOut, Maximize2, Minimize2, RotateCw, BookOpen, Loader2,
-  BookOpenCheck, Layers, Eye, Sun, Moon, Lock, LogIn, Sparkles
+  BookOpenCheck, Layers, Eye, Sun, Moon, Lock
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
@@ -471,9 +471,11 @@ export default function PdfReader({ pdfUrl, title = 'Lecture du PDF', modal = fa
 
       const loadPromise = (async () => {
         try {
-          const pdfjs = await import('pdfjs-dist/legacy/build/pdf');
-          // @ts-ignore
-          pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/legacy/build/pdf.worker.min.js', import.meta.url).toString();
+          const pdfjsModule: any = await import('pdfjs-dist/legacy/build/pdf');
+          const pdfjs = pdfjsModule?.GlobalWorkerOptions ? pdfjsModule : (pdfjsModule?.default || pdfjsModule);
+          if (pdfjs?.GlobalWorkerOptions) {
+            pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/legacy/build/pdf.worker.min.js', import.meta.url).toString();
+          }
 
           const cachedBytes = loadPdfFromSessionCache(urlToFetch);
           const persistedBytes = cachedBytes || await loadPdfFromPersistentCache(urlToFetch);
@@ -1209,9 +1211,12 @@ export default function PdfReader({ pdfUrl, title = 'Lecture du PDF', modal = fa
         {/* Left */}
         <div className="flex items-center gap-1.5">
           {requiresAuth && (
-            <div className="flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-500/10 px-2.5 py-1 text-[10px] font-semibold text-amber-300">
+            <div
+              className="flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-200"
+              title={`Aperçu libre jusqu'à la page ${MAX_FREE_PDF_PAGES}. Compte gratuit requis pour débloquer l'intégralité du livre.`}
+            >
               <Lock className="h-3.5 w-3.5" />
-              Connexion requise
+              Aperçu libre ({MAX_FREE_PDF_PAGES} p.) · Compte gratuit
             </div>
           )}
           {readerMode === 'page' && (

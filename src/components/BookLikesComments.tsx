@@ -419,7 +419,10 @@ export default function BookLikesComments({ bookId, bookTitle }: BookLikesCommen
 
       {/* Comments Section */}
       <div className="space-y-6">
-        <h3 className="text-2xl font-bold text-slate-900 dark:text-white font-poppins flex items-center gap-2">
+        <h3
+          className="font-bold text-slate-900 dark:text-white font-poppins flex items-center gap-2"
+          style={{ fontSize: 'clamp(20px, 2.5vw, 26px)', lineHeight: 1.2, letterSpacing: '-0.015em' }}
+        >
           <MessageCircle size={24} />
           Avis et commentaires ({comments.filter((comment) => comment.parent_id === null).length})
         </h3>

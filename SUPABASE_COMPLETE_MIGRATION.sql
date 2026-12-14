@@ -330,6 +330,8 @@ CREATE TABLE IF NOT EXISTS public.books (
   author TEXT DEFAULT 'MIDEESSI Team',
   cover_color TEXT DEFAULT 'from-blue-500 to-blue-700',
   cover_image TEXT DEFAULT '',
+  back_cover_image TEXT DEFAULT '',
+  chapters JSONB DEFAULT '[]'::jsonb,
   article_url TEXT DEFAULT '',
   buy_url TEXT DEFAULT '',
   pdf_url TEXT DEFAULT '',
@@ -2844,6 +2846,8 @@ CREATE TABLE IF NOT EXISTS books (
   author TEXT DEFAULT 'MIDEESSI Team',
   cover_color TEXT DEFAULT 'from-blue-500 to-blue-700',
   cover_image TEXT DEFAULT '',
+  back_cover_image TEXT DEFAULT '',
+  chapters JSONB DEFAULT '[]'::jsonb,
   article_url TEXT DEFAULT '',
   buy_url TEXT DEFAULT '',
   pdf_url TEXT DEFAULT '',
@@ -4215,4 +4219,8 @@ DROP TRIGGER IF EXISTS trg_sync_calendrier_editorial_fields ON public.calendrier
 CREATE TRIGGER trg_sync_calendrier_editorial_fields
   BEFORE INSERT OR UPDATE ON public.calendrier_editorial
   FOR EACH ROW EXECUTE FUNCTION public.sync_calendrier_editorial_fields();
+
+-- 8e. Livres : 4e de couverture & sommaire des chapitres (sync 20260822_005)
+ALTER TABLE public.books ADD COLUMN IF NOT EXISTS back_cover_image TEXT DEFAULT '';
+ALTER TABLE public.books ADD COLUMN IF NOT EXISTS chapters JSONB DEFAULT '[]'::jsonb;
 

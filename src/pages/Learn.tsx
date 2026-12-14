@@ -1,30 +1,15 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { BookOpen, Search, Star, ArrowRight, CheckCircle2, Clock, CreditCard, X, Sparkles } from 'lucide-react';
+import { Search, ArrowRight, CheckCircle2, Clock, CreditCard, X, Sparkles } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import SEO from '../components/SEO';
+import Bookcase3DShelves from '../components/Bookcase3DShelves';
+import { type BookRecord } from '../utils/bookMeta';
 
 /* ============================================================
    TYPES
    ============================================================ */
-interface Book {
-  id: string;
-  title: string;
-  description: string;
-  category?: string;
-  price?: string | number;
-  rating?: number;
-  views?: number;
-  students?: number;
-  pages?: number;
-  level?: string;
-  is_new?: boolean;
-  is_bestseller?: boolean;
-  cover_image?: string;
-  cover_color?: string;
-  article_url?: string;
-  buy_url?: string;
-}
+type Book = BookRecord;
 
 interface Course {
   id: string;
@@ -79,7 +64,7 @@ const Learn = () => {
     fetchFormations();
   }, []);
 
-  /* Scroll-reveal — identique à NewHome */
+  /* Scroll-reveal — ré-observe lors des changements d'onglet ou de chargement */
   useEffect(() => {
     const revealItems = document.querySelectorAll('[data-scroll-reveal]');
     if (!revealItems.length) return;
@@ -89,11 +74,11 @@ const Learn = () => {
           if (entry.isIntersecting) entry.target.classList.add('is-visible');
         });
       },
-      { threshold: 0.12, rootMargin: '0px 0px -20px 0px' }
+      { threshold: 0.05, rootMargin: '0px 0px -10px 0px' }
     );
     revealItems.forEach((item) => observer.observe(item));
     return () => observer.disconnect();
-  }, []);
+  }, [activeTab, loading, books.length, courses.length]);
 
   const location = useLocation();
 
@@ -158,16 +143,6 @@ const Learn = () => {
       c.title.toLowerCase().includes(q) ||
       (c.description || '').toLowerCase().includes(q) ||
       (c.category || '').toLowerCase().includes(q)
-    );
-  });
-
-  const filteredBooks = books.filter((b) => {
-    if (!searchQuery) return true;
-    const q = searchQuery.toLowerCase();
-    return (
-      (b.title || '').toLowerCase().includes(q) ||
-      (b.description || '').toLowerCase().includes(q) ||
-      (b.category || '').toLowerCase().includes(q)
     );
   });
 
@@ -532,110 +507,18 @@ const Learn = () => {
             ═══════════════════════════════════════════════ */}
         {activeTab === 'livres' && (
           <section
-            data-scroll-reveal
             style={{
-              backgroundColor: '#FAFAFA',
-              paddingTop: 'clamp(30px, 4vh, 52px)',
-              paddingBottom: 'clamp(30px, 4vh, 52px)',
+              backgroundColor: '#FFFFFF',
+              paddingTop: 'clamp(28px, 4vh, 44px)',
+              paddingBottom: 'clamp(44px, 6vh, 72px)',
             }}
           >
             <div className="max-w-[1200px] mx-auto px-6 lg:px-12">
-              <h2
-                className="font-bold mb-6"
-                style={{
-                  fontSize: 'clamp(20px, 3vw, 28px)',
-                  color: '#111827',
-                  letterSpacing: '-0.02em',
-                }}
-              >
-                Bibliothèque
-              </h2>
-
-              {loading ? (
-                <div className="py-20 text-center">
-                  <p className="text-sm font-medium" style={{ color: '#6B7280' }}>
-                    Chargement des contenus MIDEESSI Learn...
-                  </p>
-                </div>
-              ) : filteredBooks.length === 0 ? (
-                <div className="py-20 text-center bg-white rounded-2xl border border-[#E5E7EB] p-12">
-                  <BookOpen size={40} className="mx-auto mb-4" style={{ color: '#6B7280' }} />
-                  <h3 className="text-lg font-semibold mb-2" style={{ color: '#191970' }}>
-                    Aucun PDF trouvé
-                  </h3>
-                  <p className="text-sm" style={{ color: '#4B5563' }}>
-                    {searchQuery ? 'Essayez un autre mot-clé' : 'De nouveaux contenus seront ajoutés très prochainement.'}
-                  </p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 justify-items-center">
-                  {filteredBooks.map((book) => (
-                    <div
-                      key={book.id}
-                      className="group w-full max-w-[420px] rounded-2xl overflow-hidden border border-[#E5E7EB] flex flex-col transition-all duration-200"
-                      style={{
-                        boxShadow: '0 4px 16px rgba(15,23,42,0.06)',
-                        backgroundColor: 'var(--bg-card)',
-                        minHeight: '420px',
-                      }}
-                      onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.borderColor = '#191970'; }}
-                      onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.borderColor = '#E5E7EB'; }}
-                    >
-                      {/* Cover */}
-                      <div className="h-52 relative overflow-hidden" style={{ backgroundColor: 'var(--bg-surface)' }}>
-                        {book.cover_image ? (
-                          <img
-                            src={book.cover_image}
-                            alt={book.title}
-                            loading="lazy"
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center bg-[#191970]/5">
-                            <BookOpen size={48} style={{ color: '#191970' }} />
-                          </div>
-                        )}
-                        {book.category && (
-                          <span className="absolute top-3 left-3 bg-[#191970] text-[#FAFAFA] text-[10px] font-semibold uppercase tracking-[0.1em] px-2.5 py-1 rounded-md">
-                            {book.category}
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Body */}
-                      <div className="p-6 flex flex-col flex-1 justify-between">
-                        <div>
-                          <h3 className="font-bold text-base mb-2 line-clamp-2" style={{ color: '#191970', letterSpacing: '-0.01em' }}>
-                            {book.title}
-                          </h3>
-                          <p className="text-xs leading-relaxed line-clamp-3 mb-6" style={{ color: '#4B5563' }}>
-                            {book.description}
-                          </p>
-                        </div>
-                        <div>
-                          <div className="flex items-center justify-between pt-4 border-t border-[#E5E7EB] mb-4">
-                            <div className="flex items-center gap-1 text-xs" style={{ color: '#6B7280' }}>
-                              <Star size={14} className="fill-[#FFD700] text-[#FFD700]" />
-                              <span className="font-semibold text-[#111111]">{book.rating || 4.8}</span>
-                            </div>
-                            <span className="font-bold text-lg" style={{ color: '#191970' }}>
-                              {book.price === 0 || book.price === '0' ? 'Gratuit' : `${book.price || '1 000'} FCFA`}
-                            </span>
-                          </div>
-                          <Link
-                            to={`/library/${book.id}`}
-                            className="flex items-center justify-center gap-2 w-full rounded-xl py-2.5 text-xs font-medium transition-all hover:opacity-90"
-                            style={{ backgroundColor: '#191970', color: '#FAFAFA' }}
-                          >
-                            Consulter la fiche
-                            <ArrowRight size={14} />
-                          </Link>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
+              <Bookcase3DShelves
+                books={books}
+                loading={loading}
+                externalSearchQuery={searchQuery}
+              />
             </div>
           </section>
         )}
