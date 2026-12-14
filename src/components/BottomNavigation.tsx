@@ -131,6 +131,10 @@ const BottomNavigation = () => {
   const location = useLocation();
   const { bottomNavHidden, setBottomNavHidden } = useNavigation();
 
+  // Masquer la barre flottante mobile sur les fiches livres et lecteurs PDF
+  // pour laisser toute la place aux boutons Lire / Acheter sans chevauchement.
+  const isBookFocusRoute = /^\/(librairies|librairie|library)\/[^/]+/.test(location.pathname);
+
   const [hidden, setHidden] = useState(() => {
     if (typeof window !== 'undefined' && window.matchMedia('(min-width: 768px) and (max-width: 1023px)').matches) {
       return true;
@@ -164,10 +168,19 @@ const BottomNavigation = () => {
     return () => window.clearTimeout(timer);
   }, [hidden]);
 
-  const isActive = (href: string) =>
-    href === '/'
-      ? location.pathname === '/'
-      : location.pathname === href || location.pathname.startsWith(href + '/');
+  const isActive = (href: string) => {
+    if (href === '/') return location.pathname === '/';
+    if (href === getRoute.apprendre()) {
+      return (
+        location.pathname === href ||
+        location.pathname.startsWith(href + '/') ||
+        location.pathname.startsWith('/librairies') ||
+        location.pathname.startsWith('/librairie') ||
+        location.pathname.startsWith('/library')
+      );
+    }
+    return location.pathname === href || location.pathname.startsWith(href + '/');
+  };
 
   // Touch / swipe handlers (left swipe to hide)
   const onTouchStart = (e: React.TouchEvent) => {
@@ -248,6 +261,10 @@ const BottomNavigation = () => {
     }
     setShowHoldHint(false);
   };
+
+  if (isBookFocusRoute) {
+    return null;
+  }
 
   return (
     <>
@@ -354,8 +371,6 @@ const BottomNavigation = () => {
           </button>
         </>
       )}
-
-      <div className="h-[3.8rem] md:h-0 lg:hidden" aria-hidden />
     </>
   );
 };

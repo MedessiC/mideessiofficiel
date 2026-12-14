@@ -76,7 +76,7 @@ export default function BookLikesComments({ bookId, bookTitle }: BookLikesCommen
           .select('id')
           .eq('book_id', bookId)
           .eq('user_id', user.id)
-          .single();
+          .maybeSingle();
 
         setIsLiked(!!userLike);
       }

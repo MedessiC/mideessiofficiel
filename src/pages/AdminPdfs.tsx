@@ -11,10 +11,12 @@ import { uploadFileToCloudinary } from '../lib/cloudinary';
 import { isCloudinaryUrl } from '../utils/cloudinaryImage';
 import QuizImportModal from '../components/QuizImportModal';
 import { type QuizImportFormat } from '../utils/quizImport';
+import { getBookSlug, slugifyBookTitle } from '../utils/bookMeta';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 type Book = {
   id: string | null;
+  slug?: string;
   title: string;
   category: string;
   description: string;
@@ -55,7 +57,7 @@ type Toast = { id: string; type: 'success' | 'error'; message: string };
 type FormStep = 'infos' | 'fichiers' | 'apparence' | 'quiz' | 'recap';
 
 const EMPTY_BOOK: Book = {
-  id: null, title: '', category: 'Cybersécurité', description: '',
+  id: null, slug: '', title: '', category: 'Cybersécurité', description: '',
   price: 0, author: 'MIDEESSI Learn', cover_color: 'from-[#191970] to-[#2d2daa]',
   cover_image: '', back_cover_image: '', article_url: '', buy_url: '', pdf_url: '',
   week_added: new Date().toLocaleDateString('fr-FR', { year: 'numeric', month: 'long', day: 'numeric' }),
@@ -117,6 +119,7 @@ export default function AdminPdfs() {
   // Form steps
   const [currentStep, setCurrentStep] = useState<FormStep>('infos');
   const [formData, setFormData] = useState<Book>({ ...EMPTY_BOOK });
+  const [slugTouched, setSlugTouched] = useState(false);
 
   // Upload states
   const [pdfFile, setPdfFile] = useState<File | null>(null);
@@ -387,7 +390,9 @@ export default function AdminPdfs() {
         coverImageUrl = await uploadToCloudinary(coverFile, 'mideessi/covers', 'cover', 'auto');
       }
 
+      const computedSlug = slugifyBookTitle(formData.slug || formData.title);
       const payload = {
+        slug: computedSlug,
         title: formData.title, category: formData.category, description: formData.description,
         price: formData.price, author: formData.author, cover_color: formData.cover_color,
         cover_image: coverImageUrl, back_cover_image: formData.back_cover_image || '',
@@ -459,7 +464,8 @@ export default function AdminPdfs() {
   // ── Edit book ──────────────────────────────────────────────────────────────
   const handleEdit = async (book: Book) => {
     setEditingBook(book);
-    setFormData(book);
+    setFormData({ ...book, slug: book.slug || slugifyBookTitle(book.title) });
+    setSlugTouched(Boolean(book.slug));
     setCoverPreview(book.cover_image || '');
     setCurrentStep('infos');
     // Load existing quizzes
@@ -499,6 +505,7 @@ export default function AdminPdfs() {
   // ── Reset form ────────────────────────────────────────────────────────────
   const resetForm = () => {
     setFormData({ ...EMPTY_BOOK });
+    setSlugTouched(false);
     setPdfFile(null); setCoverFile(null); setCoverPreview('');
     setUploadProgress(null); setEditingBook(null);
     setQuizzes([]); setActiveQuizIndex(0);
@@ -658,6 +665,7 @@ export default function AdminPdfs() {
                     <div className="p-4 space-y-2">
                       <h3 className="font-black text-sm text-white line-clamp-2">{book.title}</h3>
                       <p className="text-[10px] text-gray-400">{book.author} · {book.category}</p>
+                      <p className="text-[10px] font-mono text-gray-500 truncate">/librairies/{getBookSlug({ id: book.id || '', title: book.title, slug: book.slug })}</p>
                       <div className="flex items-center gap-3 text-[10px] text-gray-400 pt-1">
                         <span className="flex items-center gap-1"><Sparkles className="w-3 h-3 text-yellow-400" />{book.rating}</span>
                         <span className="flex items-center gap-1"><Users className="w-3 h-3 text-blue-400" />{book.students}</span>
@@ -668,7 +676,7 @@ export default function AdminPdfs() {
 
                     {/* Actions */}
                     <div className="px-4 pb-4 grid grid-cols-2 gap-2">
-                      <Link to={`/library/${book.id}`} target="_blank"
+                      <Link to={`/librairies/${getBookSlug({ id: book.id || '', title: book.title, slug: book.slug })}`} target="_blank"
                         className="inline-flex items-center justify-center gap-1.5 py-2 bg-white/5 hover:bg-white/10 rounded-xl text-xs font-semibold text-gray-300 transition-colors">
                         <Eye className="w-3.5 h-3.5" /> Voir
                       </Link>
@@ -805,8 +813,48 @@ export default function AdminPdfs() {
               <FormSection title="📚 Informations générales">
                 <FormField label="Titre du livre *">
                   <input type="text" value={formData.title}
-                    onChange={e => setFormData({ ...formData, title: e.target.value })}
+                    onChange={e => {
+                      const nextTitle = e.target.value;
+                      setFormData(prev => ({
+                        ...prev,
+                        title: nextTitle,
+                        slug: slugTouched ? prev.slug : (nextTitle.trim() ? slugifyBookTitle(nextTitle) : ''),
+                      }));
+                    }}
                     className={INPUT_CLS} placeholder="Ex: Guide complet du développement mobile" required />
+                </FormField>
+                <FormField label="Slug URL (lien public)">
+                  <div className="flex items-center gap-2">
+                    <div className="flex-1 flex items-center bg-[#0f1117] border border-white/15 rounded-xl overflow-hidden focus-within:border-[var(--brand-gold)]">
+                      <span className="pl-3 pr-1 text-[11px] font-mono text-gray-500 whitespace-nowrap select-none">/librairies/</span>
+                      <input
+                        type="text"
+                        value={formData.slug || ''}
+                        onChange={e => {
+                          setSlugTouched(true);
+                          setFormData({ ...formData, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, '-') });
+                        }}
+                        onBlur={() => {
+                          if (formData.slug || formData.title) {
+                            setFormData(prev => ({ ...prev, slug: slugifyBookTitle(prev.slug || prev.title) }));
+                          }
+                        }}
+                        className="w-full bg-transparent py-2.5 pr-3 text-xs font-mono text-white outline-none"
+                        placeholder="cybersecurite-les-bases-pour-comprendre"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSlugTouched(false);
+                        setFormData(prev => ({ ...prev, slug: slugifyBookTitle(prev.title) }));
+                      }}
+                      className="px-3 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-gray-300 transition-colors whitespace-nowrap"
+                      title="Générer depuis le titre"
+                    >
+                      ↺ Auto
+                    </button>
+                  </div>
                 </FormField>
                 <FormField label="Auteur">
                   <input type="text" value={formData.author}

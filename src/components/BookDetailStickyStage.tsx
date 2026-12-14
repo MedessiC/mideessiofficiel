@@ -233,6 +233,8 @@ export default function BookDetailStickyStage({
       const mobScaleBase = clamp01((stageH - 540) / 240);
       const mobHeroScale = lerp(0.46, 0.60, mobScaleBase);
       const mobOpenScale = lerp(0.40, 0.52, mobScaleBase);
+      const mobHeroTopPct = lerp(50, 47, mobScaleBase);
+      const mobOpenTopPct = lerp(47, 45, mobScaleBase);
 
       let leftPct: number;
       let topPct: number;
@@ -258,7 +260,7 @@ export default function BookDetailStickyStage({
         const glideT = smoothstep(1140, 1780, elapsed);
 
         leftPct = mobile ? 50 : lerp(50, 26, glideT);
-        topPct = mobile ? 41 : 49;
+        topPct = mobile ? mobHeroTopPct : 49;
         scaleVal = mobile ? lerp(mobHeroScale + 0.02, mobHeroScale, glideT) : lerp(1.06, 1.0, glideT);
 
         rotY = spinT < 1 ? lerp(-14, 350, spinT) : lerp(350, 383, glideT);
@@ -283,7 +285,7 @@ export default function BookDetailStickyStage({
         const pageCurve = smoothstep(0.36, 0.92, p);
 
         leftPct = mobile ? lerp(50, 64, cross) : lerp(26, 79, cross);
-        topPct = mobile ? lerp(41, 42, descendCurve) : lerp(49, 55, descendCurve);
+        topPct = mobile ? lerp(mobHeroTopPct, mobOpenTopPct, descendCurve) : lerp(49, 55, descendCurve);
         scaleVal = mobile ? lerp(mobHeroScale, mobOpenScale, cross) : lerp(1.0, 0.96, cross);
 
         rotY = lerp(383, 352, cross);
@@ -452,7 +454,8 @@ export default function BookDetailStickyStage({
           position: sticky;
           top: 64px;
           height: calc(100vh - 64px);
-          min-height: 540px;
+          height: calc(100dvh - 64px);
+          min-height: 520px;
           width: 100%;
           overflow: hidden;
         }
@@ -806,7 +809,7 @@ export default function BookDetailStickyStage({
             top: auto;
             left: 20px;
             right: 20px;
-            bottom: 136px;
+            bottom: calc(env(safe-area-inset-bottom, 0px) + 28px);
             width: auto;
             max-width: none;
             transform: none;
@@ -868,10 +871,10 @@ export default function BookDetailStickyStage({
             font-size: 13px;
           }
         }
-        @media (max-width: 767px) and (max-height: 700px) {
+        @media (max-width: 767px) and (max-height: 680px) {
           .bds-copy-right,
           .bds-copy-left {
-            bottom: 84px;
+            bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
           }
         }
       `}</style>
@@ -884,7 +887,7 @@ export default function BookDetailStickyStage({
         <div className="bds-inner">
           {/* Retour sobre sans badge */}
           <div className="bds-top-bar">
-            <Link to="/library" className="bds-back-link">
+            <Link to="/librairies" className="bds-back-link">
               <ArrowLeft className="w-4 h-4" />
               <span>Bibliothèque</span>
             </Link>

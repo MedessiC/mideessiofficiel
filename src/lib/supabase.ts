@@ -27,6 +27,11 @@ const supabaseAnonKey = String(
   ''
 ).trim();
 
+export const supabaseConfig = {
+  url: supabaseUrl,
+  anonKey: supabaseAnonKey,
+};
+
 const hasSupabaseConfig = Boolean(supabaseUrl && supabaseAnonKey);
 const shouldUseSupabase = !disableSupabase && hasSupabaseConfig;
 
@@ -115,7 +120,161 @@ function createNoopClient() {
   return new Proxy(async () => ({ data: null, error: null }), handler);
 }
 
-export const supabase = shouldUseSupabase ? createClient(supabaseUrl, supabaseAnonKey) : createNoopClient();
+const authLockQueues = new Map<string, Promise<unknown>>();
+
+/**
+ * In-memory per-key mutex matching Supabase's LockFunc signature.
+ * Avoids iOS Safari / WebKit `navigator.locks` deadlocks when auth listeners
+ * or concurrent tabs trigger session refreshes during sign-in or reload.
+ */
+const safeAuthLock = async <R,>(
+  name: string,
+  acquireTimeout: number,
+  fn: () => Promise<R>
+): Promise<R> => {
+  const prev = authLockQueues.get(name) ?? Promise.resolve();
+  const effectiveWait = acquireTimeout > 0 ? Math.min(acquireTimeout, 3500) : 3500;
+
+  let releaseCurrent!: () => void;
+  const currentDone = new Promise<void>((resolve) => {
+    releaseCurrent = resolve;
+  });
+  const chained = prev.catch(() => undefined).then(() => currentDone);
+  authLockQueues.set(name, chained);
+
+  await Promise.race([
+    prev.catch(() => undefined),
+    new Promise<void>((resolve) => setTimeout(resolve, effectiveWait)),
+  ]);
+
+  try {
+    return await fn();
+  } finally {
+    releaseCurrent();
+    if (authLockQueues.get(name) === chained) {
+      authLockQueues.delete(name);
+    }
+  }
+};
+
+/**
+ * Removes corrupted or stale auth tokens belonging to other Supabase project refs
+ * so mobile browsers switching environments never stall during session recovery.
+ */
+const pruneStaleSupabaseAuthStorage = (currentUrl: string) => {
+  if (typeof window === 'undefined') return;
+  try {
+    const match = currentUrl.match(/^https?:\/\/([a-z0-9-]+)\.supabase\.co/i);
+    const currentRef = match?.[1] ?? '';
+    const storage = window.localStorage;
+    const keysToRemove: string[] = [];
+
+    for (let i = 0; i < storage.length; i += 1) {
+      const key = storage.key(i);
+      if (!key) continue;
+      if (key.startsWith('sb-') && key.includes('-auth-token')) {
+        if (currentRef && !key.startsWith(`sb-${currentRef}-`)) {
+          keysToRemove.push(key);
+          continue;
+        }
+        const raw = storage.getItem(key);
+        if (raw) {
+          try {
+            JSON.parse(raw);
+          } catch {
+            keysToRemove.push(key);
+          }
+        }
+      }
+    }
+
+    keysToRemove.forEach((key) => storage.removeItem(key));
+  } catch {
+    // Ignore storage access errors (private browsing / restricted storage).
+  }
+};
+
+if (shouldUseSupabase) {
+  pruneStaleSupabaseAuthStorage(supabaseUrl);
+}
+
+export const supabase = shouldUseSupabase
+  ? createClient(supabaseUrl, supabaseAnonKey, {
+      auth: {
+        lock: safeAuthLock,
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+      },
+    })
+  : createNoopClient();
+
+/**
+ * Fetches books via the Supabase client with a bounded timeout and falls back
+ * directly to public anonymous REST so mobile clients with expired tokens or
+ * auth lock contention never hang on shelf loading.
+ */
+export async function fetchBooksWithFallback<T = Record<string, unknown>>(
+  timeoutMs = 4500
+): Promise<{ data: T[] | null; error: Error | null }> {
+  if (!shouldUseSupabase) {
+    return { data: [], error: null };
+  }
+
+  try {
+    const sdkPromise = supabase
+      .from('books')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    const timeoutPromise = new Promise<{ data: null; error: { message: string } }>((resolve) =>
+      setTimeout(() => resolve({ data: null, error: { message: 'Supabase books timeout' } }), timeoutMs)
+    );
+
+    const { data, error } = await Promise.race([sdkPromise, timeoutPromise]);
+    if (!error && Array.isArray(data)) {
+      return { data: data as T[], error: null };
+    }
+    if (error) {
+      console.warn('[Supabase] Fallback REST pour books:', error.message);
+    }
+  } catch (err) {
+    console.warn('[Supabase] Exception SDK books, fallback REST:', err);
+  }
+
+  try {
+    if (!supabaseConfig.url || !supabaseConfig.anonKey) {
+      return { data: null, error: new Error('Configuration Supabase manquante') };
+    }
+    const controller = new AbortController();
+    const fallbackTimeoutMs = Math.max(timeoutMs, 6000);
+    const abortTimer = setTimeout(() => controller.abort(), fallbackTimeoutMs);
+    const response = await fetch(
+      `${supabaseConfig.url}/rest/v1/books?select=*&order=created_at.desc`,
+      {
+        method: 'GET',
+        headers: {
+          apikey: supabaseConfig.anonKey,
+          Authorization: `Bearer ${supabaseConfig.anonKey}`,
+          Accept: 'application/json',
+        },
+        signal: controller.signal,
+      }
+    );
+    clearTimeout(abortTimer);
+
+    if (!response.ok) {
+      return { data: null, error: new Error(`HTTP ${response.status} sur /rest/v1/books`) };
+    }
+    const json = (await response.json()) as T[];
+    return { data: Array.isArray(json) ? json : [], error: null };
+  } catch (fallbackErr) {
+    return {
+      data: null,
+      error: fallbackErr instanceof Error ? fallbackErr : new Error('Erreur réseau books'),
+    };
+  }
+}
 
 // lib/supabase.ts - Mettre à jour les types
 

@@ -38,6 +38,12 @@ const SITE_PAGES = [
     name: 'Apprendre',
   },
   {
+    url: '/librairies',
+    priority: 0.85,
+    changefreq: 'weekly',
+    name: 'Bibliothèque MIDEESSI Learn',
+  },
+  {
     url: '/projects',
     priority: 0.9,
     changefreq: 'weekly',
@@ -81,6 +87,18 @@ function getChangeFreq(publishedAt) {
 async function generateSitemap() {
   console.log('🗺️  Génération du sitemap MIDEESSI.com\n');
 
+  let books = [];
+  const slugifyBook = (val = '') =>
+    String(val)
+      .replace(/[œŒ]/g, 'oe')
+      .replace(/[æÆ]/g, 'ae')
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '') || 'livre';
+
   try {
     if (disableSupabase || !hasSupabaseConfig) {
       console.warn('⚠️ Supabase non configuré: génération du sitemap ignorée.');
@@ -109,8 +127,29 @@ async function generateSitemap() {
     if (!Array.isArray(posts)) {
       throw new Error('Supabase returned an invalid posts response');
     }
-    
-    console.log(`✅ ${posts?.length || 0} articles récupérés\n`);
+
+    try {
+      const booksUrl = new URL('/rest/v1/books', process.env.VITE_SUPABASE_URL);
+      booksUrl.search = new URLSearchParams({
+        select: 'id,slug,title,updated_at,created_at',
+        order: 'created_at.desc',
+      }).toString();
+      const booksRes = await fetch(booksUrl, {
+        headers: {
+          apikey: process.env.VITE_SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${process.env.VITE_SUPABASE_ANON_KEY}`,
+        },
+        signal: AbortSignal.timeout(10000),
+      });
+      if (booksRes.ok) {
+        const parsedBooks = await booksRes.json();
+        if (Array.isArray(parsedBooks)) books = parsedBooks;
+      }
+    } catch {
+      // Fallback safely if books query fails
+    }
+
+    console.log(`✅ ${posts?.length || 0} articles et ${books.length} livre(s) récupérés\n`);
 
     const now = new Date().toISOString();
     
@@ -142,6 +181,21 @@ async function generateSitemap() {
     <lastmod>${lastMod}</lastmod>
     <changefreq>${changefreq}</changefreq>
     <priority>${priority.toFixed(2)}</priority>
+  </url>
+`;
+      });
+    }
+
+    // Livres MIDEESSI Learn
+    if (books.length > 0) {
+      books.forEach((book) => {
+        const bookSlug = (book.slug || '').trim() || slugifyBook(book.title) || book.id;
+        const lastMod = new Date(book.updated_at || book.created_at || now).toISOString();
+        sitemap += `  <url>
+    <loc>${BASE_URL}/librairies/${bookSlug}</loc>
+    <lastmod>${lastMod}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.80</priority>
   </url>
 `;
       });
@@ -185,6 +239,7 @@ Disallow: /admin/
     const sitemapTxt = [
       ...SITE_PAGES.map(p => `${BASE_URL}${p.url}`),
       ...(posts?.map(p => `${BASE_URL}/article/${p.slug}`) || []),
+      ...(books.map(b => `${BASE_URL}/librairies/${(b.slug || '').trim() || slugifyBook(b.title) || b.id}`)),
     ].join('\n');
     
     const txtPath = path.join(publicDir, 'sitemap.txt');
@@ -193,7 +248,7 @@ Disallow: /admin/
 
     // Rapport
     console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-    console.log(`📦 TOTAL URLS: ${6 + (posts?.length || 0)}`);
+    console.log(`📦 TOTAL URLS: ${SITE_PAGES.length + (posts?.length || 0) + books.length}`);
     console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n');
     
     console.log('📍 FICHIERS CRÉÉS:');
@@ -233,6 +288,21 @@ Disallow: /admin/
   </url>
 `;
     });
+
+    // Livres MIDEESSI Learn
+    if (books.length > 0) {
+      books.forEach((book) => {
+        const bookSlug = (book.slug || '').trim() || slugifyBook(book.title) || book.id;
+        const lastMod = new Date(book.updated_at || book.created_at || now).toISOString();
+        sitemap += `  <url>
+    <loc>${BASE_URL}/librairies/${bookSlug}</loc>
+    <lastmod>${lastMod}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.80</priority>
+  </url>
+`;
+      });
+    }
 
     sitemap += `</urlset>`;
     fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), sitemap, 'utf-8');

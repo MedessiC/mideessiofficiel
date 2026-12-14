@@ -5,6 +5,7 @@ import { type BookChapter } from '../utils/bookMeta';
 
 export interface BookHoverItem {
   id: string;
+  slug?: string;
   title: string;
   category: string;
   statusLabel: string;
@@ -843,7 +844,7 @@ export default function BookHoverPopover({
           <span style={{ color: '#64748B', fontWeight: 500 }}>{metaParts}</span>
           {item.available && (
             <Link
-              to={`/library/${item.id}`}
+              to={`/librairies/${item.slug || item.id}`}
               onClick={onActionNavigate}
               className="bcpv-sober-link"
             >

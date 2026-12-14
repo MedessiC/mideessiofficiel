@@ -12,8 +12,12 @@ import { useAuth } from '../contexts/AuthContext';
 import { Avatar } from '../components/ui/Avatar';
 import {
   type BookRecord,
+  getBookSlug,
+  isBookUuid,
   parseBookChapters,
+  slugifyBookTitle,
 } from '../utils/bookMeta';
+import { getRoute } from '../utils/routes';
 
 const LazyPdfReader = lazy(() => import('../components/PdfReader'));
 
@@ -36,7 +40,7 @@ interface TopReader {
 type Book = BookRecord;
 
 export default function BookDetail() {
-  const { id } = useParams<{ id: string }>();
+  const { slug: routeParam } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const { user, session } = useAuth();
 
@@ -53,50 +57,106 @@ export default function BookDetail() {
 
   const readerRef = useRef<HTMLDivElement | null>(null);
   const downloadTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const viewedBookIdRef = useRef<string | null>(null);
 
   useEffect(() => {
+    if (book && routeParam && getBookSlug(book) === routeParam) {
+      return;
+    }
     setShowInlineReader(false);
+    setError('');
     fetchBook();
     window.scrollTo({ top: 0 });
-  }, [id]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [routeParam]);
 
-  // Increment views via secure RPC when page loads
+  // Increment views via secure RPC once real book UUID is loaded
   useEffect(() => {
-    if (!id) return;
+    if (!book?.id || viewedBookIdRef.current === book.id) return;
+    viewedBookIdRef.current = book.id;
 
     const incrementViews = async () => {
       try {
-        await supabase.rpc('increment_book_views', { p_book_id: id });
+        await supabase.rpc('increment_book_views', { p_book_id: book.id });
       } catch (err) {
         console.error('Failed to increment book views:', err);
       }
     };
 
     incrementViews();
-  }, [id]);
+  }, [book?.id]);
 
   const fetchBook = async () => {
-    if (!id) return;
+    const param = (routeParam || '').trim();
+    if (!param) return;
     try {
       setLoading(true);
-      const { data, error: fetchError } = await supabase
-        .from('books')
-        .select('*')
-        .eq('id', id)
-        .single();
+      let data: Book | null = null;
 
-      if (fetchError) throw fetchError;
+      if (isBookUuid(param)) {
+        const res = await supabase
+          .from('books')
+          .select('*')
+          .eq('id', param)
+          .maybeSingle();
+        if (res.error) throw res.error;
+        data = res.data as Book | null;
+      } else {
+        const res = await supabase
+          .from('books')
+          .select('*')
+          .eq('slug', param)
+          .maybeSingle();
+        if (res.error && res.error.code !== '42703') {
+          throw res.error;
+        }
+        data = (res.data as Book | null) || null;
+
+        if (!data) {
+          const normalizedTarget = slugifyBookTitle(param);
+          const { data: candidates } = await supabase
+            .from('books')
+            .select('id, slug, title');
+          const matched = (candidates || []).find(
+            (row: any) =>
+              row.slug === param ||
+              row.slug === normalizedTarget ||
+              slugifyBookTitle(row.title) === normalizedTarget
+          );
+          if (matched?.id) {
+            const fullRes = await supabase
+              .from('books')
+              .select('*')
+              .eq('id', matched.id)
+              .maybeSingle();
+            if (fullRes.error) throw fullRes.error;
+            data = fullRes.data as Book | null;
+          }
+        }
+      }
+
+      if (!data) {
+        throw new Error('Livre non trouvé');
+      }
+
       setBook(data);
 
+      const canonicalSlug = getBookSlug(data);
+      if (canonicalSlug && param !== canonicalSlug) {
+        navigate(getRoute.libraryDetail(canonicalSlug), { replace: true });
+      }
+
       // Fetch related books
-      if (data?.category) {
+      if (data.category) {
         const { data: related } = await supabase
           .from('books')
-          .select('id, title, cover_image, cover_color, level, category, rating')
+          .select('id, slug, title, cover_image, cover_color, level, category, rating')
           .eq('category', data.category)
-          .neq('id', id)
+          .neq('id', data.id)
           .limit(3);
-        setRelatedBooks(related || []);
+        setRelatedBooks((related || []) as Book[]);
+      } else {
+        setRelatedBooks([]);
       }
 
       // Try to fetch leaderboard from the public view `book_leaderboard`
@@ -104,13 +164,15 @@ export default function BookDetail() {
         const { data: board } = await supabase
           .from('book_leaderboard')
           .select('user_id, username, avatar_url, total_score, total_questions')
-          .eq('book_id', id)
+          .eq('book_id', data.id)
           .order('total_score', { ascending: false })
           .limit(3);
 
         if (board && board.length > 0) {
           const mapped = board.map((b: any) => ({ username: b.username, avatar_url: b.avatar_url, score: Number(b.total_score || 0), total_questions: Number(b.total_questions || 0) }));
           setTopReaders(mapped);
+        } else {
+          setTopReaders([]);
         }
       } catch (err) {
         console.error('Error fetching public leaderboard view:', err);
@@ -132,7 +194,7 @@ export default function BookDetail() {
 
   const handleFullscreenRead = () => {
     if (!book?.pdf_url) return;
-    navigate(`/library/${book.id}/read`, {
+    navigate(getRoute.libraryRead(getBookSlug(book)), {
       state: { bookTitle: book.title, pdfUrl: book.pdf_url },
     });
   };
@@ -279,7 +341,7 @@ export default function BookDetail() {
           <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-2 font-poppins">Livre non trouvé</h1>
           <p className="text-slate-500 mb-6">Ce livre n'existe pas ou a été supprimé.</p>
           <button
-            onClick={() => navigate('/library')}
+            onClick={() => navigate('/librairies')}
             className="inline-flex items-center gap-2 px-6 py-3 bg-[var(--brand-midnight)] text-[var(--brand-gold)] rounded-xl font-bold"
           >
             <ArrowLeft size={18} /> Retour à la bibliothèque
@@ -406,7 +468,7 @@ export default function BookDetail() {
                       {relatedBooks.map((rb) => (
                         <Link
                           key={rb.id}
-                          to={`/library/${rb.id}`}
+                          to={getRoute.libraryDetail(getBookSlug(rb))}
                           className="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors group"
                         >
                           <div className={`w-12 h-16 rounded-lg flex-shrink-0 overflow-hidden bg-gradient-to-br ${rb.cover_color || 'from-[var(--brand-midnight)] to-[#2d2daa]'}`}>
@@ -435,7 +497,7 @@ export default function BookDetail() {
           {/* Browse more CTA */}
           <div className="mt-12 text-center">
             <Link
-              to="/library"
+              to="/librairies"
               className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-[var(--brand-midnight)] to-[#2d2daa] text-[var(--brand-gold)] rounded-2xl font-bold hover:shadow-xl transition-all text-sm sm:text-base"
             >
               <BookOpen className="w-5 h-5" /> Explorer la bibliothèque

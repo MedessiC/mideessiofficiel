@@ -2,32 +2,68 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://mideessi.com/</loc>
-    <lastmod>2026-12-14T00:40:01.844Z</lastmod>
+    <lastmod>2026-12-14T23:14:59.932Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.00</priority>
   </url>
   <url>
     <loc>https://mideessi.com/article</loc>
-    <lastmod>2026-12-14T00:40:01.844Z</lastmod>
+    <lastmod>2026-12-14T23:14:59.932Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.70</priority>
   </url>
   <url>
     <loc>https://mideessi.com/apprendre</loc>
-    <lastmod>2026-12-14T00:40:01.844Z</lastmod>
+    <lastmod>2026-12-14T23:14:59.932Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.70</priority>
   </url>
   <url>
+    <loc>https://mideessi.com/librairies</loc>
+    <lastmod>2026-12-14T23:14:59.932Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://mideessi.com/projects</loc>
-    <lastmod>2026-12-14T00:40:01.844Z</lastmod>
+    <lastmod>2026-12-14T23:14:59.932Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
   <url>
     <loc>https://mideessi.com/contact</loc>
-    <lastmod>2026-12-14T00:40:01.844Z</lastmod>
+    <lastmod>2026-12-14T23:14:59.932Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://mideessi.com/article/avenir-ia-afrique</loc>
+    <lastmod>2026-12-14T10:29:19.559Z</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://mideessi.com/article/automatisation-processus-pme</loc>
+    <lastmod>2026-12-14T10:29:19.559Z</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://mideessi.com/article/technologies-emergentes-2025</loc>
+    <lastmod>2026-12-14T10:29:19.559Z</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://mideessi.com/article/construction-tito-parcours</loc>
+    <lastmod>2026-12-14T10:29:19.559Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://mideessi.com/librairies/cybersecurite-les-bases-pour-comprendre</loc>
+    <lastmod>2026-12-14T11:32:14.187Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.80</priority>
   </url>
 </urlset>

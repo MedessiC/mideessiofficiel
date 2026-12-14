@@ -9,9 +9,11 @@ import {
 } from 'lucide-react';
 import SEO from '../components/SEO';
 import PdfReader from '../components/PdfReader';
+import { getBookSlug } from '../utils/bookMeta';
 
 interface Book {
   id: string;
+  slug?: string | null;
   title: string;
   description: string;
   category?: string;
@@ -281,7 +283,7 @@ export default function MyLibrary() {
   };
 
   const shareBook = (book: Book) => {
-    const url = `${window.location.origin}/library/${book.id}`;
+    const url = `${window.location.origin}/librairies/${getBookSlug(book)}`;
     navigator.clipboard.writeText(url);
     setCopiedId(book.id);
     setTimeout(() => setCopiedId(null), 2000);
@@ -336,7 +338,7 @@ export default function MyLibrary() {
 
             <div className="flex flex-row gap-2 w-full md:w-auto">
               <Link
-                to="/library"
+                to="/librairies"
                 className="flex-1 md:flex-initial inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--brand-gold)] text-[var(--brand-midnight)] px-4 py-2 font-black text-xs hover:opacity-90 transition-opacity shadow-lg"
               >
                 <BookIcon size={12} /> Parcourir
@@ -450,7 +452,7 @@ export default function MyLibrary() {
                   Découvrez les ebooks MIDEESSI et cliquez sur le cœur pour les ajouter ici.
                 </p>
                 <Link
-                  to="/library"
+                  to="/librairies"
                   className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[var(--brand-midnight)] text-[var(--brand-gold)] font-black text-[10px] px-4 py-2 hover:opacity-90 transition-opacity shadow-sm"
                 >
                   <Plus size={12} /> Explorer la bibliothèque
@@ -666,7 +668,7 @@ export default function MyLibrary() {
 
                     <div className="grid grid-cols-2 gap-2">
                       <Link
-                        to={`/library/${selectedBook.id}`}
+                        to={`/librairies/${getBookSlug(selectedBook)}`}
                         className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg-surface)] hover:bg-gray-50 dark:hover:bg-gray-800 text-xs font-bold py-2.5 transition-colors text-[var(--brand-midnight)] dark:text-white"
                       >
                         <Eye size={13} /> Fiche
@@ -822,7 +824,7 @@ export default function MyLibrary() {
                   <Share2 size={12} /> Partager
                 </button>
                 <Link
-                  to={`/library/${selectedBook.id}`}
+                  to={`/librairies/${getBookSlug(selectedBook)}`}
                   className="inline-flex items-center justify-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--bg-surface)] text-xs font-bold py-2.5 transition-colors text-[var(--brand-midnight)] dark:text-white hover:bg-gray-50 dark:hover:bg-gray-800"
                 >
                   <Eye size={12} /> Fiche

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Search, ArrowRight, CheckCircle2, Clock, CreditCard, X, Sparkles } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { supabase, fetchBooksWithFallback } from '../lib/supabase';
 import SEO from '../components/SEO';
 import Bookcase3DShelves from '../components/Bookcase3DShelves';
 import { type BookRecord } from '../utils/bookMeta';
@@ -98,10 +98,7 @@ const Learn = () => {
   const fetchBooks = async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase
-        .from('books')
-        .select('*')
-        .order('created_at', { ascending: false });
+      const { data, error } = await fetchBooksWithFallback<Book>();
       if (error) console.error('Erreur Supabase books:', error);
       else setBooks(data || []);
     } catch (err) {
@@ -340,7 +337,7 @@ const Learn = () => {
                 paddingBottom: 'clamp(30px, 4vh, 52px)',
               }}
             >
-              <div className="max-w-[1200px] mx-auto px-6 lg:px-12">
+              <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-12">
                 <h2
                   className="font-bold mb-6"
                   style={{
@@ -422,7 +419,7 @@ const Learn = () => {
                 paddingBottom: 'clamp(30px, 4vh, 52px)',
               }}
             >
-              <div className="max-w-[1200px] mx-auto px-6 lg:px-12">
+              <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-12">
                 <h2
                   className="font-bold mb-6"
                   style={{
@@ -513,7 +510,7 @@ const Learn = () => {
               paddingBottom: 'clamp(44px, 6vh, 72px)',
             }}
           >
-            <div className="max-w-[1200px] mx-auto px-6 lg:px-12">
+            <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-12">
               <Bookcase3DShelves
                 books={books}
                 loading={loading}

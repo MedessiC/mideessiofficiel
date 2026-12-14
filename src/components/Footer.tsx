@@ -203,7 +203,7 @@ const Footer = () => {
 
         {/* ── Bottom bar ── */}
         <div
-          className="mt-16 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4"
+          className="mt-16 pt-8 pb-20 lg:pb-0 flex flex-col sm:flex-row items-center justify-between gap-4"
           style={{ borderTop: '1px solid rgba(255,255,255,0.08)' }}
         >
           <p className="text-xs" style={{ color: 'rgba(250,250,250,0.35)' }}>

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { BookOpen, ChevronDown, Search, X } from 'lucide-react';
 import {
   type BookRecord,
+  getBookSlug,
   normalizeBookCategory,
   parseBookChapters,
 } from '../utils/bookMeta';
@@ -265,6 +266,7 @@ export default function Bookcase3DShelves({
       const bookChapters = parseBookChapters(book.chapters);
       return {
         id: book.id,
+        slug: getBookSlug(book),
         title: book.title,
         category: normalizeBookCategory(book.category),
         statusLabel:
@@ -417,11 +419,17 @@ export default function Bookcase3DShelves({
           background-color: #F4F6FA;
           border: 1px solid #D5DCE8;
           border-radius: 16px;
-          padding: 14px;
+          padding: 10px;
           box-shadow:
             inset 0 2px 0 #FFFFFF,
             0 28px 60px -28px rgba(15, 23, 42, 0.14),
             0 4px 12px rgba(15, 23, 42, 0.05);
+        }
+
+        @media (min-width: 640px) {
+          .bc-cabinet {
+            padding: 14px;
+          }
         }
 
         .bc-crown-lintel {
@@ -450,13 +458,14 @@ export default function Bookcase3DShelves({
           align-items: center;
           justify-content: center;
           gap: 10px;
-          padding: 12px 18px 14px;
+          padding: 10px 10px 12px;
         }
 
         @media (min-width: 640px) {
           .bc-crown-centered {
             flex-direction: row;
             gap: 14px;
+            padding: 12px 18px 14px;
           }
         }
 
@@ -517,13 +526,27 @@ export default function Bookcase3DShelves({
           }
         }
 
+        .bc-filter-label {
+          display: inline-block;
+          max-width: 96px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        @media (min-width: 640px) {
+          .bc-filter-label {
+            max-width: none;
+          }
+        }
+
         .bc-search-input-wrap {
           display: flex;
           align-items: center;
           gap: 6px;
           flex: 1;
           min-width: 0;
-          padding: 0 10px;
+          padding: 0 8px;
         }
 
         @media (min-width: 640px) {
@@ -998,9 +1021,336 @@ export default function Bookcase3DShelves({
             animation: none !important;
           }
         }
+
+        /* ── Vue mobile (< 768px) : Grille 2 colonnes épurée, sans armoire ── */
+        .bcm-mobile {
+          display: block;
+        }
+        .bc-cabinet {
+          display: none;
+        }
+
+        @media (min-width: 768px) {
+          .bcm-mobile {
+            display: none;
+          }
+          .bc-cabinet {
+            display: block;
+          }
+        }
+
+        .bcm-search-box {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          height: 42px;
+          padding: 0 14px;
+          border-radius: 14px;
+          background-color: #F4F6FA;
+          border: 1px solid #E2E8F0;
+          transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+        }
+        .bcm-search-box:focus-within {
+          background-color: #FFFFFF;
+          border-color: #191970;
+          box-shadow: 0 0 0 2px rgba(25, 25, 112, 0.12);
+        }
+        .bcm-search-input {
+          flex: 1;
+          min-width: 0;
+          background: transparent;
+          border: none;
+          outline: none;
+          font-size: 13px;
+          font-weight: 500;
+          color: #191970;
+        }
+        .bcm-search-input::placeholder {
+          color: #64748B;
+        }
+
+        .bcm-chips-row {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          overflow-x: auto;
+          padding-bottom: 4px;
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+        }
+        .bcm-chips-row::-webkit-scrollbar {
+          display: none;
+        }
+
+        .bcm-chip {
+          flex-shrink: 0;
+          padding: 7px 14px;
+          border-radius: 9999px;
+          font-size: 12px;
+          font-weight: 600;
+          border: 1px solid #E2E8F0;
+          background-color: #F4F6FA;
+          color: #191970;
+          transition: all 160ms ease;
+        }
+        .bcm-chip.is-active {
+          background-color: #191970;
+          border-color: #191970;
+          color: #FFFFFF;
+          box-shadow: 0 4px 10px rgba(25, 25, 112, 0.2);
+        }
+
+        .bcm-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 12px;
+        }
+
+        .bcm-card {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          text-align: center;
+          gap: 10px;
+          padding: 14px 10px 12px;
+          border-radius: 18px;
+          background-color: #F8FAFC;
+          border: 1px solid #E5E7EB;
+          transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+        }
+        .bcm-card.is-featured {
+          background: linear-gradient(145deg, #FEF8E2 0%, #FFFFFF 58%, #F6F9FF 100%);
+          border: 1.5px solid rgba(212, 161, 30, 0.58);
+          box-shadow: 0 12px 26px -14px rgba(180, 130, 12, 0.35);
+        }
+        .bcm-card.is-interactive:active {
+          transform: scale(0.985);
+        }
+
+        .bcm-book-3d {
+          position: relative;
+          width: 88px;
+          height: 132px;
+          border-radius: 3px 7px 7px 3px;
+          border-left: 5px solid #191970;
+          overflow: hidden;
+          transform: perspective(600px) rotateY(-12deg) rotateX(3deg);
+          box-shadow: -6px 12px 20px rgba(15, 23, 42, 0.22);
+          flex-shrink: 0;
+        }
+
+        .bcm-card-title {
+          font-size: 12px;
+          font-weight: 700;
+          line-height: 1.32;
+          color: #191970;
+          display: -webkit-box;
+          -webkit-line-clamp: 3;
+          -webkit-box-orient: vertical;
+          overflow: hidden;
+        }
       `}</style>
 
-      {/* Armoire blanche 3D complète */}
+      {/* Vue Mobile (< 768px) : Grille 2 colonnes fluide sans armoire */}
+      <div className="bcm-mobile space-y-4">
+        <div className="space-y-2.5">
+          <div className="bcm-search-box" role="search">
+            <Search className="w-4 h-4 text-[#191970] opacity-60 shrink-0" />
+            <input
+              type="search"
+              value={localSearch}
+              onChange={(e) => setLocalSearch(e.target.value)}
+              placeholder="Rechercher un guide, un thème..."
+              aria-label="Rechercher un livre dans la bibliothèque"
+              className="bcm-search-input"
+            />
+            {localSearch && (
+              <button
+                type="button"
+                onClick={() => setLocalSearch('')}
+                aria-label="Effacer la recherche"
+                className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#191970]/10 text-[#191970] shrink-0"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            )}
+          </div>
+
+          <div className="bcm-chips-row" role="tablist" aria-label="Filtrer par thématique">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={selectedTheme === 'all'}
+              onClick={() => handleThemeChange('all')}
+              className={`bcm-chip ${selectedTheme === 'all' ? 'is-active' : ''}`}
+            >
+              Tous
+            </button>
+            {resolvedShelves.map((shelf) => {
+              const active = selectedTheme.toLowerCase() === shelf.slug.toLowerCase();
+              return (
+                <button
+                  key={shelf.slug}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => handleThemeChange(shelf.slug)}
+                  className={`bcm-chip ${active ? 'is-active' : ''}`}
+                >
+                  {shelf.slug}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="space-y-3 py-4" aria-label="Chargement des livres">
+            <p className="text-xs font-semibold text-[#64748B] text-center">
+              Chargement des guides MIDEESSI Learn...
+            </p>
+            <div className="bcm-grid">
+              {[0, 1, 2, 3].map((idx) => (
+                <div
+                  key={idx}
+                  className="h-52 rounded-2xl bg-[#F4F6FA] border border-[#E5E7EB] animate-pulse"
+                />
+              ))}
+            </div>
+          </div>
+        ) : filteredShelves.length === 0 ? (
+          <div className="py-10 px-4 text-center rounded-2xl bg-[#F8FAFC] border border-dashed border-[#D5DCE8] space-y-3">
+            <BookOpen className="w-7 h-7 text-[#191970] mx-auto" />
+            <p className="text-xs font-bold text-[#191970]">
+              Aucun guide trouvé pour cette recherche
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setLocalSearch('');
+                setSelectedTheme('all');
+                setAnimKey((k) => k + 1);
+              }}
+              className="px-4 py-2 rounded-xl bg-[#191970] text-white text-xs font-semibold"
+            >
+              Afficher tous les guides
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-6">
+            {filteredShelves.map((shelf) => {
+              const isExpanded = Boolean(expandedThemes[shelf.slug]);
+              const visibleMobileItems = isExpanded ? shelf.items : shelf.items.slice(0, 4);
+              const hiddenMobileCount = Math.max(0, shelf.items.length - 4);
+
+              return (
+                <div key={`mob-${shelf.slug}`} className="space-y-3">
+                  <div className="flex items-baseline justify-between px-0.5">
+                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#191970]">
+                      {shelf.engravedTitle}
+                    </h3>
+                    <span className="text-xs font-semibold text-[#64748B]">
+                      {shelf.items.length} {shelf.items.length > 1 ? 'ouvrages' : 'ouvrage'}
+                    </span>
+                  </div>
+
+                  <div className="bcm-grid">
+                    {visibleMobileItems.map((item) => {
+                      const isFeatured = Boolean(item.available && item.isNew);
+                      const cardBody = (
+                        <>
+                          <div className="bcm-book-3d">
+                            {item.coverImage ? (
+                              <img
+                                src={item.coverImage}
+                                alt={item.title}
+                                loading="eager"
+                                decoding="sync"
+                                className="block w-full h-full object-cover"
+                              />
+                            ) : (
+                              <div
+                                className="w-full h-full p-2.5 flex flex-col justify-between text-left text-[#FAFAFA]"
+                                style={{
+                                  background: `linear-gradient(145deg, ${item.colorA} 0%, ${item.colorB} 100%)`,
+                                }}
+                              >
+                                <span
+                                  className="font-bold uppercase tracking-wider text-[#FFD700] truncate"
+                                  style={{ fontSize: '8px' }}
+                                >
+                                  {item.category}
+                                </span>
+                                <p
+                                  className="font-bold leading-tight text-white"
+                                  style={{ fontSize: '10.5px' }}
+                                >
+                                  {item.title}
+                                </p>
+                                <span style={{ fontSize: '8.5px', color: 'rgba(255,255,255,0.72)' }}>
+                                  {item.statusLabel}
+                                </span>
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="w-full space-y-1">
+                            <p className="bcm-card-title">{item.title}</p>
+                            <span
+                              className="block font-semibold text-[#64748B]"
+                              style={{ fontSize: '10.5px' }}
+                            >
+                              {item.statusLabel}
+                            </span>
+                          </div>
+                        </>
+                      );
+
+                      if (item.available) {
+                        return (
+                          <Link
+                            key={item.id}
+                            to={`/librairies/${item.slug || item.id}`}
+                            className={`bcm-card is-interactive ${isFeatured ? 'is-featured' : ''}`}
+                            aria-label={`Ouvrir ${item.title}`}
+                          >
+                            {cardBody}
+                          </Link>
+                        );
+                      }
+
+                      return (
+                        <div key={item.id} className="bcm-card">
+                          {cardBody}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {hiddenMobileCount > 0 && (
+                    <div className="flex justify-center pt-1">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedThemes((prev) => ({
+                            ...prev,
+                            [shelf.slug]: !prev[shelf.slug],
+                          }))
+                        }
+                        className="text-xs font-bold text-[#191970] px-3 py-1.5 rounded-full bg-[#F4F6FA] border border-[#E2E8F0]"
+                      >
+                        {isExpanded ? 'Réduire' : `Voir plus (+${hiddenMobileCount})`}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Armoire blanche 3D complète (Desktop uniquement >= 768px) */}
       <div className="bc-cabinet">
         {/* Traverse supérieure centrée : barre recherche + filtre intégrée */}
         <div className="bc-crown-lintel">
@@ -1017,7 +1367,14 @@ export default function Bookcase3DShelves({
                   onClick={() => setThemeMenuOpen((prev) => !prev)}
                   className="bc-filter-trigger"
                 >
-                  <span>{selectedThemeLabel}</span>
+                  {selectedTheme === 'all' ? (
+                    <>
+                      <span className="sm:hidden">Rayons</span>
+                      <span className="hidden sm:inline">Tous les rayons</span>
+                    </>
+                  ) : (
+                    <span className="bc-filter-label">{selectedThemeLabel}</span>
+                  )}
                   <ChevronDown
                     className={`w-3.5 h-3.5 text-[#191970] transition-transform duration-150 ${
                       themeMenuOpen ? 'rotate-180' : ''
@@ -1340,7 +1697,7 @@ export default function Bookcase3DShelves({
                           return (
                             <Link
                               key={item.id}
-                              to={`/library/${item.id}`}
+                              to={`/librairies/${item.slug || item.id}`}
                               onPointerEnter={(e) => handleBookPointerEnter(e, item)}
                               onPointerLeave={handleBookPointerLeave}
                               onClick={dismissHover}

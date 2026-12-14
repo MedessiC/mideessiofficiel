@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { supabase } from '../lib/supabase';
+import { supabase, supabaseConfig } from '../lib/supabase';
 import { getStoredRedirectTarget, clearStoredRedirectTarget, peekStoredRedirectTarget } from '../utils/authRedirect';
 import { User, Session } from '@supabase/supabase-js';
 import { normalizeEmail, sanitizeUsername, validatePassword } from '../utils/authProfile';
@@ -27,6 +27,7 @@ interface AuthContextType {
   session: Session | null;
   loading: boolean;
   profile: UserProfile | null;
+  currentUserProfile: UserProfile | null;
   isAdmin: boolean;
   isCofondateur: boolean;
   refreshProfile: () => Promise<void>;
@@ -56,13 +57,52 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<UserProfile | null>(null);
 
   // ── Chargement du profil depuis la table profiles ──────────
-  const loadProfile = async (userId: string) => {
+  const loadProfile = async (userId: string, accessToken?: string | null) => {
     try {
-      const { data, error } = await supabase
+      if (accessToken && supabaseConfig.url && supabaseConfig.anonKey) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 4500);
+        try {
+          const params = new URLSearchParams({
+            select: 'id,username,full_name,email,phone,nationality,avatar_url,role,is_active,is_banned,created_at',
+            id: `eq.${userId}`,
+          });
+          const res = await fetch(`${supabaseConfig.url}/rest/v1/profiles?${params.toString()}`, {
+            method: 'GET',
+            headers: {
+              apikey: supabaseConfig.anonKey,
+              Authorization: `Bearer ${accessToken}`,
+              Accept: 'application/vnd.pgrst.object+json',
+            },
+            signal: controller.signal,
+          });
+          clearTimeout(timer);
+          if (res.ok) {
+            const profileRow = (await res.json()) as UserProfile;
+            setProfile(profileRow);
+            return;
+          }
+          if (res.status === 406) {
+            setProfile(null);
+            return;
+          }
+        } catch {
+          clearTimeout(timer);
+          // Fallback to SDK query below
+        }
+      }
+
+      const profilePromise = supabase
         .from('profiles')
         .select('id, username, full_name, email, phone, nationality, avatar_url, role, is_active, is_banned, created_at')
         .eq('id', userId)
         .maybeSingle();
+
+      const timeoutPromise = new Promise<{ data: null; error: { message: string } }>((resolve) =>
+        setTimeout(() => resolve({ data: null, error: { message: 'Profile fetch timeout' } }), 5000)
+      );
+
+      const { data, error } = await Promise.race([profilePromise, timeoutPromise]);
 
       if (error) {
         console.error('[Auth] Erreur chargement profil:', error.message);
@@ -76,93 +116,137 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const refreshProfile = async () => {
-    if (user) await loadProfile(user.id);
+    if (user) await loadProfile(user.id, session?.access_token);
   };
 
-  // ── Gestion de l'état d'authentification ──────────────────
-  const handleSession = async (session: Session | null) => {
-    setSession(session);
-    setUser(session?.user ?? null);
+  // ── Helper session synchrone (évite les deadlocks SDK v2) ─
+  const applySessionState = (nextSession: Session | null, allowOAuthRedirect = false) => {
+    setSession(nextSession);
+    setUser(nextSession?.user ?? null);
 
-    if (!session?.user) {
+    if (!nextSession?.user) {
       setProfile(null);
-      return;
+      return false;
     }
 
-    // Redirection post-OAuth si une cible avait été mémorisée
-    try {
-      const target = peekStoredRedirectTarget();
-      if (target && typeof window !== 'undefined' && window.location.pathname !== target) {
-        clearStoredRedirectTarget();
-        window.location.replace(target);
-        return;
-      }
-    } catch (_) { /* ignore */ }
+    if (allowOAuthRedirect && typeof window !== 'undefined') {
+      try {
+        const target = peekStoredRedirectTarget();
+        const currentUrl = window.location.pathname + window.location.search;
+        if (
+          target &&
+          target !== '/login' &&
+          target !== '/signup' &&
+          currentUrl !== target &&
+          window.location.pathname === '/'
+        ) {
+          clearStoredRedirectTarget();
+          window.location.replace(target);
+          return true;
+        }
+      } catch (_) { /* ignore */ }
+    }
 
-    await loadProfile(session.user.id);
+    return false;
   };
 
   // ── Initialisation au montage ─────────────────────────────
   useEffect(() => {
+    let mounted = true;
     let isInitializing = true;
 
-    // Safety net: never block the UI more than 1.5 seconds
+    // Safety net: never block the UI more than 2 seconds
     const safetyTimer = setTimeout(() => {
-      if (isInitializing) {
+      if (isInitializing && mounted) {
         isInitializing = false;
         setLoading(false);
       }
-    }, 1500);
+    }, 2000);
 
     const init = async () => {
       try {
+        let resolvedSession: Session | null = null;
+        let fromOAuth = false;
+
         // Gère le retour OAuth PKCE (?code=...) ou hash (#access_token=...) via SDK v2
         if (typeof window !== 'undefined' && window.location.search.includes('code=')) {
           const code = new URLSearchParams(window.location.search).get('code');
           if (code) {
+            fromOAuth = true;
             const { data, error } = await supabase.auth.exchangeCodeForSession(code);
             if (!error && data?.session) {
-              await handleSession(data.session);
+              resolvedSession = data.session;
               window.history.replaceState(null, '', window.location.pathname);
             } else {
               const { data: sessionData } = await supabase.auth.getSession();
-              await handleSession(sessionData.session);
+              resolvedSession = sessionData.session;
             }
           }
         } else {
-          const { data } = await supabase.auth.getSession();
-          await handleSession(data.session);
           if (typeof window !== 'undefined' && window.location.hash.includes('access_token')) {
+            fromOAuth = true;
+          }
+          const sessionResult = await Promise.race([
+            supabase.auth.getSession(),
+            new Promise<{ data: { session: null } }>((resolve) =>
+              setTimeout(() => resolve({ data: { session: null } }), 3000)
+            ),
+          ]);
+          resolvedSession = sessionResult.data.session;
+          if (fromOAuth && typeof window !== 'undefined') {
             window.history.replaceState(null, '', window.location.pathname + window.location.search);
           }
         }
+
+        if (!mounted) return;
+        const redirected = applySessionState(resolvedSession, fromOAuth);
+        if (!redirected && resolvedSession?.user) {
+          void loadProfile(resolvedSession.user.id, resolvedSession.access_token);
+        }
       } catch (err) {
         console.error('[Auth] Erreur initialisation:', err);
-        setUser(null);
-        setSession(null);
-        setProfile(null);
+        if (mounted) {
+          setUser(null);
+          setSession(null);
+          setProfile(null);
+        }
       } finally {
         clearTimeout(safetyTimer);
         isInitializing = false;
-        setLoading(false);
+        if (mounted) {
+          setLoading(false);
+        }
       }
     };
 
     init();
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
+    // IMPORTANT: callback strictly synchronous to avoid Supabase GoTrue lock deadlocks on mobile
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      if (!mounted) return;
       try {
-        await handleSession(session);
+        const allowRedirect = event === 'SIGNED_IN';
+        const redirected = applySessionState(nextSession, allowRedirect);
+        if (!redirected && nextSession?.user) {
+          const userId = nextSession.user.id;
+          const accessToken = nextSession.access_token;
+          window.setTimeout(() => {
+            if (mounted) {
+              void loadProfile(userId, accessToken);
+            }
+          }, 0);
+        }
       } catch (err) {
         console.error('[Auth] Erreur onAuthStateChange:', err);
       } finally {
-        if (!isInitializing) {
+        if (!isInitializing && mounted) {
           setLoading(false);
         }
       }
     });
 
     return () => {
+      mounted = false;
       clearTimeout(safetyTimer);
       subscription?.unsubscribe();
     };
@@ -286,6 +370,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         session,
         loading,
         profile,
+        currentUserProfile: profile,
         isAdmin,
         isCofondateur,
         refreshProfile,

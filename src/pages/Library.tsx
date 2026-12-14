@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Bookmark } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { fetchBooksWithFallback } from '../lib/supabase';
 import PopupDisplay from '../components/PopupDisplay';
 import SEO from '../components/SEO';
 import Bookcase3DShelves from '../components/Bookcase3DShelves';
@@ -28,15 +28,12 @@ const Library = () => {
       setLoading(true);
     }
     try {
-      const { data, error } = await supabase
-        .from('books')
-        .select('*')
-        .order('created_at', { ascending: false });
+      const { data, error } = await fetchBooksWithFallback<BookRecord>();
 
       if (error) {
         console.error('Erreur chargement livres:', error);
       } else {
-        const nextBooks = (data || []) as BookRecord[];
+        const nextBooks = data || [];
         booksCache = nextBooks;
         setBooks(nextBooks);
       }

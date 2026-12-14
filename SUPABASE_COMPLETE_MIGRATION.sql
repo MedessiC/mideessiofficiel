@@ -324,6 +324,7 @@ ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
 CREATE TABLE IF NOT EXISTS public.books (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   title TEXT NOT NULL,
+  slug TEXT,
   category TEXT DEFAULT 'general',
   description TEXT DEFAULT '',
   price NUMERIC DEFAULT 0,
@@ -4223,4 +4224,10 @@ CREATE TRIGGER trg_sync_calendrier_editorial_fields
 -- 8e. Livres : 4e de couverture & sommaire des chapitres (sync 20260822_005)
 ALTER TABLE public.books ADD COLUMN IF NOT EXISTS back_cover_image TEXT DEFAULT '';
 ALTER TABLE public.books ADD COLUMN IF NOT EXISTS chapters JSONB DEFAULT '[]'::jsonb;
+
+-- 8f. Livres : slugs SEO uniques & auto-générés (sync 20260822_006)
+ALTER TABLE public.books ADD COLUMN IF NOT EXISTS slug TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS books_slug_unique_idx
+  ON public.books (slug)
+  WHERE slug IS NOT NULL AND btrim(slug) <> '';
 

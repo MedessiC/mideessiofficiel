@@ -9,12 +9,16 @@ export default function SupportButton(): JSX.Element {
   const pathname = location.pathname || '/';
   if (hideOnPaths.some((p) => pathname === p || pathname.startsWith(p))) return null;
 
+  // Sur fiche livre / lecteur PDF mobile, éviter de recouvrir le texte au-dessus des CTA
+  const isBookFocusRoute = /^\/(librairies|librairie|library)\/[^/]+/.test(pathname);
+  const visibilityClass = isBookFocusRoute ? 'hidden md:flex' : 'flex';
+
   return (
     <Link
       to="/contact"
       aria-label="Support MIDEESSI"
       title="Support"
-      className="fixed right-4 bottom-[8.5rem] lg:right-6 lg:bottom-6 flex items-center justify-center rounded-full bg-[#FAFAFA] shadow-lg border border-[#E6E6EA] hover:scale-105 overflow-hidden motion-safe:transition-all motion-safe:duration-200"
+      className={`fixed right-4 bottom-[8.5rem] lg:right-6 lg:bottom-6 ${visibilityClass} items-center justify-center rounded-full bg-[#FAFAFA] shadow-lg border border-[#E6E6EA] hover:scale-105 overflow-hidden motion-safe:transition-all motion-safe:duration-200`}
       style={{ boxShadow: '0 6px 24px rgba(15,23,42,0.08)', zIndex: 9999 }}
     >
       <img

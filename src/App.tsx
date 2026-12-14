@@ -1,10 +1,10 @@
-import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation, useParams, Navigate } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { NavigationProvider } from './contexts/NavigationContext';
 import { ClientProvider, useClientAuth } from './contexts/ClientContext';
-import { ROUTES } from './utils/routes';
+import { ROUTES, getRoute } from './utils/routes';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import ClientProtectedRoute from './components/ClientProtectedRoute';
 import Navbar from './components/Navbar';
@@ -99,6 +99,13 @@ const RouteContentFallback = () => (
     </div>
   </div>
 );
+function LegacyLibraryRedirect({ mode }: { mode: 'list' | 'detail' | 'read' }) {
+  const { slug } = useParams<{ slug?: string }>();
+  if (mode === 'read' && slug) return <Navigate to={getRoute.libraryRead(slug)} replace />;
+  if (mode === 'detail' && slug) return <Navigate to={getRoute.libraryDetail(slug)} replace />;
+  return <Navigate to={ROUTES.LIBRARY} replace />;
+}
+
 function AppContent() {
   const location = useLocation();
   const { loading: authLoading } = useAuth();
@@ -153,6 +160,12 @@ function AppContent() {
             <Route path={ROUTES.LIBRARY} element={<Library />} />
             <Route path={ROUTES.LIBRARY_DETAIL} element={<BookDetail />} />
             <Route path={ROUTES.LIBRARY_READ} element={<PdfReaderPage />} />
+            <Route path="/library" element={<LegacyLibraryRedirect mode="list" />} />
+            <Route path="/library/:slug" element={<LegacyLibraryRedirect mode="detail" />} />
+            <Route path="/library/:slug/read" element={<LegacyLibraryRedirect mode="read" />} />
+            <Route path="/librairie" element={<LegacyLibraryRedirect mode="list" />} />
+            <Route path="/librairie/:slug" element={<LegacyLibraryRedirect mode="detail" />} />
+            <Route path="/librairie/:slug/read" element={<LegacyLibraryRedirect mode="read" />} />
             <Route path={ROUTES.CONTACT} element={<Contact />} />
             <Route path={ROUTES.CAREERS} element={<Careers />} />
             <Route path={ROUTES.CAREERS + '/apply/:offerId'} element={<OfferApplication />} />

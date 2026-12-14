@@ -9,8 +9,8 @@ import { clearStoredRedirectTarget, getRedirectTargetFromLocation, persistRedire
 const UnifiedLogin = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { signIn, signInWithProvider, loading: authLoading, user, userRole } = useAuth();
-  const { signIn: signInClient, loading: clientLoading, user: clientUser, error: clientError } = useClientAuth();
+  const { signIn, signInWithProvider, loading: authLoading, user, profile, isAdmin } = useAuth();
+  const { signIn: signInClient, loading: clientLoading, user: clientUser } = useClientAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -39,7 +39,7 @@ const UnifiedLogin = () => {
   }, [location]);
 
   useEffect(() => {
-    if (user && userRole) {
+    if (user) {
       const directRedirect = getRedirectTargetFromLocation(location);
       const storedRedirect = peekStoredRedirectTarget();
       const finalRedirect = directRedirect || storedRedirect;
@@ -50,9 +50,9 @@ const UnifiedLogin = () => {
         return;
       }
 
-      if (userRole === 'admin') {
+      if (isAdmin || profile?.role === 'admin') {
         navigate('/admin/dashboard', { replace: true });
-      } else if (userRole === 'user') {
+      } else {
         navigate('/profile/' + buildProfileRoute(user), { replace: true });
       }
     }
@@ -66,7 +66,7 @@ const UnifiedLogin = () => {
         navigate('/clients/dashboard', { replace: true });
       }
     }
-  }, [user, userRole, clientUser, navigate, location]);
+  }, [user, profile, isAdmin, clientUser, navigate, location]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -80,17 +80,17 @@ const UnifiedLogin = () => {
         return;
       }
 
-      // Essayer d'abord client auth
+      // 1. Authentification standard Supabase Auth en priorité
+      const { error: authError } = await signIn(email, password);
+      if (!authError) {
+        return;
+      }
+
+      // 2. Fallback vers l'espace client B2B uniquement si l'auth standard échoue
       try {
         await signInClient(email, password);
-      } catch (clientErr: any) {
-        // Si erreur client, essayer auth utilisateur
-        const { error } = await signIn(email, password);
-        if (error) {
-          setError(error);
-          setLoading(false);
-          return;
-        }
+      } catch {
+        setError(authError);
       }
     } catch (err: any) {
       setError(err.message || 'Erreur de connexion');

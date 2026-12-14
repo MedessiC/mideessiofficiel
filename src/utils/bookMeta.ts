@@ -6,6 +6,7 @@ export interface BookChapter {
 
 export interface BookRecord {
   id: string;
+  slug?: string | null;
   title: string;
   description: string;
   category?: string;
@@ -98,6 +99,38 @@ export function formatBookPrice(price?: string | number | null): string {
     return `${numeric.toLocaleString('fr-FR')} FCFA`;
   }
   return 'Gratuit';
+}
+
+const BOOK_UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function isBookUuid(value?: string | null): boolean {
+  return Boolean(value && BOOK_UUID_REGEX.test(value.trim()));
+}
+
+/**
+ * Generates a clean, accent-free SEO URL slug from a book title.
+ */
+export function slugifyBookTitle(value?: string | null): string {
+  const cleaned = (value || '')
+    .replace(/[œŒ]/g, 'oe')
+    .replace(/[æÆ]/g, 'ae')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+  return cleaned || 'livre';
+}
+
+/**
+ * Returns the canonical URL slug for a book, falling back to title slugification or ID.
+ */
+export function getBookSlug(book: Pick<BookRecord, 'id' | 'title'> & { slug?: string | null }): string {
+  const explicit = (book.slug || '').trim();
+  if (explicit) return explicit;
+  if ((book.title || '').trim()) return slugifyBookTitle(book.title);
+  return book.id;
 }
 
 export interface BookNarrative {

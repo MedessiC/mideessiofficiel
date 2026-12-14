@@ -41,7 +41,7 @@ const SideDrawer = ({ isOpen, onClose }: SideDrawerProps) => {
       items: [
         { id: 'blog',    label: 'Articles',      href: '/article',    icon: <BookOpen className="w-5 h-5" /> },
             { id: 'learn',   label: 'Apprendre', href: '/apprendre',   icon: <Lightbulb className="w-5 h-5" /> },
-        { id: 'library', label: 'Biblio.',   href: '/library', icon: <Book className="w-5 h-5" /> },
+        { id: 'library', label: 'Librairies', href: '/librairies', icon: <Book className="w-5 h-5" /> },
       ]
     }
   ];

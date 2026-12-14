@@ -13,6 +13,7 @@ import { validateProfileData } from '../utils/authProfile';
 import { uploadFileToCloudinary } from '../lib/cloudinary';
 import { getProfileSavePayloadAttempts } from '../utils/profilePersistence';
 import ReauthenticationModal from '../components/ReauthenticationModal';
+import { getBookSlug } from '../utils/bookMeta';
 
 interface ProfileData {
   id: string;
@@ -72,7 +73,7 @@ export default function ProfileOverview() {
   const [showReauthModal, setShowReauthModal] = useState(false);
   const [deletingAccount, setDeletingAccount] = useState(false);
   const [isLibraryPublic, setIsLibraryPublic] = useState(true);
-  const [readBooks, setReadBooks] = useState<{ id: string; title: string; cover_url: string | null; progress_percent: number; is_completed?: boolean }[]>([]);
+  const [readBooks, setReadBooks] = useState<{ id: string; slug?: string | null; title: string; cover_url: string | null; progress_percent: number; is_completed?: boolean }[]>([]);
   const [briefs, setBriefs] = useState<QuoteRequestItem[]>([]);
 
   useEffect(() => {
@@ -180,7 +181,7 @@ export default function ProfileOverview() {
         if (canSeeBooks) {
           const { data: progressData } = await supabase
             .from('book_progress')
-            .select('progress_percent, is_completed, books(id, title, cover_image)')
+            .select('progress_percent, is_completed, books(id, slug, title, cover_image)')
             .eq('user_id', userId)
             .gte('progress_percent', 5)
             .order('last_read_at', { ascending: false })
@@ -192,6 +193,7 @@ export default function ProfileOverview() {
                 .filter((p: any) => p.books)
                 .map((p: any) => ({
                   id: p.books.id,
+                  slug: p.books.slug,
                   title: p.books.title,
                   cover_url: p.books.cover_image || p.books.cover_url || null,
                   progress_percent: Number(p.progress_percent || 0),
@@ -611,7 +613,7 @@ export default function ProfileOverview() {
                       {readBooks.map((book) => (
                         <Link
                           key={book.id}
-                          to={`/library/${book.id}`}
+                          to={`/librairies/${getBookSlug(book)}`}
                           className="group flex flex-col gap-2 p-2 rounded-xl border border-[var(--border)] hover:border-[var(--brand-gold)]/40 hover:bg-gray-50 dark:hover:bg-white/5 transition-all"
                         >
                           <div className="w-full aspect-[3/4] rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-800">
