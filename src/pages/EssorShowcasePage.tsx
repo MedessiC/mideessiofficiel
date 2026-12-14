@@ -148,8 +148,15 @@ export default function EssorShowcasePage() {
     window.scrollTo({ top: idx === 0 ? 0 : sec.offsetTop, behavior: 'smooth' });
   };
 
+  const isStageChapter = activeChapter === 0;
   const mobileBgColor =
-    activeChapter === 1 ? '#FAFAFA' : activeChapter === 2 ? '#F5F5F7' : '#191970';
+    activeChapter === 1
+      ? '#FAFAFA'
+      : activeChapter === 2
+      ? '#F5F5F7'
+      : isStageChapter
+      ? '#050816'
+      : '#191970';
 
   const mobileChapters = [
     {
@@ -212,6 +219,37 @@ export default function EssorShowcasePage() {
               transition: 'background-color 380ms ease',
             }}
           >
+            {/* Fond & faisceaux de la carte d’accueil essor.bj pour la première vue mobile */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+              style={{
+                background: 'radial-gradient(85% 65% at 50% 42%, #1D2878 0%, #0B102E 54%, #050816 100%)',
+                opacity: isStageChapter ? 1 : 0,
+                transition: 'opacity 380ms ease',
+              }}
+            >
+              <div className="flex justify-center h-full">
+                <div
+                  style={{
+                    width: '170px',
+                    height: '130%',
+                    marginLeft: '-80px',
+                    filter: 'blur(38px)',
+                    background: 'linear-gradient(to top, rgba(129, 140, 248, 0.24), rgba(165, 180, 252, 0.12), transparent)',
+                  }}
+                />
+                <div
+                  style={{
+                    width: '170px',
+                    height: '130%',
+                    marginRight: '-80px',
+                    filter: 'blur(38px)',
+                    background: 'linear-gradient(to top, rgba(251, 191, 36, 0.20), rgba(253, 230, 138, 0.10), transparent)',
+                  }}
+                />
+              </div>
+            </div>
             {/* 1) ZONE TITRE EN HAUT (partagée proprement par les 4 chapitres) */}
             <div
               className="relative z-20 px-5 text-center"
@@ -497,10 +535,12 @@ export default function EssorShowcasePage() {
             })}
           </nav>
 
-          <div className="relative" style={{ backgroundColor: '#0D1242' }}>
+          <div className="relative" style={{ backgroundColor: '#050816' }}>
             <style>{`
               .essor-s1 {
-                background: radial-gradient(85% 65% at 50% 42%, #242C8C 0%, #191970 50%, #0D1242 100%);
+                position: relative;
+                overflow: hidden;
+                background: radial-gradient(85% 65% at 50% 42%, #1D2878 0%, #0B102E 54%, #050816 100%);
                 min-height: calc(100vh - 64px);
                 display: flex;
                 flex-direction: column;
@@ -558,6 +598,27 @@ export default function EssorShowcasePage() {
             `}</style>
 
             <section ref={setSectionRef(0)} className="essor-s1">
+              {/* Faisceaux scéniques identiques à la carte d’accueil essor.bj */}
+              <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden z-0 flex justify-center">
+                <div
+                  style={{
+                    width: 'clamp(180px, 22vw, 280px)',
+                    height: '135%',
+                    marginLeft: '-112px',
+                    filter: 'blur(38px)',
+                    background: 'linear-gradient(to top, rgba(129, 140, 248, 0.24), rgba(165, 180, 252, 0.12), transparent)',
+                  }}
+                />
+                <div
+                  style={{
+                    width: 'clamp(180px, 22vw, 280px)',
+                    height: '135%',
+                    marginRight: '-112px',
+                    filter: 'blur(38px)',
+                    background: 'linear-gradient(to top, rgba(251, 191, 36, 0.20), rgba(253, 230, 138, 0.10), transparent)',
+                  }}
+                />
+              </div>
               <div className="relative z-20 text-center" style={{ maxWidth: '720px', margin: '0 auto' }}>
                 <div className="inline-flex items-center justify-center gap-2.5 mb-3">
                   <img

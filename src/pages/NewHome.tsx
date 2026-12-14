@@ -650,6 +650,106 @@ function DarkSpotlightCard({
   item: HomeSpotlightConfig;
   isFirstOnPage?: boolean;
 }) {
+  const navigate = useNavigate();
+  const MAX_PULL_EFFECTIVE = 140;
+  const UNLOCK_THRESHOLD = 0.62;
+  const isPullEnabled = Boolean(item.cornerRibbon && !item.external);
+
+  const [pullPx, setPullPx] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const [isMorphing, setIsMorphing] = useState(false);
+
+  const pullPxRef = useRef(0);
+  pullPxRef.current = pullPx;
+
+  const dragRef = useRef<{
+    active: boolean;
+    startY: number;
+    moved: boolean;
+    vibrated: boolean;
+  }>({ active: false, startY: 0, moved: false, vibrated: false });
+
+  const navTimerRef = useRef<number | null>(null);
+
+  const launchMorph = () => {
+    if (isMorphing) return;
+    void import('./EssorShowcasePage');
+    setIsDragging(false);
+    setIsMorphing(true);
+    setPullPx(MAX_PULL_EFFECTIVE + 34);
+    if (navTimerRef.current) window.clearTimeout(navTimerRef.current);
+    navTimerRef.current = window.setTimeout(() => {
+      window.scrollTo(0, 0);
+      navigate(item.href);
+    }, 360);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (navTimerRef.current) window.clearTimeout(navTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isDragging) return;
+
+    const handleMove = (ev: PointerEvent) => {
+      if (!dragRef.current.active) return;
+      const rawDy = Math.max(0, ev.clientY - dragRef.current.startY);
+      if (rawDy > 5) dragRef.current.moved = true;
+      const damped = rawDy <= 125 ? rawDy : 125 + (rawDy - 125) * 0.42;
+      const clamped = Math.min(195, damped);
+      const nextProgress = Math.min(1, clamped / MAX_PULL_EFFECTIVE);
+      if (nextProgress >= UNLOCK_THRESHOLD && !dragRef.current.vibrated) {
+        dragRef.current.vibrated = true;
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          navigator.vibrate(12);
+        }
+      }
+      setPullPx(clamped);
+    };
+
+    const handleUp = () => {
+      if (!dragRef.current.active) return;
+      dragRef.current.active = false;
+      setIsDragging(false);
+      const releasedProgress = Math.min(1, pullPxRef.current / MAX_PULL_EFFECTIVE);
+      if (!dragRef.current.moved || releasedProgress >= UNLOCK_THRESHOLD) {
+        launchMorph();
+      } else {
+        setPullPx(0);
+      }
+    };
+
+    window.addEventListener('pointermove', handleMove);
+    window.addEventListener('pointerup', handleUp);
+    window.addEventListener('pointercancel', handleUp);
+    return () => {
+      window.removeEventListener('pointermove', handleMove);
+      window.removeEventListener('pointerup', handleUp);
+      window.removeEventListener('pointercancel', handleUp);
+    };
+  }, [isDragging]);
+
+  const handlePassPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (!isPullEnabled || isMorphing) return;
+    e.preventDefault();
+    e.stopPropagation();
+    void import('./EssorShowcasePage');
+    dragRef.current = {
+      active: true,
+      startY: e.clientY,
+      moved: false,
+      vibrated: false,
+    };
+    setIsDragging(true);
+  };
+
+  const pullProgress = isMorphing ? 1 : Math.min(1, pullPx / MAX_PULL_EFFECTIVE);
+  const unlocked = pullProgress >= UNLOCK_THRESHOLD;
+  const heroOutAlpha = Math.max(0, 1 - pullProgress * 1.9);
+  const showcaseInAlpha = Math.max(0, Math.min(1, (pullProgress - 0.14) / 0.82));
+
   return (
     <section
       {...(isFirstOnPage ? {} : { 'data-scroll-reveal': true })}
@@ -754,6 +854,10 @@ function DarkSpotlightCard({
           55%  { transform: translateX(220%) skewX(-24deg); opacity: 0; }
           100% { transform: translateX(220%) skewX(-24deg); opacity: 0; }
         }
+        @keyframes essorPullCue {
+          0%, 70%, 100% { transform: translateY(0); opacity: 0.72; }
+          85% { transform: translateY(2px); opacity: 1; }
+        }
         .essor-vip-anchor {
           position: absolute;
           top: 0;
@@ -764,12 +868,44 @@ function DarkSpotlightCard({
           align-items: center;
           transform-origin: top center;
           animation: essorPassSway 5.5s ease-in-out infinite;
+          background: transparent;
+          border: 0;
+          padding: 0;
+          touch-action: none;
+          user-select: none;
+          -webkit-user-select: none;
+        }
+        .essor-vip-anchor.is-pulling {
+          animation: none !important;
         }
         .essor-vip-strap {
           width: 11px;
           height: 8px;
           background: linear-gradient(180deg, #997400 0%, #FFD700 100%);
           box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+        }
+        .essor-vip-pull-cue {
+          display: block;
+          font-size: 9px;
+          line-height: 1;
+          font-weight: 900;
+          margin-top: 2px;
+          color: rgba(17, 24, 39, 0.72);
+          animation: essorPullCue 2.8s ease-in-out infinite;
+        }
+        .essor-morph-phone {
+          width: 114px;
+          height: 230px;
+          padding: 5px;
+          border-radius: 22px;
+        }
+        @media (min-width: 640px) {
+          .essor-morph-phone {
+            width: 150px;
+            height: 302px;
+            padding: 7px;
+            border-radius: 28px;
+          }
         }
         .essor-vip-body {
           position: relative;
@@ -836,21 +972,93 @@ function DarkSpotlightCard({
           .essor-beam-left,
           .essor-beam-right,
           .essor-vip-anchor,
-          .essor-vip-sheen {
+          .essor-vip-sheen,
+          .essor-vip-pull-cue {
             animation: none !important;
           }
         }
       `}</style>
 
+      {/* Fond progressif de la page de présentation essor.bj qui apparaît en tirant NOUVEAU */}
+      {isPullEnabled && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-10"
+          style={{
+            background: 'radial-gradient(85% 65% at 50% 42%, #1D2878 0%, #0B102E 54%, #050816 100%)',
+            opacity: pullProgress,
+            transition: isDragging ? 'none' : 'opacity 360ms cubic-bezier(0.22, 1, 0.36, 1)',
+          }}
+        />
+      )}
+
+      {/* Fin liseré de tension doré en haut lors du tirage */}
+      {isPullEnabled && pullProgress > 0.01 && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 right-0 z-40"
+          style={{
+            height: '2.5px',
+            width: `${Math.round(pullProgress * 100)}%`,
+            background: unlocked
+              ? 'linear-gradient(90deg, #FFF7CC 0%, #FFD700 60%, #FFFFFF 100%)'
+              : 'linear-gradient(90deg, transparent 0%, #FFD700 100%)',
+            boxShadow: unlocked ? '0 0 12px rgba(255, 215, 0, 0.85)' : 'none',
+            transition: isDragging ? 'none' : 'width 380ms cubic-bezier(0.34, 1.56, 0.64, 1)',
+          }}
+        />
+      )}
+
       {item.cornerRibbon && (
-        <div aria-label={item.cornerRibbon} className="essor-vip-anchor pointer-events-none">
-          <div className="essor-vip-strap" />
-          <div className="essor-vip-body">
-            <div className="essor-vip-sheen" />
-            <div className="essor-vip-eyelet" />
-            <span className="essor-vip-label">{item.cornerRibbon}</span>
+        isPullEnabled ? (
+          <button
+            type="button"
+            aria-label={`${item.cornerRibbon} — tirer vers le bas ou appuyer pour ouvrir essor.bj`}
+            onPointerDown={handlePassPointerDown}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                launchMorph();
+              }
+            }}
+            className={`essor-vip-anchor ${isDragging || pullPx > 0 ? 'is-pulling' : ''}`}
+            style={{
+              cursor: isDragging ? 'grabbing' : 'grab',
+            }}
+          >
+            <div
+              className="essor-vip-strap"
+              style={{
+                height: `${Math.round(10 + pullPx)}px`,
+                transition: isDragging ? 'none' : 'height 420ms cubic-bezier(0.34, 1.56, 0.64, 1)',
+              }}
+            />
+            <div
+              className="essor-vip-body"
+              style={{
+                transform: `rotate(${Math.min(7, pullProgress * 7).toFixed(2)}deg) scale(${(1 + pullProgress * 0.06).toFixed(3)})`,
+                boxShadow: unlocked
+                  ? '0 14px 30px rgba(255, 215, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.9)'
+                  : undefined,
+                transition: isDragging ? 'none' : 'transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 220ms ease',
+              }}
+            >
+              <div className="essor-vip-sheen" />
+              <div className="essor-vip-eyelet" />
+              <span className="essor-vip-label">{unlocked ? 'OUVRIR' : item.cornerRibbon}</span>
+              <span aria-hidden="true" className="essor-vip-pull-cue">↓</span>
+            </div>
+          </button>
+        ) : (
+          <div aria-label={item.cornerRibbon} className="essor-vip-anchor pointer-events-none">
+            <div className="essor-vip-strap" />
+            <div className="essor-vip-body">
+              <div className="essor-vip-sheen" />
+              <div className="essor-vip-eyelet" />
+              <span className="essor-vip-label">{item.cornerRibbon}</span>
+            </div>
           </div>
-        </div>
+        )
       )}
 
       {/* Faisceaux scéniques lents en profondeur */}
@@ -894,68 +1102,185 @@ function DarkSpotlightCard({
         />
       )}
 
-      {/* En-tête court & parlant */}
+      {/* En-tête court & parlant (laisse place progressivement à "De l’affiche aux billets." en tirant NOUVEAU) */}
       <div className="px-6 md:px-8 text-center relative z-20 pointer-events-none">
-        {(item.logoSrc || item.eyebrow) && (
-          <div className="inline-flex items-center justify-center gap-2 mb-3">
-            {item.logoSrc && (
-              <img
-                src={item.logoSrc}
-                alt="essor.bj"
-                className={item.eyebrow ? 'w-5 h-5 rounded-md object-cover' : 'w-7 h-7 rounded-lg object-cover'}
-                style={{ border: '1px solid rgba(255, 255, 255, 0.28)' }}
-              />
-            )}
-            {item.eyebrow && (
-              <span
-                className="font-bold uppercase"
-                style={{ fontSize: '12px', letterSpacing: '0.26em', color: '#FCD34D' }}
-              >
-                {item.eyebrow}
-              </span>
-            )}
-          </div>
-        )}
-
-        <h2
-          className="font-bold text-white"
+        <div
           style={{
-            fontSize: isFirstOnPage
-              ? 'clamp(32px, 5.2vw, 52px)'
-              : 'clamp(24px, 3.6vw, 36px)',
-            lineHeight: 1.06,
-            letterSpacing: isFirstOnPage ? '-0.03em' : '-0.015em',
-            textShadow: '0 4px 24px rgba(15, 23, 42, 0.5)',
+            opacity: heroOutAlpha,
+            transform: `translate3d(0, ${(-pullProgress * 18).toFixed(1)}px, 0)`,
+            transition: isDragging ? 'none' : 'opacity 360ms ease, transform 380ms cubic-bezier(0.22, 1, 0.36, 1)',
           }}
         >
-          {renderSpotlightTitle(item.title, item.titleAccent)}
-        </h2>
+          {(item.logoSrc || item.eyebrow) && (
+            <div className="inline-flex items-center justify-center gap-2 mb-3">
+              {item.logoSrc && (
+                <img
+                  src={item.logoSrc}
+                  alt="essor.bj"
+                  className={item.eyebrow ? 'w-5 h-5 rounded-md object-cover' : 'w-7 h-7 rounded-lg object-cover'}
+                  style={{ border: '1px solid rgba(255, 255, 255, 0.28)' }}
+                />
+              )}
+              {item.eyebrow && (
+                <span
+                  className="font-bold uppercase"
+                  style={{ fontSize: '12px', letterSpacing: '0.26em', color: '#FCD34D' }}
+                >
+                  {item.eyebrow}
+                </span>
+              )}
+            </div>
+          )}
 
-        <p
-          className="text-sm md:text-base mx-auto mt-2.5"
-          style={{ lineHeight: 1.55, color: '#CBD5E1', maxWidth: '540px' }}
-        >
-          <EssorRichText
-            text={item.description}
-            linkClassName="pointer-events-auto relative z-30 hover:opacity-85 transition-opacity"
-            linkStyle={{
-              color: '#FCD34D',
-              fontWeight: 600,
-              textDecoration: 'underline',
-              textUnderlineOffset: '3px',
-              textDecorationColor: 'rgba(252, 211, 77, 0.7)',
+          <h2
+            className="font-bold text-white"
+            style={{
+              fontSize: isFirstOnPage
+                ? 'clamp(32px, 5.2vw, 52px)'
+                : 'clamp(24px, 3.6vw, 36px)',
+              lineHeight: 1.06,
+              letterSpacing: isFirstOnPage ? '-0.03em' : '-0.015em',
+              textShadow: '0 4px 24px rgba(15, 23, 42, 0.5)',
             }}
-          />
-        </p>
+          >
+            {renderSpotlightTitle(item.title, item.titleAccent)}
+          </h2>
+
+          <p
+            className="text-sm md:text-base mx-auto mt-2.5"
+            style={{ lineHeight: 1.55, color: '#CBD5E1', maxWidth: '540px' }}
+          >
+            <EssorRichText
+              text={item.description}
+              linkClassName={pullProgress > 0.05 ? 'pointer-events-none relative z-30' : 'pointer-events-auto relative z-30 hover:opacity-85 transition-opacity'}
+              linkStyle={{
+                color: '#FCD34D',
+                fontWeight: 600,
+                textDecoration: 'underline',
+                textUnderlineOffset: '3px',
+                textDecorationColor: 'rgba(252, 211, 77, 0.7)',
+              }}
+            />
+          </p>
+        </div>
+
+        {/* Aperçu émergent de la page /laboratoire/essor au fur et à mesure du tirage */}
+        {isPullEnabled && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute text-center"
+            style={{
+              left: '24px',
+              right: '24px',
+              top: 0,
+              opacity: showcaseInAlpha,
+              transform: `translate3d(0, ${((1 - showcaseInAlpha) * 20).toFixed(1)}px, 0) scale(${(0.96 + showcaseInAlpha * 0.04).toFixed(3)})`,
+              transition: isDragging ? 'none' : 'opacity 360ms ease, transform 380ms cubic-bezier(0.22, 1, 0.36, 1)',
+            }}
+          >
+            <p
+              className="text-xs font-bold mb-1.5"
+              style={{ color: '#FFD700', letterSpacing: '0.08em' }}
+            >
+              essor.bj par MIDEESSI
+            </p>
+            <h2
+              className="font-bold text-white"
+              style={{
+                fontSize: 'clamp(26px, 4.6vw, 52px)',
+                lineHeight: 1.06,
+                letterSpacing: '-0.03em',
+                paddingRight: '32px',
+                paddingLeft: '32px',
+              }}
+            >
+              De l’affiche aux billets.
+            </h2>
+            <p
+              className="mx-auto mt-2"
+              style={{
+                fontSize: 'clamp(12.5px, 1.55vw, 17px)',
+                lineHeight: 1.48,
+                color: '#E2E8F0',
+                maxWidth: 'min(36ch, calc(100% - 124px))',
+              }}
+            >
+              Avec <span style={{ color: '#FFD700', fontWeight: 600 }}>essor.bj</span>, passez de l’affiche aux billets MoMo et jeux.
+            </p>
+          </div>
+        )}
       </div>
 
-      {/* Scène en profondeur : Main en verre & mockup essor.bj */}
+      {/* Scène en profondeur : Main en verre & mockup essor.bj -> morph vers iPhone présentation */}
       <div className="relative w-full mt-3 mb-5 z-20 pointer-events-none">
-        <EssorHandShowcase />
+        <div
+          style={{
+            opacity: Math.max(0.08, 1 - pullProgress * 1.15),
+            transform: `scale(${(1 + pullProgress * 0.06).toFixed(3)}) translate3d(0, ${(pullProgress * 10).toFixed(1)}px, 0)`,
+            transition: isDragging ? 'none' : 'opacity 360ms ease, transform 380ms cubic-bezier(0.22, 1, 0.36, 1)',
+          }}
+        >
+          <EssorHandShowcase />
+        </div>
+
+        {isPullEnabled && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 flex items-center justify-center"
+            style={{
+              opacity: showcaseInAlpha,
+              transform: `translate3d(0, ${((1 - showcaseInAlpha) * 26).toFixed(1)}px, 0) scale(${(0.9 + showcaseInAlpha * 0.1).toFixed(3)})`,
+              transition: isDragging ? 'none' : 'opacity 360ms ease, transform 380ms cubic-bezier(0.22, 1, 0.36, 1)',
+            }}
+          >
+            <div
+              className="essor-morph-phone"
+              style={{
+                background: 'linear-gradient(155deg, #24336B 0%, #10173A 100%)',
+                border: '1.5px solid rgba(148, 163, 184, 0.48)',
+                boxShadow: '0 26px 60px rgba(3, 6, 22, 0.6)',
+                position: 'relative',
+              }}
+            >
+              <div
+                style={{
+                  position: 'absolute',
+                  left: '50%',
+                  top: '13px',
+                  transform: 'translateX(-50%)',
+                  width: '44px',
+                  height: '9px',
+                  borderRadius: '999px',
+                  backgroundColor: '#050814',
+                  zIndex: 2,
+                }}
+              />
+              <img
+                src="/essor-screens/home.webp"
+                alt=""
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  objectPosition: 'top',
+                  borderRadius: '21px',
+                  display: 'block',
+                }}
+              />
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Deux CTA standards MIDEESSI sur une seule ligne même sur mobile */}
-      <div className="px-3 sm:px-6 essor-cta-row relative z-30 pointer-events-none">
+      <div
+        className="px-3 sm:px-6 essor-cta-row relative z-30 pointer-events-none"
+        style={{
+          opacity: heroOutAlpha,
+          transform: `translate3d(0, ${(pullProgress * 12).toFixed(1)}px, 0)`,
+          transition: isDragging ? 'none' : 'opacity 320ms ease, transform 360ms ease',
+        }}
+      >
         {item.external ? (
           <a href={item.href} target="_blank" rel="noopener noreferrer" className="essor-btn-primary pointer-events-auto">
             {item.ctaLabel}
@@ -985,6 +1310,60 @@ function DarkSpotlightCard({
           )
         )}
       </div>
+
+      {/* Rideau plein écran fluide au relâchement vers /laboratoire/essor */}
+      {isMorphing && (
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 80,
+            background: 'radial-gradient(85% 65% at 50% 42%, #1D2878 0%, #0B102E 54%, #050816 100%)',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '24px',
+            textAlign: 'center',
+          }}
+        >
+          <p className="text-xs font-bold mb-2" style={{ color: '#FFD700', letterSpacing: '0.08em' }}>
+            essor.bj par MIDEESSI
+          </p>
+          <p
+            className="font-bold text-white"
+            style={{ fontSize: 'clamp(32px, 5vw, 56px)', lineHeight: 1.06, letterSpacing: '-0.035em' }}
+          >
+            De l’affiche aux billets.
+          </p>
+          <div
+            style={{
+              marginTop: '28px',
+              width: '164px',
+              height: '332px',
+              padding: '7px',
+              borderRadius: '30px',
+              background: 'linear-gradient(155deg, #24336B 0%, #10173A 100%)',
+              border: '1.5px solid rgba(148, 163, 184, 0.48)',
+              boxShadow: '0 28px 70px rgba(3, 6, 22, 0.65)',
+              position: 'relative',
+            }}
+          >
+            <img
+              src="/essor-screens/home.webp"
+              alt=""
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                objectPosition: 'top',
+                borderRadius: '23px',
+              }}
+            />
+          </div>
+        </div>
+      )}
     </section>
   );
 }
