@@ -48,7 +48,6 @@ export const HOME_SPOTLIGHTS: HomeSpotlightConfig[] = [
     theme: 'dark-stage',
     cornerRibbon: 'Nouveau',
     ribbonUntil: '2027-01-11T23:59:59+01:00',
-    logoSrc: '/projects/essor-logo.png',
     title: 'Découvrez notre dernière innovation',
     titleAccent: 'innovation',
     description:
