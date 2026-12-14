@@ -1,214 +1,174 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ExternalLink, CheckCircle2, Sparkles } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import SEO from '../components/SEO';
 import { EssorRichText } from '../components/EssorText';
 import { essorSolution, tchaTchaSolution, type Solution } from '../data/solutions';
 import { getRoute } from '../utils/routes';
 
 /* ============================================================
-   LABORATOIRE PAGE — même design & hiérarchie que NewHome
+   LABORATOIRE PAGE — même logique minimaliste que NewHome
    ============================================================ */
 
-interface LabProjectCardProps {
+interface LabCardItem {
   project: Solution;
-  index: number;
-  highlightBadge: string;
-  problemSummary: string;
-  secondaryVisual?: string;
+  shortDescription: string;
+  imageObjectPosition?: string;
+  imageBg?: string;
+  detailRoute: string;
+  secondaryLabel: string;
+  secondaryHref: string;
+  secondaryExternal?: boolean;
 }
 
-function LabProjectShowcase({
-  project,
-  index,
-  highlightBadge,
-  problemSummary,
-  secondaryVisual,
-}: LabProjectCardProps) {
-  const isReversed = index % 2 === 1;
+function LabProductCard({ item }: { item: LabCardItem }) {
+  const { project } = item;
   const isAvailable = project.status === 'Disponible';
 
-  return (
-    <article
-      data-scroll-reveal
-      className="rounded-[28px] border border-[#E5E7EB] bg-white overflow-hidden transition-all duration-300 hover:border-[#191970]/40"
-      style={{ boxShadow: '0 20px 50px rgba(15, 23, 42, 0.06)' }}
+  const cardInner = (
+    <div
+      className="lab-card-inner flex flex-col justify-between text-center h-full bg-[#FAFAFA]"
+      style={{
+        boxShadow: isAvailable ? 'none' : '0 16px 40px rgba(15, 23, 42, 0.06)',
+        border: isAvailable ? 'none' : '1px solid #E5E7EB',
+      }}
     >
-      <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-        {/* Visual column */}
-        <div
-          className={`lg:col-span-5 relative bg-[#0B0F1A] flex flex-col justify-between overflow-hidden min-h-[280px] lg:min-h-[420px] ${
-            isReversed ? 'lg:order-2' : ''
-          }`}
+      {/* 1) Titre + Description courte */}
+      <div>
+        <h2
+          className="font-bold text-[#111827] mb-1.5 sm:mb-2"
+          style={{
+            fontSize: 'clamp(17px, 3.2vw, 32px)',
+            lineHeight: 1.12,
+            letterSpacing: '-0.02em',
+          }}
         >
-          <img
-            src={project.image}
-            alt={project.name}
-            className="absolute inset-0 w-full h-full object-cover opacity-90"
-            loading="lazy"
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(180deg, rgba(11,15,26,0.35) 0%, rgba(11,15,26,0.15) 45%, rgba(11,15,26,0.88) 100%)',
-            }}
-          />
-
-          <div className="relative z-10 p-6 flex items-center justify-between gap-3">
-            <span
-              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em]"
-              style={{
-                backgroundColor: isAvailable ? '#16A34A' : '#FFD700',
-                color: isAvailable ? '#FFFFFF' : '#111111',
+          {project.slug === 'essor' ? (
+            <EssorRichText
+              text={project.name}
+              showIcon
+              iconSize={14}
+              linkStyle={{
+                color: '#191970',
+                textDecoration: 'underline',
+                textUnderlineOffset: '4px',
+                textDecorationColor: 'rgba(25, 25, 112, 0.42)',
               }}
-            >
-              {project.status}
-            </span>
-            <span className="rounded-full bg-white/15 backdrop-blur-md px-3 py-1 text-[11px] font-semibold text-white">
-              {highlightBadge}
-            </span>
-          </div>
+            />
+          ) : (
+            project.name
+          )}
+        </h2>
 
-          <div className="relative z-10 p-6 flex items-end justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <img
-                src={project.logo}
-                alt={`Logo ${project.name}`}
-                className="w-12 h-12 rounded-2xl object-cover border border-white/25 shadow-lg bg-[#191970]"
-              />
-              <div>
-                <p className="text-white font-bold text-xl leading-tight">
-                  <EssorRichText
-                    text={project.name}
-                    showIcon={project.slug === 'essor'}
-                    iconSize={14}
-                    linkStyle={{
-                      color: '#FFD700',
-                      textDecoration: 'underline',
-                      textUnderlineOffset: '4px',
-                    }}
-                  />
-                </p>
-                <p className="text-xs mt-0.5" style={{ color: 'rgba(255, 255, 255, 0.8)' }}>MIDEESSI Labs · {project.launchDate}</p>
-              </div>
-            </div>
-
-            {secondaryVisual && (
-              <img
-                src={secondaryVisual}
-                alt={`Aperçu ${project.name}`}
-                className="hidden sm:block w-16 h-16 rounded-xl object-cover border border-white/25 shadow-md"
-                loading="lazy"
-              />
-            )}
-          </div>
-        </div>
-
-        {/* Content column */}
-        <div className={`lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-between ${isReversed ? 'lg:order-1' : ''}`}>
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6B7280] mb-2">
-              {project.tagline}
-            </p>
-            <h2
-              className="font-bold text-[#191970] mb-4"
-              style={{ fontSize: 'clamp(24px, 3.2vw, 34px)', lineHeight: 1.12, letterSpacing: '-0.02em' }}
-            >
-              <EssorRichText
-                text={project.name}
-                showIcon={project.slug === 'essor'}
-                iconSize={18}
-                linkStyle={{
-                  color: '#191970',
-                  textDecoration: 'underline',
-                  textUnderlineOffset: '5px',
-                  textDecorationColor: 'rgba(25, 25, 112, 0.45)',
-                }}
-              />
-            </h2>
-
-            <p className="text-sm sm:text-base leading-relaxed text-[#4B5563] mb-5">
-              <EssorRichText text={project.description} linkStyle={{ color: '#191970', fontWeight: 600, textDecoration: 'underline' }} />
-            </p>
-
-            {/* Constat terrain */}
-            <div className="rounded-2xl bg-[#F8FAFC] border border-[#E5E7EB] p-4 mb-6">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#191970] mb-1">
-                Problème observé sur le terrain
-              </p>
-              <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
-                {problemSummary}
-              </p>
-            </div>
-
-            {/* Points clés */}
-            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-6">
-              {project.features.slice(0, 4).map((feature) => (
-                <li key={feature.id} className="flex items-start gap-2 text-xs sm:text-sm text-[#111111]">
-                  <CheckCircle2 size={15} className="mt-0.5 flex-shrink-0 text-[#191970]" />
-                  <span>
-                    <EssorRichText text={feature.title} linkStyle={{ color: '#191970', fontWeight: 600, textDecoration: 'underline' }} />
-                  </span>
-                </li>
-              ))}
-            </ul>
-
-            {/* Mini stats */}
-            {project.stats && project.stats.length > 0 && (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 py-4 border-y border-[#E5E7EB] mb-6">
-                {project.stats.map((stat) => (
-                  <div key={stat.label}>
-                    <p className="text-base sm:text-lg font-bold text-[#191970]">{stat.value}</p>
-                    <p className="text-[11px] text-[#6B7280]">{stat.label}</p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Actions */}
-          <div className="flex flex-wrap items-center gap-3">
-            <Link
-              to={project.slug === 'essor' ? getRoute.essor() : getRoute.projectDetail(project.slug)}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#191970] px-5 py-3 text-sm font-semibold text-white transition-all duration-200 hover:bg-[#141560] hover:-translate-y-0.5"
-            >
-              Explorer {project.name}
-              <ArrowRight size={15} />
-            </Link>
-
-            {project.website ? (
-              <a
-                href={project.website}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl border border-[#191970]/25 bg-white px-5 py-3 text-sm font-semibold text-[#191970] transition-colors hover:bg-[#F3F4F6]"
-              >
-                {project.cta.text}
-                <ExternalLink size={14} />
-              </a>
-            ) : (
-              <Link
-                to={getRoute.contact()}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#191970]/25 bg-white px-5 py-3 text-sm font-semibold text-[#191970] transition-colors hover:bg-[#F3F4F6]"
-              >
-                {project.cta.text}
-                <ArrowRight size={14} />
-              </Link>
-            )}
-          </div>
-        </div>
+        <p
+          className="mx-auto text-[#4B5563]"
+          style={{
+            fontSize: 'clamp(11.5px, 1.45vw, 15px)',
+            lineHeight: 1.48,
+            maxWidth: '34ch',
+          }}
+        >
+          <EssorRichText
+            text={item.shortDescription}
+            linkStyle={{ color: '#191970', fontWeight: 600, textDecoration: 'underline', textUnderlineOffset: '3px' }}
+          />
+        </p>
       </div>
+
+      {/* 2) Visuel pur (aucun badge ni vignette superposée) */}
+      <div
+        className="lab-card-visual relative w-full overflow-hidden my-3 sm:my-5"
+        style={{ backgroundColor: item.imageBg ?? '#F8FAFC' }}
+      >
+        <img
+          src={project.image}
+          alt={project.name}
+          loading="lazy"
+          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+          style={{ objectPosition: item.imageObjectPosition ?? 'center' }}
+        />
+      </div>
+
+      {/* 3) CTA alignés façon NewHome */}
+      <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 pt-0.5">
+        <Link
+          to={item.detailRoute}
+          className="w-full sm:w-auto inline-flex items-center justify-center rounded-lg bg-[#191970] px-3 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-semibold text-white transition-transform duration-200 hover:scale-[1.03]"
+        >
+          Découvrir
+        </Link>
+
+        {item.secondaryExternal ? (
+          <a
+            href={item.secondaryHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-1 text-[11px] sm:text-xs font-semibold text-[#191970] hover:opacity-75 transition-opacity py-1"
+            style={{ textDecoration: 'underline', textUnderlineOffset: '3px' }}
+          >
+            <span>{item.secondaryLabel}</span>
+            <ExternalLink size={11} aria-hidden="true" />
+          </a>
+        ) : (
+          <Link
+            to={item.secondaryHref}
+            className="inline-flex items-center justify-center text-[11px] sm:text-xs font-medium text-[#5E6472] hover:text-[#191970] transition-colors py-1"
+          >
+            {item.secondaryLabel}
+          </Link>
+        )}
+      </div>
+    </div>
+  );
+
+  if (isAvailable) {
+    return (
+      <article data-scroll-reveal className="group lab-gold-shell h-full">
+        {/* Halo scintillant doré rotatif dans la bordure 2px */}
+        <div aria-hidden="true" className="lab-gold-spinner" />
+        {/* Éclats dorés subtils sur les coins opposés */}
+        <span aria-hidden="true" className="lab-gold-glint lab-gold-glint-a" />
+        <span aria-hidden="true" className="lab-gold-glint lab-gold-glint-b" />
+        {cardInner}
+      </article>
+    );
+  }
+
+  return (
+    <article data-scroll-reveal className="group lab-plain-shell h-full">
+      {cardInner}
     </article>
   );
 }
+
+const LAB_CARDS: LabCardItem[] = [
+  {
+    project: essorSolution,
+    shortDescription: 'Créez votre événement sur essor.bj, encaissez via MoMo et lancez des jeux.',
+    imageObjectPosition: 'center center',
+    imageBg: '#0E1444',
+    detailRoute: getRoute.essor(),
+    secondaryLabel: 'essor.bj',
+    secondaryHref: 'https://essor.bj',
+    secondaryExternal: true,
+  },
+  {
+    project: tchaTchaSolution,
+    shortDescription: 'Gestion de caisse hors-ligne et alertes de float pour agents Mobile Money.',
+    imageObjectPosition: '50% 58%',
+    imageBg: '#111827',
+    detailRoute: getRoute.projectDetail(tchaTchaSolution.slug),
+    secondaryLabel: 'Devenir pilote',
+    secondaryHref: getRoute.contact(),
+    secondaryExternal: false,
+  },
+];
 
 const Laboratoire = () => {
   useEffect(() => {
     document.title = 'Laboratoire — MIDEESSI';
   }, []);
 
-  /* ── scroll-reveal observer (identique à NewHome) ── */
   useEffect(() => {
     const revealItems = document.querySelectorAll('[data-scroll-reveal]');
     if (!revealItems.length) return;
@@ -230,167 +190,277 @@ const Laboratoire = () => {
     <>
       <SEO
         title="Laboratoire MIDEESSI — Innovations Maison"
-        description="Découvrez essor.bj et Tcha-Tcha, les solutions développées par le Laboratoire MIDEESSI pour répondre à des besoins concrets au Bénin et en Afrique de l'Ouest."
+        description="Découvrez essor.bj et Tcha-Tcha, les solutions développées par le Laboratoire MIDEESSI pour répondre à des besoins concrets au Bénin."
       />
 
       <style>{`
         [data-scroll-reveal] {
           opacity: 0;
-          transform: translate3d(0, 22px, 0);
-          transition: opacity 700ms cubic-bezier(0.2,0,0.2,1),
-                      transform 700ms cubic-bezier(0.2,0,0.2,1);
+          transform: translate3d(0, 20px, 0);
+          transition: opacity 650ms cubic-bezier(0.2, 0, 0.2, 1),
+                      transform 650ms cubic-bezier(0.2, 0, 0.2, 1);
           will-change: opacity, transform;
         }
         [data-scroll-reveal].is-visible {
           opacity: 1;
           transform: translate3d(0, 0, 0);
         }
+
+        /* Grille toujours horizontale à 2 colonnes (y compris mobile 375px) */
+        .lab-grid-container {
+          max-width: 1200px;
+          margin: 0 auto;
+          padding-left: 10px;
+          padding-right: 10px;
+        }
+        @media (min-width: 640px) {
+          .lab-grid-container {
+            padding-left: 24px;
+            padding-right: 24px;
+          }
+        }
+        @media (min-width: 1024px) {
+          .lab-grid-container {
+            padding-left: 48px;
+            padding-right: 48px;
+          }
+        }
+        .lab-cards-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 10px;
+          align-items: stretch;
+        }
+        @media (min-width: 640px) {
+          .lab-cards-grid {
+            gap: 24px;
+          }
+        }
+
+        .lab-plain-shell,
+        .lab-gold-shell {
+          display: flex;
+          flex-direction: column;
+          height: 100%;
+          border-radius: 20px;
+          overflow: hidden;
+        }
+        .lab-card-inner {
+          position: relative;
+          z-index: 2;
+          flex: 1;
+          border-radius: 18px;
+          padding: 16px 11px;
+        }
+        @media (min-width: 640px) {
+          .lab-plain-shell {
+            border-radius: 28px;
+          }
+          .lab-card-inner {
+            border-radius: 26px;
+            padding: 32px 28px;
+          }
+        }
+        @media (min-width: 1024px) {
+          .lab-card-inner {
+            padding: 38px 36px;
+          }
+        }
+
+        .lab-card-visual {
+          height: 126px;
+          border-radius: 12px;
+        }
+        @media (min-width: 640px) {
+          .lab-card-visual {
+            height: 220px;
+            border-radius: 16px;
+          }
+        }
+        @media (min-width: 1024px) {
+          .lab-card-visual {
+            height: 260px;
+          }
+        }
+
+        /* Contour doré or qui scintille autour de l’innovation disponible */
+        .lab-gold-shell {
+          position: relative;
+          padding: 2.5px;
+          border-radius: 20px;
+          overflow: hidden;
+          background: linear-gradient(135deg, #B8860B 0%, #FFD700 38%, #FFF7CC 55%, #D4AF37 100%);
+          box-shadow:
+            0 14px 36px rgba(212, 175, 55, 0.24),
+            0 0 0 1px rgba(255, 215, 0, 0.32);
+        }
+        @media (min-width: 640px) {
+          .lab-gold-shell {
+            padding: 2.5px;
+            border-radius: 28px;
+          }
+        }
+
+        @keyframes labGoldSweep {
+          from { transform: translate(-50%, -50%) rotate(0deg); }
+          to   { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+        .lab-gold-spinner {
+          position: absolute;
+          left: 50%;
+          top: 50%;
+          width: 220%;
+          height: 220%;
+          z-index: 1;
+          background: conic-gradient(
+            from 0deg,
+            #9A7010 0deg,
+            #D4AF37 55deg,
+            #FFF8D6 95deg,
+            #FFD700 125deg,
+            #8B640B 185deg,
+            #D4AF37 240deg,
+            #FFFDF0 280deg,
+            #FFD700 315deg,
+            #9A7010 360deg
+          );
+          animation: labGoldSweep 4.6s linear infinite;
+          pointer-events: none;
+        }
+
+        @keyframes labGoldGlint {
+          0%, 100% { opacity: 0.2; transform: scale(0.55) rotate(0deg); }
+          45%      { opacity: 1; transform: scale(1.15) rotate(45deg); }
+          65%      { opacity: 0.45; transform: scale(0.8) rotate(75deg); }
+        }
+        .lab-gold-glint {
+          position: absolute;
+          width: 14px;
+          height: 14px;
+          z-index: 3;
+          pointer-events: none;
+          background: radial-gradient(circle, #FFFFFF 0%, #FFF4B8 38%, rgba(255, 215, 0, 0) 74%);
+          filter: drop-shadow(0 0 6px rgba(255, 232, 128, 0.95));
+          animation: labGoldGlint 3.2s ease-in-out infinite;
+        }
+        .lab-gold-glint-a {
+          top: -3px;
+          right: 18%;
+        }
+        .lab-gold-glint-b {
+          bottom: -3px;
+          left: 16%;
+          animation-delay: 1.6s;
+        }
+
         @media (prefers-reduced-motion: reduce) {
-          [data-scroll-reveal] { opacity:1; transform:none; transition:none; }
+          [data-scroll-reveal] { opacity: 1; transform: none; transition: none; }
+          .lab-gold-spinner,
+          .lab-gold-glint { animation: none !important; }
         }
       `}</style>
 
       <div style={{ backgroundColor: '#FAFAFA' }}>
         {/* ═══════════════════════════════════════════════
-            HERO — même rythme que HeroSection de NewHome
+            HERO — même rythme calme que NewHome
             ═══════════════════════════════════════════════ */}
         <section
           style={{
-            backgroundColor: 'var(--color-bg-primary)',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'flex-start',
-            padding: 'clamp(88px, 14vh, 132px) 0 clamp(48px, 6vh, 80px)',
+            backgroundColor: '#FFFFFF',
+            padding: 'clamp(88px, 12vh, 124px) 0 clamp(36px, 5vh, 56px)',
           }}
         >
-          <div className="max-w-[1200px] mx-auto px-6 lg:px-12 w-full">
+          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-12 text-center">
             <p
-              className="text-sm uppercase text-center"
-              style={{
-                letterSpacing: '0.26em',
-                color: 'var(--color-text-secondary)',
-                marginBottom: '1.25rem',
-              }}
+              className="text-xs sm:text-sm uppercase mb-3"
+              style={{ letterSpacing: '0.24em', color: '#5E6472' }}
             >
               Laboratoire MIDEESSI
             </p>
-
             <h1
-              className="font-bold text-center mx-auto"
+              className="font-bold mx-auto"
               style={{
-                fontSize: 'clamp(36px, 7vw, 62px)',
+                fontSize: 'clamp(32px, 6.2vw, 56px)',
                 lineHeight: 1.06,
-                letterSpacing: '-0.04em',
-                color: 'var(--color-text-primary)',
-                maxWidth: '780px',
+                letterSpacing: '-0.035em',
+                color: '#111111',
+                maxWidth: '720px',
               }}
             >
-              <span style={{ display: 'block' }}>Découvrez nos</span>
-              <span style={{ display: 'block', color: 'var(--color-brand)' }}>innovations</span>
+              Nos innovations maison
             </h1>
-
             <p
-              className="text-center mx-auto"
+              className="mx-auto mt-4"
               style={{
-                marginTop: 'clamp(18px, 2.5vh, 28px)',
-                fontSize: 'clamp(16px, 2vw, 20px)',
-                lineHeight: 1.75,
-                color: 'var(--color-text-secondary)',
-                maxWidth: '580px',
+                fontSize: 'clamp(15px, 1.8vw, 19px)',
+                lineHeight: 1.65,
+                color: '#5E6472',
+                maxWidth: '48ch',
               }}
             >
-              On repère un problème sur le terrain, on conçoit une solution numérique concrète et durable pour le résoudre.
+              Des solutions pensées pour le terrain, simples à utiliser dès aujourd’hui.
             </p>
+          </div>
+        </section>
 
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '10px',
-                marginTop: 'clamp(36px, 5vh, 56px)',
-              }}
-            >
-              <div style={{ height: '1px', width: '56px', backgroundColor: '#E5E7EB' }} />
-              <div style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: 'var(--color-brand)' }} />
-              <div style={{ height: '1px', width: '56px', backgroundColor: '#E5E7EB' }} />
+        {/* White spacer matching NewHome */}
+        <div className="w-full bg-white border-t border-[#F1F5F9]" style={{ height: '16px' }} />
+
+        {/* ═══════════════════════════════════════════════
+            2 CARTES VERTICALES POSÉES HORIZONTALEMENT
+            (même sur mobile — contour doré scintillant sur dispo)
+            ═══════════════════════════════════════════════ */}
+        <section
+          style={{
+            backgroundColor: '#FFFFFF',
+            paddingTop: 'clamp(24px, 4vh, 44px)',
+            paddingBottom: 'clamp(44px, 7vh, 80px)',
+          }}
+        >
+          <div className="lab-grid-container">
+            <div className="lab-cards-grid">
+              {LAB_CARDS.map((item) => (
+                <LabProductCard key={item.project.id} item={item} />
+              ))}
             </div>
           </div>
         </section>
 
-        {/* White micro-spacer */}
-        <div className="w-full bg-white" style={{ height: '20px', margin: '0 0 1px 0' }} />
-
         {/* ═══════════════════════════════════════════════
-            NOS PROJETS PHARES — ESSOR & TCHA-TCHA
-            ═══════════════════════════════════════════════ */}
-        <section
-          style={{
-            backgroundColor: '#FAFAFA',
-            paddingTop: 'clamp(40px, 6vh, 72px)',
-            paddingBottom: 'clamp(48px, 8vh, 96px)',
-          }}
-        >
-          <div className="max-w-[1200px] mx-auto px-6 lg:px-12 space-y-10">
-            <LabProjectShowcase
-              project={essorSolution}
-              index={0}
-              highlightBadge="Web & Mobile · Cotonou"
-              problemSummary="Découverte d'événements éparpillée sur les statuts WhatsApp, faux billets papier, déperdition de recettes chez les revendeurs informels et manque d'outils festifs locaux."
-              secondaryVisual="/projects/essor-card.webp"
-            />
-
-            <LabProjectShowcase
-              project={tchaTchaSolution}
-              index={1}
-              highlightBadge="Pilote B2B · Offline-First"
-              problemSummary="La majorité des agents Mobile Money suivent encore leurs dépôts, retraits et soldes UV sur des cahiers papier, générant des écarts de caisse, des ruptures de float et aucune visibilité à distance pour les gérants."
-              secondaryVisual="/projects/tchatcha-cash.png"
-            />
-          </div>
-        </section>
-
-        {/* ═══════════════════════════════════════════════
-            CTA BÊTA-TESTEURS & PROJETS
+            BAS DE PAGE SOBRE (esprit ContactSection NewHome)
             ═══════════════════════════════════════════════ */}
         <section
           data-scroll-reveal
-          className="border-t border-[#E5E7EB] bg-white"
-          style={{ paddingTop: 'clamp(48px, 7vh, 80px)', paddingBottom: 'clamp(48px, 7vh, 80px)' }}
+          className="border-t border-[#E5E7EB]"
+          style={{
+            backgroundColor: '#FAFAFA',
+            paddingTop: 'clamp(44px, 6vh, 72px)',
+            paddingBottom: 'clamp(56px, 8vh, 88px)',
+          }}
         >
-          <div className="max-w-[1200px] mx-auto px-6 lg:px-12">
-            <div
-              className="rounded-[28px] p-8 sm:p-12 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6"
-              style={{ backgroundColor: '#191970', color: '#FFFFFF' }}
+          <div className="max-w-[720px] mx-auto px-5 text-center">
+            <h2
+              className="font-bold text-[#111827]"
+              style={{ fontSize: 'clamp(22px, 3.4vw, 32px)', letterSpacing: '-0.02em', lineHeight: 1.15 }}
             >
-              <div className="max-w-xl">
-                <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold text-[#FFD700] mb-4">
-                  <Sparkles size={14} />
-                  Programme Bêta & Partenariats
-                </div>
-                <h2 className="font-bold text-2xl sm:text-3xl mb-3" style={{ letterSpacing: '-0.02em' }}>
-                  Testez nos solutions sur le terrain.
-                </h2>
-                <p className="text-sm sm:text-base text-white/80 leading-relaxed">
-                  Vous êtes organisateur d’événements, gérant de kiosques Mobile Money ou simplement curieux de contribuer aux outils tech béninois ? Rejoignez nos phases pilotes.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3">
-                <Link
-                  to={getRoute.contact()}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#FFD700] px-6 py-3.5 text-sm font-bold text-[#111111] transition-transform hover:-translate-y-0.5"
-                >
-                  Devenir bêta-testeur
-                  <ArrowRight size={15} />
-                </Link>
-                <Link
-                  to={getRoute.projects()}
-                  className="inline-flex items-center gap-2 rounded-xl border border-white/25 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
-                >
-                  Tous les projets
-                </Link>
-              </div>
+              Envie de tester sur le terrain ?
+            </h2>
+            <p className="mt-2.5 text-sm sm:text-base text-[#5E6472] mx-auto" style={{ maxWidth: '44ch', lineHeight: 1.6 }}>
+              Organisateurs d’événements ou gérants Mobile Money, rejoignez nos prochaines phases pilotes.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                to={getRoute.contact()}
+                className="inline-flex items-center justify-center rounded-lg bg-[#191970] px-5 py-2.5 text-sm font-semibold text-white transition-transform duration-200 hover:scale-[1.03]"
+              >
+                Devenir bêta-testeur
+              </Link>
+              <Link
+                to={getRoute.projects()}
+                className="inline-flex items-center justify-center rounded-lg border border-[#E5E7EB] bg-white px-5 py-2.5 text-sm font-semibold text-[#191970] transition-colors hover:border-[#191970]/40"
+              >
+                Tous les projets
+              </Link>
             </div>
           </div>
         </section>
