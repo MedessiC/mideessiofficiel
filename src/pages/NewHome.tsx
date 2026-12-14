@@ -5,7 +5,7 @@ import lottie from 'lottie-web';
 import { useProjects } from '../contexts/ProjectContext';
 import { getRoute } from '../utils/routes';
 import { EssorHandShowcase } from '../components/EssorHandShowcase';
-import { EssorDirectLink, EssorRichText } from '../components/EssorText';
+import { EssorRichText } from '../components/EssorText';
 import { HOME_SPOTLIGHTS, isSpotlightVisible, resolveSpotlight, type HomeSpotlightConfig } from '../data/homeSpotlight';
 
 /* ============================================================
@@ -896,33 +896,17 @@ function DarkSpotlightCard({
 
       {/* En-tête court & parlant */}
       <div className="px-6 md:px-8 text-center relative z-20 pointer-events-none">
-        {item.eyebrow && (
-          <div className="inline-flex items-center justify-center gap-2 mb-2.5">
+        {(item.logoSrc || item.eyebrow) && (
+          <div className="inline-flex items-center justify-center gap-2 mb-3">
             {item.logoSrc && (
               <img
                 src={item.logoSrc}
-                alt=""
-                aria-hidden="true"
-                className="w-5 h-5 rounded-md object-cover"
-                style={{ border: '1px solid rgba(255, 255, 255, 0.25)' }}
+                alt="essor.bj"
+                className={item.eyebrow ? 'w-5 h-5 rounded-md object-cover' : 'w-7 h-7 rounded-lg object-cover'}
+                style={{ border: '1px solid rgba(255, 255, 255, 0.28)' }}
               />
             )}
-            {item.eyebrow.toLowerCase() === 'essor.bj' ? (
-              <EssorDirectLink
-                label={item.eyebrow}
-                showIcon
-                iconSize={12}
-                className="font-bold pointer-events-auto relative z-30 hover:opacity-85 transition-opacity"
-                style={{
-                  fontSize: '13px',
-                  letterSpacing: '0.06em',
-                  color: '#FCD34D',
-                  textDecoration: 'underline',
-                  textUnderlineOffset: '4px',
-                  textDecorationColor: 'rgba(252, 211, 77, 0.65)',
-                }}
-              />
-            ) : (
+            {item.eyebrow && (
               <span
                 className="font-bold uppercase"
                 style={{ fontSize: '12px', letterSpacing: '0.26em', color: '#FCD34D' }}

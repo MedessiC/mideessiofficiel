@@ -7,6 +7,14 @@ const SPINNER_SPOKES = Array.from({ length: 12 }, (_, i) => ({
   delay: `${(-0.96 + i * 0.08).toFixed(2)}s`,
 }));
 
+const FALLBACK_SCREENS = [
+  '/essor-screens/home.webp',
+  '/essor-screens/blehoun.webp',
+  '/essor-screens/momo.webp',
+  '/essor-screens/jeux.webp',
+  '/essor-screens/outro.webp',
+];
+
 /**
  * Interactive Apple-style showcase:
  * 1) Standalone titanium phone floats tilted on the left with black OLED screen + radial iPhone loader
@@ -39,6 +47,19 @@ export function EssorHandShowcase({
   const subjectLayerRef = useRef<HTMLDivElement>(null);
   const [phase, setPhase] = useState<PlaybackPhase>('idle');
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [videoHasFrames, setVideoHasFrames] = useState(false);
+  const [fallbackStep, setFallbackStep] = useState(0);
+
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.muted = true;
+    v.defaultMuted = true;
+    v.playsInline = true;
+    v.setAttribute('muted', '');
+    v.setAttribute('playsinline', '');
+    v.setAttribute('webkit-playsinline', 'true');
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -47,6 +68,7 @@ export function EssorHandShowcase({
       setReducedMotion(mq.matches);
       if (mq.matches) {
         setPhase('done');
+        setFallbackStep(FALLBACK_SCREENS.length - 1);
       }
     };
     sync();
@@ -60,6 +82,66 @@ export function EssorHandShowcase({
 
     let started = false;
     let playTimer: ReturnType<typeof setTimeout> | undefined;
+    let fallbackInterval: ReturnType<typeof setInterval> | undefined;
+    let videoUnlocked = false;
+
+    const tryStartVideo = () => {
+      const video = videoRef.current;
+      if (!video || videoUnlocked) return;
+      video.muted = true;
+      video.defaultMuted = true;
+      video.playsInline = true;
+      video.setAttribute('muted', '');
+      video.setAttribute('playsinline', '');
+      video.setAttribute('webkit-playsinline', 'true');
+
+      if (video.ended || video.currentTime > 0.25) {
+        try {
+          video.currentTime = 0;
+        } catch {
+          // Ignore seek errors before metadata is ready on strict mobile browsers
+        }
+      }
+
+      const p = video.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          videoUnlocked = true;
+          setPhase('playing');
+          if (fallbackInterval) {
+            clearInterval(fallbackInterval);
+            fallbackInterval = undefined;
+          }
+        }).catch(() => {
+          // Low Power Mode or strict autoplay block: keep animated storyboard running without black screen
+        });
+      }
+    };
+
+    const startFallbackStoryboard = () => {
+      if (fallbackInterval || videoUnlocked) return;
+      fallbackInterval = setInterval(() => {
+        setFallbackStep((prev) => {
+          if (prev >= FALLBACK_SCREENS.length - 1) {
+            if (fallbackInterval) {
+              clearInterval(fallbackInterval);
+              fallbackInterval = undefined;
+            }
+            setPhase((curr) => (curr === 'idle' ? 'done' : curr));
+            return prev;
+          }
+          return prev + 1;
+        });
+      }, 1750);
+    };
+
+    const onFirstGesture = () => {
+      if (!started || videoUnlocked) return;
+      tryStartVideo();
+    };
+
+    window.addEventListener('touchstart', onFirstGesture, { passive: true });
+    window.addEventListener('pointerdown', onFirstGesture, { passive: true });
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -67,29 +149,32 @@ export function EssorHandShowcase({
         started = true;
         setPhase('choreo');
 
+        // Prime load immediately while boot animation begins
+        const video = videoRef.current;
+        if (video && video.readyState === 0) {
+          try {
+            video.load();
+          } catch {
+            // ignore
+          }
+        }
+
         // Begin live essor.bj playback smoothly as the phone pulls centered & lights up
         playTimer = setTimeout(() => {
-          const video = videoRef.current;
-          if (!video) {
-            setPhase('playing');
-            return;
-          }
-          video.currentTime = 0;
-          const p = video.play();
-          if (p && typeof p.then === 'function') {
-            p.then(() => setPhase('playing')).catch(() => setPhase('done'));
-          } else {
-            setPhase('playing');
-          }
-        }, 1250);
+          tryStartVideo();
+          startFallbackStoryboard();
+        }, 1150);
       },
-      { threshold: 0.28 }
+      { threshold: 0.2 }
     );
 
     observer.observe(el);
     return () => {
       observer.disconnect();
+      window.removeEventListener('touchstart', onFirstGesture);
+      window.removeEventListener('pointerdown', onFirstGesture);
       if (playTimer) clearTimeout(playTimer);
+      if (fallbackInterval) clearInterval(fallbackInterval);
     };
   }, [reducedMotion]);
 
@@ -327,7 +412,7 @@ export function EssorHandShowcase({
             }
           />
 
-          {/* COUCHE 2 (z-20) : Écran iPhone 17 Pro Max (Dynamic Island + vidéo Mode Clair ESSOR + démarrage) */}
+          {/* COUCHE 2 (z-20) : Écran iPhone 17 Pro Max (Dynamic Island + vidéo Mode Clair + secours animé iOS) */}
           <div
             className="absolute overflow-hidden z-20"
             style={{
@@ -362,26 +447,72 @@ export function EssorHandShowcase({
               />
             </div>
 
+            {/* Couche secours Mode Clair animée (anti-écran noir sur iOS Mode Économie d’énergie) */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 z-0 overflow-hidden"
+              style={{ backgroundColor: '#FFFFFF' }}
+            >
+              {FALLBACK_SCREENS.map((src, idx) => {
+                const isActive = idx === fallbackStep;
+                const isPast = idx < fallbackStep;
+                return (
+                  <img
+                    key={src}
+                    src={src}
+                    alt=""
+                    loading="eager"
+                    className="absolute inset-0 w-full h-full object-cover object-top"
+                    style={{
+                      opacity: isActive ? 1 : 0,
+                      transform: isActive
+                        ? 'translate3d(0, 0, 0) scale(1)'
+                        : isPast
+                        ? 'translate3d(0, -10px, 0) scale(0.98)'
+                        : 'translate3d(0, 14px, 0) scale(1.02)',
+                      transition: 'opacity 420ms ease, transform 520ms cubic-bezier(0.22, 1, 0.36, 1)',
+                    }}
+                  />
+                );
+              })}
+            </div>
+
+            {/* Vidéo HTML5 réelle (MP4 H.264 Main en premier pour iOS/macOS Safari) */}
             <video
               ref={videoRef}
               muted
               playsInline
               preload="auto"
               poster={posterSrc}
+              onTimeUpdate={(e) => {
+                if (!videoHasFrames && e.currentTarget.currentTime > 0.04) {
+                  setVideoHasFrames(true);
+                }
+              }}
+              onPlaying={() => {
+                setPhase('playing');
+              }}
               onEnded={() => setPhase('done')}
-              className="w-full h-full object-cover object-top"
+              className="relative z-10 w-full h-full object-cover object-top"
+              style={{
+                opacity: videoHasFrames ? 1 : 0,
+                transition: 'opacity 220ms ease',
+              }}
             >
-              <source src={videoWebm} type="video/webm" />
               <source src={videoMp4} type="video/mp4" />
+              <source src={videoWebm} type="video/webm" />
             </video>
 
             {!reducedMotion && (
               <div
                 aria-hidden="true"
-                className={`absolute inset-0 flex flex-col items-center justify-center gap-3 z-10 ${
+                className={`absolute inset-0 flex flex-col items-center justify-center gap-3 z-20 ${
                   runChoreo ? 'essor-boot-out' : ''
                 }`}
-                style={{ backgroundColor: '#05070E' }}
+                style={{
+                  backgroundColor: '#05070E',
+                  transform: 'translate3d(0, 0, 0)',
+                }}
               >
                 <img
                   src={logoSrc}
