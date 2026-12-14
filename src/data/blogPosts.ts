@@ -101,7 +101,7 @@ Nous croyons en la force du collectif. Ensemble, nous sommes plus forts.
 
 ## Projets 2024
 
-### Application Essor
+### [Application essor.bj](https://essor.bj)
 Une plateforme complète pour la gestion de projets communautaires.
 
 ### Application Tcha-Tcha

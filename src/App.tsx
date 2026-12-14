@@ -23,12 +23,14 @@ const FormationDetail = lazy(() => import('./pages/FormationDetail'));
 const FormationParcours = lazy(() => import('./pages/FormationParcours'));
 const FondamentauxWeb = lazy(() => import('./pages/FondamentauxWeb'));
 const Laboratoire = lazy(() => import('./pages/Laboratoire'));
+const EssorShowcasePage = lazy(() => import('./pages/EssorShowcasePage'));
 const Library = lazy(() => import('./pages/Library'));
 const BookDetail = lazy(() => import('./pages/BookDetail'));
 const PdfReaderPage = lazy(() => import('./pages/PdfReaderPage'));
 const Solutions = lazy(() => import('./pages/Solutions'));
 const SiteWebPage = lazy(() => import('./pages/Solutions').then(({ SiteWebPage: Page }) => ({ default: Page })));
 const Projects = lazy(() => import('./pages/Projects'));
+const ProjectDetail = lazy(() => import('./pages/ProjectDetail'));
 const SolutionDetail = lazy(() => import('./pages/SolutionDetail'));
 const Ateliers = lazy(() => import('./pages/Ateliers'));
 const AtelierDetail = lazy(() => import('./pages/AtelierDetail'));
@@ -132,6 +134,7 @@ function AppContent() {
             <Route path={ROUTES.SOLUTION_SITEWEB_DETAIL} element={<SolutionDetail />} />
             <Route path={ROUTES.SOLUTION_DETAIL} element={<SolutionDetail />} />
             <Route path={ROUTES.PROJECTS} element={<Projects />} />
+            <Route path={ROUTES.PROJECT_DETAIL} element={<ProjectDetail />} />
             <Route path={ROUTES.ATELIERS} element={<Ateliers />} />
             <Route path={ROUTES.ATELIER_DETAIL} element={<AtelierDetail />} />
             <Route path={ROUTES.OFFRES} element={<Navigate to="/" replace />} />
@@ -144,6 +147,8 @@ function AppContent() {
             <Route path={ROUTES.FORMATION_PARCOURS} element={<FormationParcours />} />
             <Route path={ROUTES.FORMATION_BLOC_FONDAMENTAUX} element={<FondamentauxWeb />} />
             <Route path={ROUTES.LABORATOIRE} element={<Laboratoire />} />
+            <Route path={ROUTES.LABORATOIRE_ESSOR} element={<EssorShowcasePage />} />
+            <Route path="/essor" element={<Navigate to={ROUTES.LABORATOIRE_ESSOR} replace />} />
             <Route path={ROUTES.LABS} element={<Navigate to="/laboratoire" replace />} />
             <Route path={ROUTES.LIBRARY} element={<Library />} />
             <Route path={ROUTES.LIBRARY_DETAIL} element={<BookDetail />} />

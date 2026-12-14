@@ -1,9 +1,12 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, Fragment, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import lottie from 'lottie-web';
 import { useProjects } from '../contexts/ProjectContext';
 import { getRoute } from '../utils/routes';
+import { EssorHandShowcase } from '../components/EssorHandShowcase';
+import { EssorDirectLink, EssorRichText } from '../components/EssorText';
+import { HOME_SPOTLIGHTS, isSpotlightVisible, resolveSpotlight, type HomeSpotlightConfig } from '../data/homeSpotlight';
 
 /* ============================================================
    TYPES
@@ -32,7 +35,7 @@ const DOMAIN_PROFILES = [
   },
 ];
 
-function HeroSection() {
+function HeroSection({ hasLeadingSpotlight = false }: { hasLeadingSpotlight?: boolean }) {
   const [visible] = useState(true);
 
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
@@ -127,7 +130,9 @@ function HeroSection() {
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'flex-start',
-        padding: 'clamp(88px, 14vh, 132px) 0 20px',
+        padding: hasLeadingSpotlight
+          ? 'clamp(40px, 6vh, 64px) 0 28px'
+          : 'clamp(88px, 14vh, 132px) 0 20px',
       }}
     >
       <div className="relative">
@@ -153,9 +158,11 @@ function HeroSection() {
             <h1
               className="font-bold"
               style={{
-                fontSize: 'clamp(32px, 7vw, 58px)',
-                lineHeight: 1.06,
-                letterSpacing: '-0.04em',
+                fontSize: hasLeadingSpotlight
+                  ? 'clamp(28px, 4.4vw, 42px)'
+                  : 'clamp(32px, 6vw, 56px)',
+                lineHeight: 1.07,
+                letterSpacing: hasLeadingSpotlight ? '-0.03em' : '-0.04em',
                 color: 'var(--color-text-primary)',
                 maxWidth: 'min(520px, 100vw)',
                 overflowWrap: 'normal',
@@ -428,68 +435,94 @@ function ScrollTriggeredAnimation({
 
 function FullwidthCardSection({
   to,
+  external = false,
   imageSrc,
   animationSrc,
+  customVisual,
   imageAlt,
   title,
   description,
   ctaLabel = 'Découvrir',
 }: {
   to: string;
+  external?: boolean;
   imageSrc?: string;
   animationSrc?: string;
+  customVisual?: ReactNode;
   imageAlt: string;
   title: string;
   description: string;
   ctaLabel?: string;
 }) {
+  const cardBody = (
+    <>
+      <div className="px-6 pt-5 md:px-8 md:pt-6 text-center relative z-10">
+        <h2
+          className="font-bold mb-2"
+          style={{
+            fontSize: 'clamp(24px, 3.6vw, 36px)',
+            color: '#111827',
+            lineHeight: 1.1,
+            letterSpacing: '-0.015em',
+          }}
+        >
+          {title}
+        </h2>
+        <p className="text-sm md:text-base mx-auto" style={{ lineHeight: 1.5, color: '#000000', maxWidth: '520px' }}>
+          {description}
+        </p>
+      </div>
+
+      <div className="relative w-full h-[210px] sm:h-[250px] md:h-[270px] bg-[#F8FAFC] overflow-hidden mt-3 mb-4 flex items-center justify-center">
+        {customVisual ? (
+          customVisual
+        ) : animationSrc ? (
+          <ScrollTriggeredAnimation
+            animationSrc={animationSrc}
+            imageSrc={imageSrc}
+            imageAlt={imageAlt}
+          />
+        ) : (
+          <img
+            src={imageSrc}
+            alt={imageAlt}
+            loading="lazy"
+            width="1600"
+            height="900"
+            className="w-full h-full object-contain object-center transition-transform duration-700 ease-out group-hover:scale-105"
+          />
+        )}
+      </div>
+
+      <div className="pb-5 md:pb-6 text-center relative z-10">
+        <div
+          className="relative z-10 inline-flex cursor-pointer items-center justify-center rounded-lg bg-[#191970] px-5 py-2.5 font-semibold text-white transition-all duration-200 group-hover:scale-105"
+          style={{ fontSize: '14px' }}
+        >
+          {ctaLabel}
+        </div>
+      </div>
+    </>
+  );
+
+  const cardClassName =
+    'group block w-full overflow-hidden bg-[#FAFAFA] shadow-[0_16px_40px_rgba(15,23,42,0.06)] transition-shadow duration-500 hover:shadow-[0_22px_60px_rgba(15,23,42,0.12)]';
+
   return (
     <section
       data-scroll-reveal
       style={{ backgroundColor: '#FAFAFA', paddingTop: 'clamp(16px, 2.5vh, 36px)', paddingBottom: 'clamp(16px, 2.5vh, 36px)' }}
     >
       <div className="w-full">
-        <Link
-          to={to}
-          className="group block w-full overflow-hidden bg-[#FAFAFA] shadow-[0_16px_40px_rgba(15,23,42,0.06)] transition-shadow duration-500 hover:shadow-[0_22px_60px_rgba(15,23,42,0.12)]"
-        >
-          <div className="px-6 pt-5 md:px-8 md:pt-6 text-center relative z-10">
-            <h2 className="font-bold mb-2 text-[clamp(24px,5vw,32px)] md:text-[clamp(30px,4vw,38px)]" style={{ color: '#111827', lineHeight: 1.1, letterSpacing: '-0.01em' }}>
-              {title}
-            </h2>
-            <p className="text-sm md:text-base mx-auto" style={{ lineHeight: 1.5, color: '#000000', maxWidth: '520px' }}>
-              {description}
-            </p>
-          </div>
-
-          <div className="relative w-full h-[210px] sm:h-[250px] md:h-[270px] bg-[#F8FAFC] overflow-hidden mt-3 mb-4 flex items-center justify-center">
-            {animationSrc ? (
-              <ScrollTriggeredAnimation
-                animationSrc={animationSrc}
-                imageSrc={imageSrc}
-                imageAlt={imageAlt}
-              />
-            ) : (
-              <img
-                src={imageSrc}
-                alt={imageAlt}
-                loading="lazy"
-                width="1600"
-                height="900"
-                className="w-full h-full object-contain object-center transition-transform duration-700 ease-out group-hover:scale-105"
-              />
-            )}
-          </div>
-
-          <div className="pb-5 md:pb-6 text-center relative z-10">
-            <div
-              className="relative z-10 inline-flex cursor-pointer items-center justify-center rounded-lg bg-[#191970] px-5 py-2.5 font-semibold text-white transition-all duration-200 group-hover:scale-105"
-              style={{ fontSize: '14px' }}
-            >
-              {ctaLabel}
-            </div>
-          </div>
-        </Link>
+        {external ? (
+          <a href={to} target="_blank" rel="noopener noreferrer" className={cardClassName}>
+            {cardBody}
+          </a>
+        ) : (
+          <Link to={to} className={cardClassName}>
+            {cardBody}
+          </Link>
+        )}
       </div>
     </section>
   );
@@ -594,7 +627,430 @@ function LabsSection() {
    SECTION 5 — CONTACT
    ============================================================ */
 
+function renderSpotlightTitle(title: string, accent?: string) {
+  if (!accent) return title;
+  const idx = title.toLowerCase().indexOf(accent.toLowerCase());
+  if (idx === -1) return title;
+  const before = title.slice(0, idx);
+  const match = title.slice(idx, idx + accent.length);
+  const after = title.slice(idx + accent.length);
+  return (
+    <>
+      {before}
+      <span style={{ color: '#FFD700' }}>{match}</span>
+      {after}
+    </>
+  );
+}
+
+function DarkSpotlightCard({
+  item,
+  isFirstOnPage = false,
+}: {
+  item: HomeSpotlightConfig;
+  isFirstOnPage?: boolean;
+}) {
+  return (
+    <section
+      {...(isFirstOnPage ? {} : { 'data-scroll-reveal': true })}
+      className="relative overflow-hidden"
+      style={{
+        background: 'radial-gradient(85% 65% at 50% 42%, #1D2878 0%, #0B102E 54%, #050816 100%)',
+        paddingTop: isFirstOnPage ? 'clamp(28px, 4.2vh, 46px)' : 'clamp(24px, 3.2vh, 40px)',
+        paddingBottom: 'clamp(24px, 3.2vh, 38px)',
+      }}
+    >
+      <style>{`
+        @keyframes essorBeamSweepLeft {
+          0%   { transform: rotate(-16deg) scaleY(1); opacity: 0.24; }
+          50%  { transform: rotate(-7deg) scaleY(1.07); opacity: 0.44; }
+          100% { transform: rotate(-16deg) scaleY(1); opacity: 0.24; }
+        }
+        @keyframes essorBeamSweepRight {
+          0%   { transform: rotate(16deg) scaleY(1); opacity: 0.22; }
+          50%  { transform: rotate(7deg) scaleY(1.07); opacity: 0.42; }
+          100% { transform: rotate(16deg) scaleY(1); opacity: 0.22; }
+        }
+        .essor-beam-left {
+          transform-origin: bottom center;
+          animation: essorBeamSweepLeft 8s ease-in-out infinite;
+        }
+        .essor-beam-right {
+          transform-origin: bottom center;
+          animation: essorBeamSweepRight 9s ease-in-out infinite;
+        }
+        .essor-cta-row {
+          display: flex;
+          flex-wrap: nowrap;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+        }
+        .essor-btn-primary {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 5px;
+          min-height: 40px;
+          background-color: #FAFAFA;
+          color: #191970;
+          border: 1px solid #FAFAFA;
+          border-radius: 12px;
+          padding: 11px 14px;
+          font-size: 12.5px;
+          font-weight: 500;
+          line-height: 1;
+          text-decoration: none;
+          white-space: nowrap;
+          box-shadow: 0 2px 12px rgba(250, 250, 250, 0.14);
+          transition: background-color 200ms ease, transform 120ms ease, box-shadow 200ms ease;
+        }
+        .essor-btn-primary:hover {
+          background-color: #FFFFFF;
+          transform: translateY(-1px);
+          box-shadow: 0 6px 20px rgba(250, 250, 250, 0.22);
+        }
+        .essor-btn-secondary {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 5px;
+          min-height: 40px;
+          background-color: transparent;
+          color: #FAFAFA;
+          border: 1px solid rgba(250, 250, 250, 0.45);
+          border-radius: 12px;
+          padding: 11px 14px;
+          font-size: 12.5px;
+          font-weight: 500;
+          line-height: 1;
+          text-decoration: none;
+          white-space: nowrap;
+          transition: background-color 200ms ease, border-color 200ms ease;
+        }
+        .essor-btn-secondary:hover {
+          background-color: rgba(250, 250, 250, 0.08);
+          border-color: rgba(250, 250, 250, 0.78);
+        }
+        @media (min-width: 640px) {
+          .essor-cta-row {
+            gap: 16px;
+          }
+          .essor-btn-primary,
+          .essor-btn-secondary {
+            min-height: 46px;
+            padding: 14px 28px;
+            font-size: 15px;
+            gap: 8px;
+          }
+        }
+        @keyframes essorPassSway {
+          0%, 100% { transform: rotate(-1.8deg); }
+          50%      { transform: rotate(1.8deg); }
+        }
+        @keyframes essorMetalSheen {
+          0%   { transform: translateX(-140%) skewX(-24deg); opacity: 0; }
+          25%  { opacity: 0.55; }
+          55%  { transform: translateX(220%) skewX(-24deg); opacity: 0; }
+          100% { transform: translateX(220%) skewX(-24deg); opacity: 0; }
+        }
+        .essor-vip-anchor {
+          position: absolute;
+          top: 0;
+          right: 12px;
+          z-index: 40;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          transform-origin: top center;
+          animation: essorPassSway 5.5s ease-in-out infinite;
+        }
+        .essor-vip-strap {
+          width: 11px;
+          height: 8px;
+          background: linear-gradient(180deg, #997400 0%, #FFD700 100%);
+          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+        }
+        .essor-vip-body {
+          position: relative;
+          overflow: hidden;
+          width: 60px;
+          padding: 7px 6px 8px;
+          background: linear-gradient(155deg, #FFF199 0%, #FFD700 38%, #D6A400 88%, #B8860B 100%);
+          border-radius: 6px;
+          color: #111827;
+          text-align: center;
+          box-shadow: 0 12px 26px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+          clip-path: polygon(
+            0% 0%, 100% 0%, 100% 42%, 91% 50%, 100% 58%, 100% 100%,
+            0% 100%, 0% 58%, 9% 50%, 0% 42%
+          );
+        }
+        .essor-vip-eyelet {
+          width: 6px;
+          height: 6px;
+          border-radius: 999px;
+          margin: 0 auto 4px;
+          background: #0B102E;
+          border: 1.5px solid #997400;
+          box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
+        }
+        .essor-vip-label {
+          display: block;
+          font-size: 7.5px;
+          font-weight: 800;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          line-height: 1.15;
+        }
+        .essor-vip-sheen {
+          position: absolute;
+          inset: 0;
+          width: 45%;
+          background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+          animation: essorMetalSheen 4.8s ease-in-out infinite;
+        }
+        @media (min-width: 640px) {
+          .essor-vip-anchor {
+            right: 26px;
+          }
+          .essor-vip-strap {
+            width: 14px;
+            height: 11px;
+          }
+          .essor-vip-body {
+            width: 68px;
+            padding: 10px 8px 11px;
+          }
+          .essor-vip-eyelet {
+            width: 8px;
+            height: 8px;
+            margin-bottom: 6px;
+          }
+          .essor-vip-label {
+            font-size: 9px;
+            letter-spacing: 0.12em;
+          }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .essor-beam-left,
+          .essor-beam-right,
+          .essor-vip-anchor,
+          .essor-vip-sheen {
+            animation: none !important;
+          }
+        }
+      `}</style>
+
+      {item.cornerRibbon && (
+        <div aria-label={item.cornerRibbon} className="essor-vip-anchor pointer-events-none">
+          <div className="essor-vip-strap" />
+          <div className="essor-vip-body">
+            <div className="essor-vip-sheen" />
+            <div className="essor-vip-eyelet" />
+            <span className="essor-vip-label">{item.cornerRibbon}</span>
+          </div>
+        </div>
+      )}
+
+      {/* Faisceaux scéniques lents en profondeur */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden z-0 flex justify-center">
+        <div
+          className="essor-beam-left"
+          style={{
+            width: 'clamp(160px, 20vw, 260px)',
+            height: '135%',
+            marginLeft: '-112px',
+            filter: 'blur(38px)',
+            background: 'linear-gradient(to top, rgba(129, 140, 248, 0.24), rgba(165, 180, 252, 0.12), transparent)',
+          }}
+        />
+        <div
+          className="essor-beam-right"
+          style={{
+            width: 'clamp(160px, 20vw, 260px)',
+            height: '135%',
+            marginRight: '-112px',
+            filter: 'blur(38px)',
+            background: 'linear-gradient(to top, rgba(251, 191, 36, 0.20), rgba(253, 230, 138, 0.10), transparent)',
+          }}
+        />
+      </div>
+
+      {/* Carte cliquable sur toute la surface (hors CTA secondaires z-30) */}
+      {item.external ? (
+        <a
+          href={item.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${item.eyebrow ?? item.title} — ${item.ctaLabel}`}
+          className="absolute inset-0 z-10 cursor-pointer"
+        />
+      ) : (
+        <Link
+          to={item.href}
+          aria-label={`${item.eyebrow ?? item.title} — ${item.ctaLabel}`}
+          className="absolute inset-0 z-10 cursor-pointer"
+        />
+      )}
+
+      {/* En-tête court & parlant */}
+      <div className="px-6 md:px-8 text-center relative z-20 pointer-events-none">
+        {item.eyebrow && (
+          <div className="inline-flex items-center justify-center gap-2 mb-2.5">
+            {item.logoSrc && (
+              <img
+                src={item.logoSrc}
+                alt=""
+                aria-hidden="true"
+                className="w-5 h-5 rounded-md object-cover"
+                style={{ border: '1px solid rgba(255, 255, 255, 0.25)' }}
+              />
+            )}
+            {item.eyebrow.toLowerCase() === 'essor.bj' ? (
+              <EssorDirectLink
+                label={item.eyebrow}
+                showIcon
+                iconSize={12}
+                className="font-bold pointer-events-auto relative z-30 hover:opacity-85 transition-opacity"
+                style={{
+                  fontSize: '13px',
+                  letterSpacing: '0.06em',
+                  color: '#FCD34D',
+                  textDecoration: 'underline',
+                  textUnderlineOffset: '4px',
+                  textDecorationColor: 'rgba(252, 211, 77, 0.65)',
+                }}
+              />
+            ) : (
+              <span
+                className="font-bold uppercase"
+                style={{ fontSize: '12px', letterSpacing: '0.26em', color: '#FCD34D' }}
+              >
+                {item.eyebrow}
+              </span>
+            )}
+          </div>
+        )}
+
+        <h2
+          className="font-bold text-white"
+          style={{
+            fontSize: isFirstOnPage
+              ? 'clamp(32px, 5.2vw, 52px)'
+              : 'clamp(24px, 3.6vw, 36px)',
+            lineHeight: 1.06,
+            letterSpacing: isFirstOnPage ? '-0.03em' : '-0.015em',
+            textShadow: '0 4px 24px rgba(15, 23, 42, 0.5)',
+          }}
+        >
+          {renderSpotlightTitle(item.title, item.titleAccent)}
+        </h2>
+
+        <p
+          className="text-sm md:text-base mx-auto mt-2.5"
+          style={{ lineHeight: 1.55, color: '#CBD5E1', maxWidth: '540px' }}
+        >
+          <EssorRichText
+            text={item.description}
+            linkClassName="pointer-events-auto relative z-30 hover:opacity-85 transition-opacity"
+            linkStyle={{
+              color: '#FCD34D',
+              fontWeight: 600,
+              textDecoration: 'underline',
+              textUnderlineOffset: '3px',
+              textDecorationColor: 'rgba(252, 211, 77, 0.7)',
+            }}
+          />
+        </p>
+      </div>
+
+      {/* Scène en profondeur : Main en verre & mockup essor.bj */}
+      <div className="relative w-full mt-3 mb-5 z-20 pointer-events-none">
+        <EssorHandShowcase />
+      </div>
+
+      {/* Deux CTA standards MIDEESSI sur une seule ligne même sur mobile */}
+      <div className="px-3 sm:px-6 essor-cta-row relative z-30 pointer-events-none">
+        {item.external ? (
+          <a href={item.href} target="_blank" rel="noopener noreferrer" className="essor-btn-primary pointer-events-auto">
+            {item.ctaLabel}
+          </a>
+        ) : (
+          <Link to={item.href} className="essor-btn-primary pointer-events-auto">
+            {item.ctaLabel}
+          </Link>
+        )}
+
+        {item.secondaryCtaLabel && item.secondaryHref && (
+          item.secondaryExternal ? (
+            <a
+              href={item.secondaryHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="essor-btn-secondary pointer-events-auto"
+            >
+              {item.secondaryCtaLabel}
+              <ArrowRight size={16} />
+            </a>
+          ) : (
+            <Link to={item.secondaryHref} className="essor-btn-secondary pointer-events-auto">
+              {item.secondaryCtaLabel}
+              <ArrowRight size={16} />
+            </Link>
+          )
+        )}
+      </div>
+    </section>
+  );
+}
+
+function SpotlightSections({
+  items,
+  isFirstOnPage = false,
+}: {
+  items: HomeSpotlightConfig[];
+  isFirstOnPage?: boolean;
+}) {
+  if (items.length === 0) return null;
+
+  return (
+    <>
+      {items.map((item, idx) => {
+        const cardIsFirst = isFirstOnPage && idx === 0;
+        return (
+          <Fragment key={item.id}>
+            {!cardIsFirst && (
+              <div className="mx-auto h-[20px] w-full bg-white" style={{ margin: '0 0 1px 0' }} />
+            )}
+            {item.theme === 'dark-stage' ? (
+              <DarkSpotlightCard item={item} isFirstOnPage={cardIsFirst} />
+            ) : (
+              <FullwidthCardSection
+                to={item.href}
+                external={item.external}
+                imageAlt={item.title}
+                title={item.title}
+                description={item.description}
+                ctaLabel={item.ctaLabel}
+                customVisual={<EssorHandShowcase />}
+              />
+            )}
+          </Fragment>
+        );
+      })}
+    </>
+  );
+}
+
 export default function NewHome() {
+  const now = new Date();
+  const activeSpotlights = HOME_SPOTLIGHTS.filter((item) => isSpotlightVisible(item, now)).map((item) =>
+    resolveSpotlight(item, now)
+  );
+  const topSpotlights = activeSpotlights.filter((item) => item.placement === 'top');
+  const lowerSpotlights = activeSpotlights.filter((item) => item.placement === 'after-learn');
+  const replacedLabsOnHome = activeSpotlights.some((item) => item.replacesLabsCard);
   useEffect(() => {
     const revealItems = document.querySelectorAll('[data-scroll-reveal]');
 
@@ -646,14 +1102,25 @@ export default function NewHome() {
       `}</style>
 
       <div style={{ backgroundColor: '#FAFAFA' }}>
-        <HeroSection />
+        {topSpotlights.length > 0 && (
+          <>
+            <SpotlightSections items={topSpotlights} isFirstOnPage />
+            <div className="mx-auto h-[20px] w-full bg-white" style={{ margin: '0 0 1px 0' }} />
+          </>
+        )}
+        <HeroSection hasLeadingSpotlight={topSpotlights.length > 0} />
         <div className="mx-auto h-[20px] w-full bg-white" style={{ margin: '0 0 1px 0' }} />
         <ServicesSection />
         <TrustBarSection />
         <div className="mx-auto h-[20px] w-full bg-white" style={{ margin: '0 0 1px 0' }} />
         <LearnSection />
-        <div className="mx-auto h-[20px] w-full bg-white" style={{ margin: '0 0 1px 0' }} />
-        <LabsSection />
+        <SpotlightSections items={lowerSpotlights} />
+        {!replacedLabsOnHome && (
+          <>
+            <div className="mx-auto h-[20px] w-full bg-white" style={{ margin: '0 0 1px 0' }} />
+            <LabsSection />
+          </>
+        )}
       </div>
     </>
   );

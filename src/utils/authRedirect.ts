@@ -1,10 +1,62 @@
 const REDIRECT_STORAGE_KEY = 'mideessi.auth.redirect';
 
-export const getStoredRedirectTarget = (fallback = '/') => {
-  if (typeof window === 'undefined') return fallback;
+const getRedirectStorage = () => {
+  const globalScope = globalThis as typeof globalThis & {
+    __mideessiRedirectStorage?: Map<string, string>;
+    sessionStorage?: Storage;
+  };
 
+  if (typeof globalScope.sessionStorage !== 'undefined') {
+    return globalScope.sessionStorage;
+  }
+
+  if (!globalScope.__mideessiRedirectStorage) {
+    globalScope.__mideessiRedirectStorage = new Map();
+  }
+
+  const fallbackStorage: Storage = {
+    length: globalScope.__mideessiRedirectStorage.size,
+    clear: () => {
+      globalScope.__mideessiRedirectStorage?.clear();
+    },
+    getItem: (key: string) => {
+      const value = globalScope.__mideessiRedirectStorage?.get(key);
+      return value ?? null;
+    },
+    key: (index: number) => {
+      const key = Array.from(globalScope.__mideessiRedirectStorage?.keys() ?? [])[index];
+      return key ?? null;
+    },
+    removeItem: (key: string) => {
+      globalScope.__mideessiRedirectStorage?.delete(key);
+    },
+    setItem: (key: string, value: string) => {
+      globalScope.__mideessiRedirectStorage?.set(key, value);
+    },
+  };
+
+  Object.defineProperty(fallbackStorage, 'length', {
+    get: () => globalScope.__mideessiRedirectStorage?.size ?? 0,
+    configurable: true,
+  });
+
+  return fallbackStorage;
+};
+
+const isBlockedRedirectTarget = (target: string) => {
+  const normalizedTarget = target.trim();
+  return (
+    !normalizedTarget ||
+    !normalizedTarget.startsWith('/') ||
+    normalizedTarget === '/login' ||
+    normalizedTarget === '/signup' ||
+    normalizedTarget.startsWith('/admin')
+  );
+};
+
+export const getStoredRedirectTarget = (fallback = '/') => {
   try {
-    const raw = window.sessionStorage.getItem(REDIRECT_STORAGE_KEY);
+    const raw = getRedirectStorage().getItem(REDIRECT_STORAGE_KEY);
     if (!raw) return fallback;
 
     const value = raw.trim();
@@ -15,36 +67,29 @@ export const getStoredRedirectTarget = (fallback = '/') => {
 };
 
 export const persistRedirectTarget = (target: string | null | undefined) => {
-  if (typeof window === 'undefined') return;
-
   try {
+    const storage = getRedirectStorage();
+
     if (!target) {
-      window.sessionStorage.removeItem(REDIRECT_STORAGE_KEY);
+      storage.removeItem(REDIRECT_STORAGE_KEY);
       return;
     }
 
     const normalizedTarget = target.trim();
-    if (!normalizedTarget || !normalizedTarget.startsWith('/')) {
-      window.sessionStorage.removeItem(REDIRECT_STORAGE_KEY);
+    if (isBlockedRedirectTarget(normalizedTarget)) {
+      storage.removeItem(REDIRECT_STORAGE_KEY);
       return;
     }
 
-    if (normalizedTarget === '/login' || normalizedTarget === '/signup' || normalizedTarget.startsWith('/admin')) {
-      window.sessionStorage.removeItem(REDIRECT_STORAGE_KEY);
-      return;
-    }
-
-    window.sessionStorage.setItem(REDIRECT_STORAGE_KEY, normalizedTarget);
+    storage.setItem(REDIRECT_STORAGE_KEY, normalizedTarget);
   } catch {
     // ignore storage errors
   }
 };
 
 export const clearStoredRedirectTarget = () => {
-  if (typeof window === 'undefined') return;
-
   try {
-    window.sessionStorage.removeItem(REDIRECT_STORAGE_KEY);
+    getRedirectStorage().removeItem(REDIRECT_STORAGE_KEY);
   } catch {
     // ignore storage errors
   }
@@ -63,10 +108,8 @@ export const getRedirectTargetFromLocation = (location?: Location | URL) => {
 };
 
 export const peekStoredRedirectTarget = (): string | null => {
-  if (typeof window === 'undefined') return null;
-
   try {
-    const raw = window.sessionStorage.getItem(REDIRECT_STORAGE_KEY);
+    const raw = getRedirectStorage().getItem(REDIRECT_STORAGE_KEY);
     if (!raw) return null;
     const value = raw.trim();
     return value.startsWith('/') ? value : null;

@@ -7,6 +7,7 @@ interface CommandItem {
   label: string;
   description: string;
   href: string;
+  external?: boolean;
   icon: React.ReactNode;
   category: string;
   shortcut?: string;
@@ -121,6 +122,31 @@ const CommandPalette = ({
       category: 'Navigation',
     },
     {
+      id: 'laboratoire',
+      label: 'Laboratoire',
+      description: 'Découvrir nos innovations maison (essor.bj & Tcha-Tcha)',
+      href: '/laboratoire',
+      icon: <Lightbulb className="w-4 h-4" />,
+      category: 'Navigation',
+    },
+    {
+      id: 'essor',
+      label: 'essor.bj',
+      description: 'Carte sociale, billetterie Mobile Money & célébrations',
+      href: 'https://essor.bj',
+      external: true,
+      icon: <Lightbulb className="w-4 h-4" />,
+      category: 'Principal',
+    },
+    {
+      id: 'tcha-tcha',
+      label: 'Tcha-Tcha',
+      description: 'Gestion de caisse offline-first pour agents Mobile Money',
+      href: '/projects/tcha-tcha',
+      icon: <Lightbulb className="w-4 h-4" />,
+      category: 'Principal',
+    },
+    {
       id: 'about',
       label: 'À propos',
       description: 'En savoir plus sur MIDEESSI',
@@ -226,7 +252,11 @@ const CommandPalette = ({
   }, [isOpen, search, selectedIndex, filteredCommands]);
 
   const handleSelect = (cmd: CommandItem) => {
-    navigate(cmd.href);
+    if (cmd.external) {
+      window.open(cmd.href, '_blank', 'noopener,noreferrer');
+    } else {
+      navigate(cmd.href);
+    }
     setIsOpen(false);
     setSearch('');
     setSelectedIndex(0);
@@ -295,18 +325,13 @@ const CommandPalette = ({
                         .map((cmd) => {
                           const globalIndex = filteredCommands.indexOf(cmd);
                           const isSelected = globalIndex === selectedIndex;
-
-                          return (
-                            <button
-                              key={cmd.id}
-                              onClick={() => handleSelect(cmd)}
-                              onMouseEnter={() => setSelectedIndex(globalIndex)}
-                              className={`w-full px-4 py-3 flex items-center gap-3 transition-colors duration-150 border-l-2 ${
-                                isSelected
-                                  ? 'bg-[#ffd700]/20 border-[#ffd700] text-[#191970] dark:text-[#ffd700]'
-                                  : 'border-transparent text-gray-900 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800'
-                              }`}
-                            >
+                          const rowClass = `w-full px-4 py-3 flex items-center gap-3 transition-colors duration-150 border-l-2 ${
+                            isSelected
+                              ? 'bg-[#ffd700]/20 border-[#ffd700] text-[#191970] dark:text-[#ffd700]'
+                              : 'border-transparent text-gray-900 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800'
+                          }`;
+                          const rowInner = (
+                            <>
                               <div className="text-[#191970] dark:text-[#ffd700] flex-shrink-0">
                                 {cmd.icon}
                               </div>
@@ -319,6 +344,33 @@ const CommandPalette = ({
                                   {cmd.shortcut}
                                 </div>
                               )}
+                            </>
+                          );
+
+                          return cmd.external ? (
+                            <a
+                              key={cmd.id}
+                              href={cmd.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => {
+                                setIsOpen(false);
+                                setSearch('');
+                                setSelectedIndex(0);
+                              }}
+                              onMouseEnter={() => setSelectedIndex(globalIndex)}
+                              className={rowClass}
+                            >
+                              {rowInner}
+                            </a>
+                          ) : (
+                            <button
+                              key={cmd.id}
+                              onClick={() => handleSelect(cmd)}
+                              onMouseEnter={() => setSelectedIndex(globalIndex)}
+                              className={rowClass}
+                            >
+                              {rowInner}
                             </button>
                           );
                         })}

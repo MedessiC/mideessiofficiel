@@ -5,7 +5,7 @@ export interface Feature {
   iconName: string; // nom de l'icone lucide-react
 }
 
-export type SolutionCategory = 'communication' | 'gastronomie' | 'agriculture' | 'finance' | 'education' | 'autre';
+export type SolutionCategory = 'social' | 'communication' | 'gastronomie' | 'agriculture' | 'finance' | 'education' | 'autre';
 
 export interface Solution {
   id: string;
@@ -47,6 +47,13 @@ export interface SolutionCategoryInfo {
 }
 
 export const categories: SolutionCategoryInfo[] = [
+  {
+    id: 'social',
+    name: 'Social & Événementiel',
+    description: 'Découverte géolocalisée, billetterie Mobile Money et célébrations sociales.',
+    iconName: 'MapPin',
+    color: 'from-indigo-600 to-blue-900'
+  },
   {
     id: 'communication',
     name: 'Communication & Internet',
@@ -261,7 +268,172 @@ export const ekpeSolution: Solution = {
   }
 };
 
-export const solutions: Solution[] = [mikpleSolution, ekpeSolution];
+// essor.bj Solution
+export const essorSolution: Solution = {
+  id: 'essor',
+  name: 'essor.bj',
+  slug: 'essor',
+  category: 'social',
+  tagline: 'La carte sociale, événementielle et de billetterie d’Afrique de l’Ouest',
+  description: 'Découvrez les événements autour de vous sur une carte interactive, achetez vos billets par Mobile Money et partagez des moments uniques avec vos proches.',
+  longDescription: 'essor.bj est une application sociale et événementielle développée par MIDEESSI TECH SARL à Cotonou. Elle réunit découverte géolocalisée avec itinéraires locaux, billetterie Mobile Money sécurisée par QR code (MTN MoMo, Moov Money, Celtiis Cash), programme de revendeurs affiliés sans avance de cash, Carte essor.bj (NFC/QR) et un espace festif dédié aux anniversaires (15 thèmes visuels, messages et notes vocales anonymes en temps réel, Wishlist cadeaux et mini-jeux créateurs). Énansor taounh !!',
+  image: '/projects/essor-banner.png',
+  logo: '/projects/essor-logo.png',
+  website: 'https://essor.bj',
+  status: 'Disponible',
+  launchDate: '2026',
+  targetAudience: [
+    'Jeunes urbains (18–35 ans)',
+    'Promoteurs & Festivals',
+    'Lounges & Espaces culturels',
+    'Revendeurs & Collectifs étudiants',
+    'Organisateurs d’anniversaires'
+  ],
+  features: [
+    {
+      id: 'essor-map',
+      title: 'Carte Sociale & Feed Vidéo',
+      description: 'Explorez les sorties autour de vous avec aperçus vidéo et itinéraires locaux (Zémidjan, voiture, marche)',
+      iconName: 'MapPin'
+    },
+    {
+      id: 'essor-ticketing',
+      title: 'Billetterie Mobile Money & QR',
+      description: 'Paiement natif MTN MoMo, Moov Money, Celtiis Cash et Visa/Mastercard via Kkiapay avec scan QR anti-fraude',
+      iconName: 'Lock'
+    },
+    {
+      id: 'essor-resellers',
+      title: 'Revendeurs Affiliés Zéro Cash',
+      description: 'Générez un lien affilié en 1 clic (?ref=CODE) et touchez vos commissions automatiquement sans avancer de fonds',
+      iconName: 'Share2'
+    },
+    {
+      id: 'essor-celebration',
+      title: 'Anniversaires & Vocaux Anonymes',
+      description: '15 thèmes immersifs, mur de messages et notes vocales anonymes en temps réel et Wishlist cadeaux',
+      iconName: 'MessageCircle'
+    },
+    {
+      id: 'essor-card',
+      title: 'Carte essor.bj (NFC / QR)',
+      description: 'Carte virtuelle et physique centralisant vos billets, accès événements et Points essor.bj',
+      iconName: 'BadgeCheck'
+    },
+    {
+      id: 'essor-games',
+      title: 'Mini-Jeux & Quiz Créateurs',
+      description: 'Créez des quiz interactifs liés à vos événements avec partage de revenus en Points essor.bj (60 % créateur / 40 % essor.bj)',
+      iconName: 'Sparkles'
+    }
+  ],
+  benefits: [
+    'Zéro faux billet et zéro perte de cash grâce aux QR codes infalsifiables',
+    'Encaissement natif MTN MoMo, Moov Money, Celtiis Cash et cartes bancaires',
+    'Réseau de revendeurs affiliés sans caution ni manipulation d’espèces',
+    'Acquisition virale par les anniversaires, messages anonymes et quiz',
+    'Disponible en Web PWA et sur mobile (Expo / React Native)'
+  ],
+  technologies: ['React Native (Expo)', 'TypeScript', 'Supabase', 'Cloudinary', 'Kkiapay'],
+  stats: [
+    { label: 'Thèmes Anniversaire', value: '15' },
+    { label: 'Catégories', value: '14' },
+    { label: 'Revenus Quiz', value: '60 / 40' },
+    { label: 'Paiement', value: 'Mobile Money' }
+  ],
+  cta: {
+    text: 'Découvrir essor.bj',
+    url: 'https://essor.bj'
+  },
+  contact: {
+    email: 'contact@mideessi.com',
+    whatsapp: '+229 01 64 40 96 91'
+  }
+};
+
+// Tcha-Tcha Solution
+export const tchaTchaSolution: Solution = {
+  id: 'tcha-tcha',
+  name: 'Tcha-Tcha',
+  slug: 'tcha-tcha',
+  category: 'finance',
+  tagline: 'Gestion de caisse et de trésorerie offline-first pour agents Mobile Money',
+  description: 'Enregistrez chaque dépôt et retrait en quelques secondes, suivez votre cash et vos soldes UV sans internet et supervisez vos points de vente à distance.',
+  longDescription: 'Tiré du fongbé évoquant la rapidité d’exécution, Tcha-Tcha est une application mobile SaaS B2B offline-first créée par MIDEESSI TECH SARL pour les agents Mobile Money indépendants et les gérants multi-points de vente (MTN MoMo, Moov Money, Celtiis Cash, Orange Money, Wave). Elle remplace le cahier papier par l’ouverture/clôture de caisse quotidienne, l’import de SMS opérateurs, la dictée vocale, les alertes de seuil bas de liquidité (10 000 et 5 000 FCFA), les rapports PDF et le suivi multi-kiosques en lecture seule sans jamais collecter de code PIN.',
+  image: '/projects/tchatcha-banner.png',
+  logo: '/projects/tchatcha-logo.png',
+  website: '',
+  status: 'En cours',
+  launchDate: '2026',
+  targetAudience: [
+    'Agents Mobile Money indépendants',
+    'Gérants multi-points (Super-Agents)',
+    'Kiosques MTN MoMo, Moov & Celtiis',
+    'Distributeurs agréés UEMOA'
+  ],
+  features: [
+    {
+      id: 'tchatcha-offline',
+      title: 'Architecture Offline-First (SQLite)',
+      description: 'Saisie fluide des dépôts, retraits et ventes de crédit même sans connexion internet, avec synchronisation automatique',
+      iconName: 'Cpu'
+    },
+    {
+      id: 'tchatcha-cash',
+      title: 'Ouverture & Clôture de Caisse',
+      description: 'Calcul instantané du cash physique et des soldes virtuels (MTN, Moov, Celtiis) pour éliminer les écarts de caisse',
+      iconName: 'Wallet'
+    },
+    {
+      id: 'tchatcha-sms-voice',
+      title: 'Import SMS & Dictée Vocale',
+      description: 'Importez les SMS de confirmation opérateur ou dictez les numéros à la voix pour enregistrer chaque opération en secondes',
+      iconName: 'Smartphone'
+    },
+    {
+      id: 'tchatcha-alerts',
+      title: 'Alertes de Rupture de Float',
+      description: 'Prévention automatique dès que le solde virtuel passe sous 10 000 FCFA puis 5 000 FCFA',
+      iconName: 'TrendingDown'
+    },
+    {
+      id: 'tchatcha-manager',
+      title: 'Supervision Équipe & Rapports PDF',
+      description: 'Tableau de bord temps réel pour les gérants multi-points, suivi des crédits clients et export PDF journalier',
+      iconName: 'Users'
+    },
+    {
+      id: 'tchatcha-security',
+      title: 'Sécurité Locale & Zéro PIN SIM',
+      description: 'Protection par code PIN applicatif et biométrie, chiffrement local et aucune manipulation de fonds ni collecte de PIN SIM',
+      iconName: 'Lock'
+    }
+  ],
+  benefits: [
+    'Remplace le cahier papier et élimine les écarts de caisse non détectés',
+    'Fonctionne 100 % hors-ligne grâce au stockage local SQLite',
+    'Réduit les ruptures de liquidité (UV) grâce aux alertes préventives',
+    'Donne aux gérants une vue consolidée de 5 à 50 points de vente',
+    'Programme pilote terrain avec 30 jours d’essai gratuit sur Android'
+  ],
+  technologies: ['React Native (Expo)', 'TypeScript', 'SQLite', 'PostgreSQL', 'Express'],
+  stats: [
+    { label: 'Mode Hors-Ligne', value: '100% SQLite' },
+    { label: 'Alertes Float', value: '10k / 5k F' },
+    { label: 'Essai Pilote', value: '30 jours' },
+    { label: 'Zone Cible', value: '8 pays UEMOA' }
+  ],
+  cta: {
+    text: 'Devenir bêta-testeur',
+    url: '/contact'
+  },
+  contact: {
+    email: 'contact@mideessi.com',
+    whatsapp: '+229 01 64 40 96 91'
+  }
+};
+
+export const solutions: Solution[] = [essorSolution, tchaTchaSolution, mikpleSolution, ekpeSolution];
 
 export const getSolutionBySlug = (slug: string): Solution | undefined => {
   return solutions.find(s => s.slug === slug);

@@ -4,6 +4,8 @@ import lottie from 'lottie-web';
 import SEO from '../components/SEO';
 import { useProjects } from '../contexts/ProjectContext';
 import { getRoute } from '../utils/routes';
+import { getSolutionBySlug } from '../data/solutions';
+import ProjectDetail from './ProjectDetail';
 
 type ProductDefinition = {
   name: string;
@@ -17,7 +19,7 @@ type ProductDefinition = {
   accessInstallment: string;
   cta: string;
   isDark?: boolean;
-  projects?: { name: string; detail: string; image: string }[];
+  projects?: { name: string; detail: string; image: string; href?: string }[];
   otherSolutions: { name: string; description: string; href: string }[];
 };
 
@@ -156,9 +158,15 @@ const applicationMobileProduct: ProductDefinition = {
   isDark: true,
   projects: [
     {
-      name: 'PassMobile',
-      detail: 'App mobile iOS & Android',
-      image: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=1200&q=80',
+      name: 'essor.bj',
+      detail: 'Carte sociale, billetterie Mobile Money & célébrations',
+      image: '/projects/essor-banner.png',
+      href: 'https://essor.bj',
+    },
+    {
+      name: 'Tcha-Tcha',
+      detail: 'Gestion de caisse offline-first pour agents Mobile Money',
+      image: '/projects/tchatcha-banner.png',
     },
   ],
   otherSolutions: [
@@ -290,6 +298,7 @@ const SolutionDetail = () => {
   const { openWizard } = useProjects();
   const resolvedSlug = slug ? slugAliases[slug] ?? slug : null;
   const product = resolvedSlug ? productCatalog[resolvedSlug] : null;
+  const initiativeProject = !product && slug ? getSolutionBySlug(slug) : undefined;
 
   const handleCommander = () => {
     navigate(`/commander?offer=${slug || 'vitrine'}`);
@@ -298,10 +307,10 @@ const SolutionDetail = () => {
   const [showStickyBar, setShowStickyBar] = useState(false);
 
   useEffect(() => {
-    if (slug && !productCatalog[resolvedSlug ?? slug]) {
+    if (slug && !productCatalog[resolvedSlug ?? slug] && !initiativeProject) {
       navigate(getRoute.solutionSiteweb());
     }
-  }, [slug, resolvedSlug, navigate]);
+  }, [slug, resolvedSlug, initiativeProject, navigate]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -313,6 +322,10 @@ const SolutionDetail = () => {
 
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  if (initiativeProject) {
+    return <ProjectDetail overrideSlug={initiativeProject.slug} />;
+  }
 
   if (!product) {
     return (
@@ -553,22 +566,40 @@ const SolutionDetail = () => {
           </div>
 
           <div className="grid gap-6 md:grid-cols-3">
-            {product.projects.map((project) => (
-              <article
-                key={project.name}
-                className={`overflow-hidden rounded-[28px] border transition-all duration-300 hover:-translate-y-1 ${
-                  isDark
-                    ? 'border-slate-800 bg-[#0F172A] text-white shadow-xl'
-                    : 'border-[#191970]/10 bg-white text-[#111111] shadow-sm'
-                }`}
-              >
-                <img src={project.image} alt={project.name} className="h-[240px] w-full object-cover" />
-                <div className="p-6">
-                  <h3 className="text-[22px] font-bold tracking-tight text-[#111111]">{project.name}</h3>
-                  <p className={`mt-2 text-sm ${isDark ? 'text-[#8E9AB4]' : 'text-[#8E9AB4]'}`}>{project.detail}</p>
-                </div>
-              </article>
-            ))}
+            {product.projects.map((project) => {
+              const cardContent = (
+                <>
+                  <img src={project.image} alt={project.name} className="h-[240px] w-full object-cover" />
+                  <div className="p-6">
+                    <h3 className="text-[22px] font-bold tracking-tight text-[#111111]">
+                      {project.name}
+                    </h3>
+                    <p className={`mt-2 text-sm ${isDark ? 'text-[#8E9AB4]' : 'text-[#8E9AB4]'}`}>{project.detail}</p>
+                  </div>
+                </>
+              );
+              const cardClassName = `block overflow-hidden rounded-[28px] border transition-all duration-300 hover:-translate-y-1 ${
+                isDark
+                  ? 'border-slate-800 bg-[#0F172A] text-white shadow-xl'
+                  : 'border-[#191970]/10 bg-white text-[#111111] shadow-sm'
+              }`;
+
+              return project.href ? (
+                <a
+                  key={project.name}
+                  href={project.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cardClassName}
+                >
+                  {cardContent}
+                </a>
+              ) : (
+                <article key={project.name} className={cardClassName}>
+                  {cardContent}
+                </article>
+              );
+            })}
           </div>
         </section>
       )}
