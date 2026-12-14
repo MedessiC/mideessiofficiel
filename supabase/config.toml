@@ -1,0 +1,17 @@
+# Configuration locale / CLI Supabase pour MIDEESSI Officiel
+project_id = "beaqfyatkondgbmwnvvx"
+
+[api]
+enabled = true
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[auth]
+enabled = true
+site_url = "https://mideessi.com"
+additional_redirect_urls = [
+  "https://www.mideessi.com/**",
+  "http://localhost:5173/**",
+  "http://127.0.0.1:5175/**",
+]

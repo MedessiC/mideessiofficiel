@@ -86,7 +86,7 @@ function createNoopQueryBuilder() {
 function createNoopClient() {
   const auth = {
     getSession: async () => ({ data: { session: null }, error: null }),
-    getSessionFromUrl: async () => ({ data: { session: null }, error: null }),
+    exchangeCodeForSession: async (_authCode: string) => ({ data: { session: null, user: null }, error: null }),
     getUser: async () => ({ data: { user: null }, error: null }),
     signInWithPassword: async () => ({ data: { user: null, session: null }, error: null }),
     signUp: async () => ({ data: { user: null, session: null }, error: null }),

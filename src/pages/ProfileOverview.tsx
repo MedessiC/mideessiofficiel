@@ -180,10 +180,10 @@ export default function ProfileOverview() {
         if (canSeeBooks) {
           const { data: progressData } = await supabase
             .from('book_progress')
-            .select('progress_percent, is_completed, books(id, title, cover_url)')
+            .select('progress_percent, is_completed, books(id, title, cover_image)')
             .eq('user_id', userId)
             .gte('progress_percent', 5)
-            .order('updated_at', { ascending: false })
+            .order('last_read_at', { ascending: false })
             .limit(12);
 
           if (progressData) {
@@ -193,7 +193,7 @@ export default function ProfileOverview() {
                 .map((p: any) => ({
                   id: p.books.id,
                   title: p.books.title,
-                  cover_url: p.books.cover_url,
+                  cover_url: p.books.cover_image || p.books.cover_url || null,
                   progress_percent: Number(p.progress_percent || 0),
                   is_completed: Boolean(p.is_completed),
                 }))

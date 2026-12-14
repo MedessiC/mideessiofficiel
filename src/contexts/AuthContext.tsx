@@ -116,17 +116,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const init = async () => {
       try {
-        // Gère le retour OAuth (hash #access_token)
-        if (typeof window !== 'undefined' && window.location.hash.includes('access_token')) {
-          const { data, error } = await supabase.auth.getSessionFromUrl();
-          if (!error && data?.session) {
-            await handleSession(data.session);
-            window.history.replaceState(null, '', window.location.pathname + window.location.search);
-            // ⚠️ Ne pas faire return ici — on doit toujours atteindre le finally
+        // Gère le retour OAuth PKCE (?code=...) ou hash (#access_token=...) via SDK v2
+        if (typeof window !== 'undefined' && window.location.search.includes('code=')) {
+          const code = new URLSearchParams(window.location.search).get('code');
+          if (code) {
+            const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+            if (!error && data?.session) {
+              await handleSession(data.session);
+              window.history.replaceState(null, '', window.location.pathname);
+            } else {
+              const { data: sessionData } = await supabase.auth.getSession();
+              await handleSession(sessionData.session);
+            }
           }
         } else {
           const { data } = await supabase.auth.getSession();
           await handleSession(data.session);
+          if (typeof window !== 'undefined' && window.location.hash.includes('access_token')) {
+            window.history.replaceState(null, '', window.location.pathname + window.location.search);
+          }
         }
       } catch (err) {
         console.error('[Auth] Erreur initialisation:', err);

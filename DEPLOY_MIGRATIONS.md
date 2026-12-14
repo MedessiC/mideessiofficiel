@@ -1,30 +1,29 @@
-## Appliquer les migrations Supabase / Postgres
+## Appliquer les migrations Supabase / Postgres (Projet `beaqfyatkondgbmwnvvx`)
 
-Deux options : `psql` (direct) ou `supabase` CLI.
+Toutes les migrations sont regroupées dans `supabase/migrations/` dans l'ordre exact d'exécution :
 
-1) Avec `psql` (direct sur la base) :
+1. `supabase/migrations/20260817_001_auth_and_roles.sql` — Rôles (`app_role`), `profiles`, `handle_new_user()`, `is_admin()`, `get_my_role()`
+2. `supabase/migrations/20260820_002_formations_publication.sql` — Catalogue `formations` et politiques RLS
+3. `supabase/migrations/20260821_003_complete_platform_schema.sql` — Schéma complet plateforme (blog, SEO, livres, quiz, classements, ateliers, clients, factures, livrables, devis, objectifs, KPIs, popups, codes promo, hero slides, recrutement, `sequences` / `next_client_id`)
+4. `supabase/migrations/20260821_004_web_projects_profiles_sync_and_storage.sql` — Table `web_projects`, synchronisation `profiles <-> users/admins`, parité colonnes, RLS `quote_requests` et buckets Storage (`pdfs`, `user-library`)
 
-```bash
-# exportez vos variables
-export DATABASE_URL="postgresql://user:pass@host:5432/dbname"
-
-# puis exécutez chaque fichier sql dans l'ordre des migrations
-psql "$DATABASE_URL" -f supabase/migrations/20260414_create_clients_system.sql
-psql "$DATABASE_URL" -f supabase/migrations/20260604_add_sequences_and_ids.sql
-psql "$DATABASE_URL" -f supabase/migrations/20260604_add_auth_userid.sql
-psql "$DATABASE_URL" -f supabase/migrations/20260604_rls_client_access.sql
-```
-
-2) Avec `supabase` CLI (recommandé si vous gérez projet Supabase) :
+### Option 1 : Via Supabase CLI
 
 ```bash
-# initialiser la CLI et faire login si nécessaire
-supabase db remote set "<remote-db-alias>"
-supabase db reset # optionnel pour dev
-supabase db push --schema supabase/migrations
+supabase link --project-ref beaqfyatkondgbmwnvvx
+supabase db push
 ```
 
-Notes:
-- Assurez-vous d'avoir un backup avant d'exécuter des migrations en production.
-- La fonction `next_client_id(pole_input)` attend les valeurs de `pole` suivantes : `presence_digitale` ou `dev_tech`.
-- Pour que `/api/create-client` crée un utilisateur dans Supabase Auth, fournissez `SUPABASE_SERVICE_ROLE_KEY` dans vos variables d'environnement.
+### Option 2 : Via SQL Editor (tout-en-un)
+
+Copiez-collez le fichier complet [SUPABASE_COMPLETE_MIGRATION.sql](SUPABASE_COMPLETE_MIGRATION.sql) dans le **SQL Editor** Supabase et cliquez sur **Run**.
+
+### Variables d'environnement requises
+
+- Frontend Vite (`.env` local & Netlify) :
+  - `VITE_SUPABASE_URL=https://beaqfyatkondgbmwnvvx.supabase.co`
+  - `VITE_SUPABASE_ANON_KEY=<anon-key>`
+- Serveur Node (`server.js` / Render) :
+  - `SUPABASE_URL=https://beaqfyatkondgbmwnvvx.supabase.co`
+  - `SUPABASE_ANON_KEY=<anon-key>`
+  - `SUPABASE_SERVICE_ROLE_KEY=<service-role-key>`
