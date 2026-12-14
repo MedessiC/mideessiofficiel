@@ -6,14 +6,16 @@ export interface Phone3DSlotRefs {
   slots: (HTMLDivElement | null)[];
   getProgress: () => number;
   previewOutro: boolean;
+  overrideScreenIndex: number | null;
 }
 
 const SCREEN_URLS = [
-  '/essor-screens/home.webp',
+  '/essor-screens/cine-chill-event.webp',
   '/essor-screens/blehoun.webp',
   '/essor-screens/momo.webp',
-  '/essor-screens/jeux.webp',
+  '/essor-screens/cachepass-map.webp',
   '/essor-screens/outro.webp',
+  '/essor-screens/mtn-received.webp',
 ];
 
 const CAMERA_FOV = 34;
@@ -584,6 +586,8 @@ export function Phone3DCanvas({ controllerRef }: { controllerRef: MutableRefObje
     let curScreenB = 0;
     let curScreenMix = 0;
     let curMixOutro = 0;
+    let curOverrideMix = 0;
+    let lastOverrideIdx = 0;
     let initialized = false;
     let lastTime = performance.now();
     let rafId = 0;
@@ -736,10 +740,21 @@ export function Phone3DCanvas({ controllerRef }: { controllerRef: MutableRefObje
       const outroTarget = p > 2.65 && ctrl.previewOutro ? 1 : 0;
       curMixOutro = damp(curMixOutro, outroTarget, 10, dt);
 
+      const hasOverride = ctrl.overrideScreenIndex !== null && ctrl.overrideScreenIndex >= 0 && ctrl.overrideScreenIndex < textures.length;
+      if (hasOverride && ctrl.overrideScreenIndex !== null) {
+        lastOverrideIdx = ctrl.overrideScreenIndex;
+      }
+      curOverrideMix = damp(curOverrideMix, hasOverride ? 1 : 0, 11, dt);
+
+      const baseTex = textures[curScreenMix > 0.5 ? curScreenB : curScreenA];
       if (curMixOutro > 0.01) {
-        phone.screenMaterial.uniforms.uTexA.value = textures[curScreenMix > 0.5 ? curScreenB : curScreenA];
+        phone.screenMaterial.uniforms.uTexA.value = curOverrideMix > 0.5 ? textures[lastOverrideIdx] : baseTex;
         phone.screenMaterial.uniforms.uTexB.value = textures[4];
         phone.screenMaterial.uniforms.uMix.value = curMixOutro;
+      } else if (curOverrideMix > 0.01) {
+        phone.screenMaterial.uniforms.uTexA.value = baseTex;
+        phone.screenMaterial.uniforms.uTexB.value = textures[lastOverrideIdx];
+        phone.screenMaterial.uniforms.uMix.value = curOverrideMix;
       } else {
         phone.screenMaterial.uniforms.uTexA.value = textures[curScreenA];
         phone.screenMaterial.uniforms.uTexB.value = textures[curScreenB];

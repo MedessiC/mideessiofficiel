@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ExternalLink } from 'lucide-react';
 import SEO from '../components/SEO';
 import { Phone3DCanvas, type Phone3DSlotRefs } from '../components/Phone3DCanvas';
+import { EssorDwellTheatre } from '../components/EssorDwellTheatre';
 import { EssorRichText } from '../components/EssorText';
 import { getRoute } from '../utils/routes';
 
@@ -19,10 +20,10 @@ const CHAPTERS: EssorChapter[] = [
   {
     id: 'blehoun',
     label: 'Bléhoun · Création par affiche',
-    title: 'Une affiche suffit pour tout lancer.',
+    title: 'L’IA vous facilite la vie.',
     description:
-      'Importez le visuel de votre soirée ou envoyez un vocal à Bléhoun. Date, lieu, tarifs et page de billetterie se construisent automatiquement.',
-    details: 'Lecture d’affiche · Commande vocale · Page prête en quelques secondes',
+      'Glissez l’affiche réelle de votre événement dans Bléhoun : date, lieu et tarifs sont lus automatiquement pour publier votre billetterie en quelques secondes.',
+    details: 'Affiche réelle · Drag & Drop · Événement en ligne',
     phoneSideDesktop: 'left',
   },
   {
@@ -30,17 +31,17 @@ const CHAPTERS: EssorChapter[] = [
     label: 'Billetterie Mobile Money',
     title: 'Vendez vos billets. Encaissez sur MoMo.',
     description:
-      'MTN Mobile Money, Moov Money ou Celtiis Cash : chaque participant paie en trois gestes et reçoit son QR Code unique vérifiable à l’entrée.',
+      'MTN Mobile Money, Moov Money ou Celtiis Cash : chaque participant règle son billet en trois gestes et reçoit son QR Code avec retrait automatique.',
     details: 'MTN MoMo · Moov Money · Celtiis Cash · QR Code anti-fraude',
     phoneSideDesktop: 'right',
   },
   {
     id: 'jeux',
-    label: 'Jeux & Ambiance',
-    title: 'Des jeux autour de chaque événement.',
+    label: 'CachePass · Jeux autour de l’événement',
+    title: 'Gagnez encore plus avec CachePass.',
     description:
-      'CachePass géolocalisés en ville, Action ou Vérité en direct et murs collaboratifs : vos invités vivent la sortie bien avant l’ouverture des portes.',
-    details: 'CachePass · Action ou Vérité · Murs d’événements',
+      'Cachez des tickets sur une carte virtuelle : les joueurs cherchent dans la ville et peuvent acheter des indices payants pour augmenter les gains de votre événement.',
+    details: 'Tickets cachés sur carte · Achat d’indices · Revenus événement',
     phoneSideDesktop: 'left',
   },
 ];
@@ -50,6 +51,9 @@ export default function EssorShowcasePage() {
     typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false
   );
   const [activeChapter, setActiveChapter] = useState(0);
+  const [dwellChapter, setDwellChapter] = useState<number | null>(null);
+  const [dwellCaption, setDwellCaption] = useState<string | null>(null);
+  const [frontHost, setFrontHost] = useState<HTMLDivElement | null>(null);
 
   const sectionRefs = useRef<(HTMLElement | null)[]>([null, null, null, null]);
   const mobileTrackRef = useRef<HTMLDivElement | null>(null);
@@ -99,7 +103,25 @@ export default function EssorShowcasePage() {
       return 0;
     },
     previewOutro: false,
+    overrideScreenIndex: null,
   });
+
+  const handleRequestScreen = useCallback((screenIdx: number | null) => {
+    controllerRef.current.overrideScreenIndex = screenIdx;
+  }, []);
+
+  // Déclenchement après 3 secondes d'attention sur la section active
+  useEffect(() => {
+    setDwellChapter(null);
+    setDwellCaption(null);
+    controllerRef.current.overrideScreenIndex = null;
+
+    const tid = window.setTimeout(() => {
+      setDwellChapter(activeChapter);
+    }, 3000);
+
+    return () => window.clearTimeout(tid);
+  }, [activeChapter]);
 
   useEffect(() => {
     document.title = 'essor.bj — De l’affiche aux billets | MIDEESSI';
@@ -163,9 +185,9 @@ export default function EssorShowcasePage() {
       id: 'ouverture',
       label: 'essor.bj par MIDEESSI',
       logo: '/projects/essor-logo.png',
-      title: 'De l’affiche aux billets.',
+      title: 'Une expérience événementielle.',
       description:
-        'Avec essor.bj, créez votre événement à partir d’une affiche, encaissez sur Mobile Money et lancez des jeux autour.',
+        'Créez votre événement simplement, vendez vos billets et gagnez de l’argent avec votre événement à travers des jeux autour.',
       details: 'Défilez pour découvrir ↓',
       isDark: true,
       isHero: true,
@@ -193,6 +215,13 @@ export default function EssorShowcasePage() {
 
       {/* Scène WebGL 3D persistante (iPhone 17 Pro Max Bleu Intense) */}
       <Phone3DCanvas controllerRef={controllerRef} />
+
+      {/* Portail avant fixe (z-20 > z-10) pour garantir le passage au premier plan sur Desktop & Mobile */}
+      <div
+        ref={setFrontHost}
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-20 overflow-hidden"
+      />
 
       {/* ════════════════════════════════════════════════════════════
           MOBILE (< 768px) — Ordre naturel :
@@ -348,18 +377,53 @@ export default function EssorShowcasePage() {
                   position: 'absolute',
                   left: 0,
                   right: 0,
-                  top: '112px',
-                  height: 'clamp(200px, 31vh, 252px)',
+                  top: '106px',
+                  height: 'clamp(190px, 28vh, 228px)',
                 }}
-              />
+              >
+                {activeChapter === slotIdx && (
+                  <EssorDwellTheatre
+                    chapter={slotIdx as 0 | 1 | 2 | 3}
+                    active={dwellChapter === slotIdx}
+                    isMobile
+                    frontHost={frontHost}
+                    getSlotRect={() => controllerRef.current.slots[slotIdx]?.getBoundingClientRect() ?? null}
+                    onRequestScreen={handleRequestScreen}
+                    onCaptionChange={setDwellCaption}
+                  />
+                )}
+              </div>
             ))}
+
+            {/* Légende pure sans badge sous le mockup après 3 s (style uniforme) */}
+            <div
+              className="pointer-events-none absolute left-0 right-0 z-20 px-4 text-center"
+              style={{
+                top: 'calc(106px + clamp(190px, 28vh, 228px) + 6px)',
+                opacity: dwellCaption ? 1 : 0,
+                transform: dwellCaption ? 'translate3d(0, 0, 0)' : 'translate3d(0, 8px, 0)',
+                transition: 'opacity 340ms ease, transform 380ms cubic-bezier(0.22, 1, 0.36, 1)',
+              }}
+            >
+              <span
+                className="font-bold block"
+                style={{
+                  fontSize: '15.5px',
+                  lineHeight: 1.2,
+                  letterSpacing: '-0.02em',
+                  color: activeChapter === 0 || activeChapter === 3 ? '#FFD700' : '#191970',
+                }}
+              >
+                {dwellCaption || ''}
+              </span>
+            </div>
 
             {/* 3) ZONE DESCRIPTION EN DESSOUS (stricte séparation sous le mockup, zéro carte) */}
             <div
               className="absolute left-0 right-0 z-20"
               style={{
-                top: 'clamp(330px, 47vh, 384px)',
-                bottom: '108px',
+                top: activeChapter === 3 ? 'clamp(334px, 43.5vh, 366px)' : 'clamp(358px, 48.5vh, 396px)',
+                bottom: '106px',
               }}
             >
               {mobileChapters.map((ch, idx) => {
@@ -367,10 +431,11 @@ export default function EssorShowcasePage() {
                 return (
                   <div
                     key={ch.id}
-                    className="px-6 flex flex-col justify-center text-center"
+                    className={`px-6 flex flex-col ${ch.isFinal ? 'justify-start pt-1' : 'justify-center'} text-center`}
                     style={{
                       position: 'absolute',
                       inset: 0,
+                      paddingBottom: ch.isFinal ? '72px' : undefined,
                       opacity: isActive ? 1 : 0,
                       transform: isActive ? 'translate3d(0, 0, 0)' : 'translate3d(0, 12px, 0)',
                       transition: 'opacity 280ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1)',
@@ -408,7 +473,7 @@ export default function EssorShowcasePage() {
                       </button>
                     ) : (
                       <p
-                        className="mt-3 pt-2.5 text-xs font-medium border-t mx-auto"
+                        className={`${ch.isFinal ? 'mt-2 pt-2' : 'mt-3 pt-2.5'} text-xs font-medium border-t mx-auto`}
                         style={{
                           borderColor: ch.isDark ? 'rgba(255, 255, 255, 0.16)' : '#E5E7EB',
                           color: ch.isDark ? '#E2E8F0' : '#191970',
@@ -421,7 +486,16 @@ export default function EssorShowcasePage() {
                     )}
 
                     {ch.isFinal && (
-                      <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+                      <div
+                        className="mt-3 px-1"
+                        style={{
+                          display: 'flex',
+                          flexWrap: 'nowrap',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: '8px',
+                        }}
+                      >
                         <a
                           href="https://essor.bj"
                           target="_blank"
@@ -432,27 +506,31 @@ export default function EssorShowcasePage() {
                           onTouchEnd={() => {
                             controllerRef.current.previewOutro = false;
                           }}
-                          className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold"
+                          className="inline-flex items-center justify-center gap-1.5 rounded-xl text-xs font-semibold shrink-0"
                           style={{
+                            padding: '10px 14px',
+                            whiteSpace: 'nowrap',
                             backgroundColor: '#FAFAFA',
                             color: '#191970',
                             boxShadow: '0 4px 16px rgba(5, 8, 22, 0.25)',
                           }}
                         >
                           Lancer sur essor.bj
-                          <ExternalLink size={14} />
+                          <ExternalLink size={13} />
                         </a>
 
                         <Link
                           to={getRoute.laboratoire()}
-                          className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold"
+                          className="inline-flex items-center justify-center gap-1.5 rounded-xl text-xs font-semibold shrink-0"
                           style={{
+                            padding: '10px 14px',
+                            whiteSpace: 'nowrap',
                             border: '1px solid rgba(250, 250, 250, 0.42)',
                             color: '#FAFAFA',
                           }}
                         >
                           Autres innovations
-                          <ArrowRight size={14} />
+                          <ArrowRight size={13} />
                         </Link>
                       </div>
                     )}
@@ -549,6 +627,7 @@ export default function EssorShowcasePage() {
                 padding: 36px 40px 28px;
               }
               .essor-s1-slot {
+                position: relative;
                 width: 100%;
                 max-width: 320px;
                 height: clamp(270px, 46vh, 450px);
@@ -572,10 +651,12 @@ export default function EssorShowcasePage() {
               .essor-split-slot-wrap {
                 order: 1;
                 display: flex;
+                flex-direction: column;
                 align-items: center;
                 justify-content: center;
               }
               .essor-split-slot {
+                position: relative;
                 width: 100%;
                 max-width: 320px;
                 height: clamp(320px, 52vh, 470px);
@@ -659,7 +740,7 @@ export default function EssorShowcasePage() {
                     letterSpacing: '-0.035em',
                   }}
                 >
-                  De l’affiche aux billets.
+                  Une expérience événementielle.
                 </h1>
 
                 <p
@@ -667,12 +748,12 @@ export default function EssorShowcasePage() {
                     margin: '12px auto 0',
                     fontSize: 'clamp(15px, 1.6vw, 18px)',
                     lineHeight: 1.6,
-                    maxWidth: '520px',
+                    maxWidth: '560px',
                     color: '#E2E8F0',
                   }}
                 >
                   <EssorRichText
-                    text="Avec essor.bj, créez votre événement à partir d’une affiche, encaissez sur Mobile Money et lancez des jeux autour."
+                    text="Avec essor.bj, créez votre événement simplement, vendez vos billets et gagnez de l’argent avec votre événement grâce aux jeux autour."
                     linkStyle={{
                       color: '#FFD700',
                       fontWeight: 600,
@@ -683,16 +764,43 @@ export default function EssorShowcasePage() {
                 </p>
               </div>
 
-              <div ref={setSlotRef(0)} className="essor-s1-slot" />
+              <div ref={setSlotRef(0)} className="essor-s1-slot">
+                {activeChapter === 0 && (
+                  <EssorDwellTheatre
+                    chapter={0}
+                    active={dwellChapter === 0}
+                    isMobile={false}
+                    frontHost={frontHost}
+                    getSlotRect={() => controllerRef.current.slots[0]?.getBoundingClientRect() ?? null}
+                    onRequestScreen={handleRequestScreen}
+                    onCaptionChange={setDwellCaption}
+                  />
+                )}
+              </div>
 
-              <button
-                type="button"
-                onClick={() => scrollToSection(1)}
-                className="relative z-20 text-xs font-medium text-white transition-opacity"
-                style={{ opacity: 0.72 }}
-              >
-                Défilez pour découvrir ↓
-              </button>
+              <div className="relative z-20 flex flex-col items-center justify-center" style={{ minHeight: '34px' }}>
+                {dwellChapter === 0 && dwellCaption ? (
+                  <span
+                    className="font-bold text-center"
+                    style={{
+                      fontSize: 'clamp(18px, 2vw, 24px)',
+                      letterSpacing: '-0.02em',
+                      color: '#FFD700',
+                    }}
+                  >
+                    {dwellCaption}
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection(1)}
+                    className="text-xs font-medium text-white transition-opacity"
+                    style={{ opacity: 0.72 }}
+                  >
+                    Défilez pour découvrir ↓
+                  </button>
+                )}
+              </div>
             </section>
 
             {CHAPTERS.map((chapter, idx) => {
@@ -718,7 +826,47 @@ export default function EssorShowcasePage() {
                 >
                   <div className={`essor-split-grid ${chapter.phoneSideDesktop === 'right' ? 'is-phone-right' : ''}`}>
                     <div className="essor-split-slot-wrap">
-                      <div ref={setSlotRef(sectionIndex)} className="essor-split-slot" />
+                      <div ref={setSlotRef(sectionIndex)} className="essor-split-slot">
+                        {activeChapter === sectionIndex && (
+                          <EssorDwellTheatre
+                            chapter={sectionIndex as 1 | 2 | 3}
+                            active={dwellChapter === sectionIndex}
+                            isMobile={false}
+                            frontHost={frontHost}
+                            getSlotRect={() =>
+                              controllerRef.current.slots[sectionIndex]?.getBoundingClientRect() ?? null
+                            }
+                            onRequestScreen={handleRequestScreen}
+                            onCaptionChange={setDwellCaption}
+                          />
+                        )}
+                      </div>
+
+                      {!isFinalDark && (
+                        <div
+                          className="relative z-20 mt-4 text-center"
+                          style={{
+                            minHeight: '30px',
+                            opacity: dwellChapter === sectionIndex && dwellCaption ? 1 : 0,
+                            transform:
+                              dwellChapter === sectionIndex && dwellCaption
+                                ? 'translate3d(0, 0, 0)'
+                                : 'translate3d(0, 8px, 0)',
+                            transition: 'opacity 360ms ease, transform 400ms cubic-bezier(0.22, 1, 0.36, 1)',
+                          }}
+                        >
+                          <span
+                            className="font-bold"
+                            style={{
+                              fontSize: 'clamp(17px, 1.8vw, 22px)',
+                              letterSpacing: '-0.02em',
+                              color: '#191970',
+                            }}
+                          >
+                            {dwellChapter === sectionIndex && dwellCaption ? dwellCaption : ''}
+                          </span>
+                        </div>
+                      )}
                     </div>
 
                     <div className="essor-split-copy">
@@ -763,7 +911,10 @@ export default function EssorShowcasePage() {
                       </p>
 
                       {isFinalDark && (
-                        <div className="flex flex-wrap items-center gap-3" style={{ marginTop: '28px' }}>
+                        <div
+                          className="flex items-center gap-3"
+                          style={{ marginTop: '28px', flexWrap: 'nowrap' }}
+                        >
                           <a
                             href="https://essor.bj"
                             target="_blank"
@@ -780,20 +931,20 @@ export default function EssorShowcasePage() {
                             onBlur={() => {
                               controllerRef.current.previewOutro = false;
                             }}
-                            className="inline-flex items-center gap-2 rounded-xl px-6 py-3.5 text-sm font-semibold transition-all duration-200 hover:-translate-y-px"
+                            className="inline-flex items-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold whitespace-nowrap shrink-0 transition-all duration-200 hover:-translate-y-px"
                             style={{
                               backgroundColor: '#FAFAFA',
                               color: '#191970',
                               boxShadow: '0 4px 18px rgba(5, 8, 22, 0.25)',
                             }}
                           >
-                            Lance ton événement sur essor.bj
+                            Lancer sur essor.bj
                             <ExternalLink size={15} />
                           </a>
 
                           <Link
                             to={getRoute.laboratoire()}
-                            className="inline-flex items-center gap-2 rounded-xl px-6 py-3.5 text-sm font-semibold transition-colors"
+                            className="inline-flex items-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold whitespace-nowrap shrink-0 transition-colors"
                             style={{
                               border: '1px solid rgba(250, 250, 250, 0.42)',
                               color: '#FAFAFA',
