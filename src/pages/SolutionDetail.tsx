@@ -6,6 +6,7 @@ import { useProjects } from '../contexts/ProjectContext';
 import { getRoute } from '../utils/routes';
 import { getSolutionBySlug } from '../data/solutions';
 import ProjectDetail from './ProjectDetail';
+import SiteWebShowcaseStage from '../components/SiteWebShowcaseStage';
 
 type ProductDefinition = {
   name: string;
@@ -335,6 +336,22 @@ const SolutionDetail = () => {
     );
   }
 
+  const SITEWEB_SLUGS = new Set([
+    'site-vitrine',
+    'site-e-commerce',
+    'application-web',
+    'application-mobile',
+  ]);
+
+  if (resolvedSlug && SITEWEB_SLUGS.has(resolvedSlug)) {
+    return (
+      <>
+        <SEO title={`${product.name} — MIDEESSI`} description={product.headline} />
+        <SiteWebShowcaseStage initialSlug={resolvedSlug} />
+      </>
+    );
+  }
+
   const isDark = product.isDark ?? false;
 
   return (
@@ -518,7 +535,7 @@ const SolutionDetail = () => {
               <div className={`text-[12px] font-bold uppercase tracking-[0.14em] ${isDark ? 'text-[#FFD700]' : 'text-[#8E9AB4]'}`}>
                 Commencez aujourd&apos;hui.
               </div>
-              <h2 className="mt-2 text-[28px] font-black leading-[1] tracking-[-0.06em] sm:text-[36px] text-[#111111]">
+              <h2 className={`mt-2 text-[28px] font-black leading-[1] tracking-[-0.06em] sm:text-[36px] ${isDark ? 'text-white' : 'text-[#111111]'}`}>
                 Payez progressivement.
               </h2>
               <p className={`mt-3 max-w-[440px] text-[15px] leading-relaxed ${isDark ? 'text-[#8E9AB4]' : 'text-[#8E9AB4]'}`}>
@@ -571,7 +588,7 @@ const SolutionDetail = () => {
                 <>
                   <img src={project.image} alt={project.name} className="h-[240px] w-full object-cover" />
                   <div className="p-6">
-                    <h3 className="text-[22px] font-bold tracking-tight text-[#111111]">
+                    <h3 className={`text-[22px] font-bold tracking-tight ${isDark ? 'text-white' : 'text-[#111111]'}`}>
                       {project.name}
                     </h3>
                     <p className={`mt-2 text-sm ${isDark ? 'text-[#8E9AB4]' : 'text-[#8E9AB4]'}`}>{project.detail}</p>
@@ -613,7 +630,7 @@ const SolutionDetail = () => {
             <div className={`text-[11px] font-bold uppercase tracking-[0.16em] ${isDark ? 'text-[#FFD700]' : 'text-[#8E9AB4]'}`}>
               Découvrez la gamme
             </div>
-            <h2 className="mt-2 text-[30px] font-black tracking-[-0.06em] sm:text-[38px] text-[#111111]">
+            <h2 className={`mt-2 text-[30px] font-black tracking-[-0.06em] sm:text-[38px] ${isDark ? 'text-white' : 'text-[#111111]'}`}>
               Ce n&apos;est pas exactement ce qu&apos;il vous faut&nbsp;?
             </h2>
           </div>
@@ -632,7 +649,7 @@ const SolutionDetail = () => {
                 <div className={`text-[10px] font-bold uppercase tracking-[0.14em] ${isDark ? 'text-[#FFD700]' : 'text-[#8E9AB4]'}`}>
                   MIDEESSI
                 </div>
-                <h3 className="mt-3 text-[22px] font-bold tracking-tight text-[#111111]">{service.name}</h3>
+                <h3 className={`mt-3 text-[22px] font-bold tracking-tight ${isDark ? 'text-white' : 'text-[#111111]'}`}>{service.name}</h3>
                 <p className={`mt-2 text-sm leading-relaxed ${isDark ? 'text-[#8E9AB4]' : 'text-[#8E9AB4]'}`}>
                   {service.description}
                 </p>
