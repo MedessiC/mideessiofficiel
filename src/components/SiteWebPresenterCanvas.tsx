@@ -98,10 +98,11 @@ export default function SiteWebPresenterCanvas({
       };
 
       if (wrap) {
-        const yOffset = (1 - st.enter) * 32;
+        const yOffset = (1 - st.enter) * 28;
+        const scl = 0.965 + st.enter * 0.035;
         const alpha = Math.max(0, Math.min(1, st.enter * st.opacity));
         wrap.style.opacity = alpha.toFixed(3);
-        wrap.style.transform = `translate3d(0, ${yOffset.toFixed(1)}px, 0)`;
+        wrap.style.transform = `translate3d(0, ${yOffset.toFixed(1)}px, 0) scale(${scl.toFixed(4)})`;
         wrap.style.visibility = alpha < 0.01 ? 'hidden' : 'visible';
       }
 
@@ -197,7 +198,7 @@ export default function SiteWebPresenterCanvas({
   }, [isMobile, stateRef, handAnchorRef]);
 
   return (
-    <div ref={wrapRef} className="sw-presenter-inline">
+    <div ref={wrapRef} className="sw-presenter-inline" style={{ opacity: 0 }}>
       {bubbleSlot}
       <div ref={frameRef} className="sw-presenter-frame" aria-hidden="true">
         {/* Talking Presenter — scroll-triggered, plays ONCE (no autoPlay, no loop), stops on thumbs-up frame */}

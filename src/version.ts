@@ -11,10 +11,10 @@ export const VERSION = {
   patch: 0,
   
   // Cache bust timestamp - auto-update on each deployment
-  timestamp: new Date('2026-12-15T08:26:01.453Z').toISOString(),
+  timestamp: new Date('2026-12-15T08:49:06.951Z').toISOString(),
   
   // Build number - increment for each deployment
-  build: 294,
+  build: 295,
   
   // Full version string for debugging
   get fullVersion() {

@@ -57,7 +57,7 @@ export default function SiteWebShowcaseStage({ initialSlug }: SiteWebShowcaseSta
 
   // Live animation refs updated at 60fps
   const presenterStateRef = useRef<PresenterState>({
-    enter: 1,
+    enter: 0,
     playTalk: false,
     dropMix: 0,
     dropProgress: 0,
@@ -106,6 +106,7 @@ export default function SiteWebShowcaseStage({ initialSlug }: SiteWebShowcaseSta
   useEffect(() => {
     let rafId = 0;
     let lastSnapKey = '';
+    const mountAt = performance.now();
 
     const tick = (now: number) => {
       // 1. Measure normalised sticky scroll progress (0..1)
@@ -117,8 +118,10 @@ export default function SiteWebShowcaseStage({ initialSlug }: SiteWebShowcaseSta
         scrollP = clamp01(-rect.top / scrollable);
       }
 
-      // 2. Scroll-triggered ONLY (never autoplays on load, never loops!)
-      const playTalk = scrollP >= 0.02;
+      // 2. Smooth auto-entrance on load (0 -> 720ms) + auto-start speech ONCE (~680ms, no scroll needed, never loops!)
+      const sinceMount = (now - mountAt) / 1000;
+      const enterMix = smooth01(sinceMount / 0.72);
+      const playTalk = sinceMount >= 0.68 || scrollP >= 0.02;
       const talkTime = presenterStateRef.current.talkTime ?? 0;
       const talkEnded = Boolean(presenterStateRef.current.talkEnded);
 
@@ -145,20 +148,21 @@ export default function SiteWebShowcaseStage({ initialSlug }: SiteWebShowcaseSta
       const heroHidden = scrollP >= 0.26;
 
       // 3. Fluid crossfade from talking pose -> resting drop pose FIRST (0.22 -> 0.30),
-      //    THEN smooth all-intra scroll scrub of the phone slipping out of her hand (0.27 -> 0.46)!
+      //    THEN smooth all-intra scroll scrub of the phone slipping out of her hand (0.26 -> 0.40),
+      //    and fade presenter out cleanly BEFORE the 3D iPhone enters (zero double-phone overlap!).
       const dropMix = smooth01((scrollP - 0.22) / 0.08);
-      const dropPhase = smooth01((scrollP - 0.27) / 0.19);
-      const presenterFade = 1 - smooth01((scrollP - 0.42) / 0.09);
+      const dropPhase = smooth01((scrollP - 0.26) / 0.14);
+      const presenterFade = 1 - smooth01((scrollP - 0.35) / 0.06);
 
-      presenterStateRef.current.enter = 1;
+      presenterStateRef.current.enter = enterMix;
       presenterStateRef.current.playTalk = playTalk;
       presenterStateRef.current.dropMix = dropMix;
       presenterStateRef.current.dropProgress = dropPhase;
       presenterStateRef.current.opacity = presenterFade;
 
-      // Three.js 3D iPhone catches the baton right as the dropped phone leaves her hand
-      const phone3DAppear = smooth01((scrollP - 0.35) / 0.09);
-      const dockMix = smooth01((scrollP - 0.37) / 0.17);
+      // Three.js 3D iPhone catches the baton cleanly as presenter fades out (0.39 -> 0.46)
+      const phone3DAppear = smooth01((scrollP - 0.39) / 0.07);
+      const dockMix = smooth01((scrollP - 0.40) / 0.16);
       const trioMix = smooth01((scrollP - 0.72) / 0.22);
 
       devicesChoreoRef.current = {
@@ -327,8 +331,8 @@ export default function SiteWebShowcaseStage({ initialSlug }: SiteWebShowcaseSta
         </div>
       </section>
 
-      {/* MIDEESSI signature 20px white horizontal band */}
-      <div className="h-[20px] bg-white w-full" aria-hidden="true" />
+      {/* Clean subtle separator band between pure #FFFFFF showcase and #FAFAFA ACCÈS section */}
+      <div className="h-[20px] bg-[#FAFAFA] w-full" aria-hidden="true" />
 
       {/* Section ACCÈS — Paiement progressif épuré style MIDEESSI */}
       <section id="tarifs-acces" className="sw-pricing-section">
@@ -446,7 +450,7 @@ export default function SiteWebShowcaseStage({ initialSlug }: SiteWebShowcaseSta
 
       <style>{`
         .sw-page-root {
-          background-color: #FAFAFA;
+          background-color: #FFFFFF;
           color: #111111;
           font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
           overflow-x: clip;
@@ -454,7 +458,7 @@ export default function SiteWebShowcaseStage({ initialSlug }: SiteWebShowcaseSta
         .sw-sticky-track {
           position: relative;
           height: 470vh;
-          background-color: #FAFAFA;
+          background-color: #FFFFFF;
         }
         .sw-sticky-viewport {
           position: sticky;
@@ -462,7 +466,7 @@ export default function SiteWebShowcaseStage({ initialSlug }: SiteWebShowcaseSta
           height: 100dvh;
           width: 100%;
           overflow: hidden;
-          background-color: #FAFAFA;
+          background-color: #FFFFFF;
         }
         /* Responsive Hero Grid — Desktop: presenter + single pop bubble LEFT / title + desc + 2 CTAs RIGHT */
         .sw-hero-grid {
@@ -540,8 +544,8 @@ export default function SiteWebShowcaseStage({ initialSlug }: SiteWebShowcaseSta
           height: min(69dvh, 560px);
           aspect-ratio: 540 / 980;
           transform-origin: center bottom;
-          /* Matches .sw-sticky-viewport so mix-blend-mode: multiply works inside opacity/transform stacking context! */
-          background-color: #FAFAFA;
+          /* Exact pure #FFFFFF matches video canvas natively even on iOS Safari (no mix-blend-mode bug!) */
+          background-color: #FFFFFF;
         }
         .sw-presenter-blink {
           position: absolute;
@@ -550,7 +554,6 @@ export default function SiteWebShowcaseStage({ initialSlug }: SiteWebShowcaseSta
           height: 100%;
           object-fit: contain;
           object-position: center bottom;
-          filter: brightness(1.035) contrast(1.03);
           pointer-events: none;
           z-index: 2;
         }
@@ -561,11 +564,11 @@ export default function SiteWebShowcaseStage({ initialSlug }: SiteWebShowcaseSta
           height: 100%;
           object-fit: contain;
           object-position: center bottom;
-          /* Clips near-white #FDFDFD compression tint to pure white so multiply disappears 100% into #FAFAFA */
-          mix-blend-mode: multiply;
-          filter: brightness(1.035) contrast(1.03);
           pointer-events: none;
-          background: transparent;
+          background-color: #FFFFFF;
+          /* Invisible edge feathering ensures zero hard seam on any iOS/Android GPU color pipeline */
+          -webkit-mask-image: radial-gradient(ellipse 94% 94% at 50% 50%, #000 84%, transparent 100%);
+          mask-image: radial-gradient(ellipse 94% 94% at 50% 50%, #000 84%, transparent 100%);
         }
         .sw-presenter-drop {
           will-change: opacity;
@@ -948,20 +951,20 @@ export default function SiteWebShowcaseStage({ initialSlug }: SiteWebShowcaseSta
             flex-direction: column;
             align-items: center;
             justify-content: flex-start;
-            padding: 74px 20px 88px;
-            gap: 10px;
+            padding: 68px 18px 86px;
+            gap: 6px;
           }
           .sw-title-block {
             order: 1;
             align-self: center;
             width: 100%;
             text-align: center;
-            max-width: 380px;
+            max-width: 360px;
             padding-bottom: 0;
           }
           .sw-hero-headline {
-            font-size: 1.62rem;
-            line-height: 1.14;
+            font-size: 1.54rem;
+            line-height: 1.12;
           }
           .sw-anim-block {
             order: 2;
@@ -969,31 +972,33 @@ export default function SiteWebShowcaseStage({ initialSlug }: SiteWebShowcaseSta
             width: 100%;
           }
           .sw-bubble-slot {
-            min-height: 34px;
-            margin-bottom: 8px;
+            min-height: 30px;
+            margin-bottom: 6px;
           }
           .sw-single-pop {
-            font-size: 0.70rem;
+            font-size: 0.69rem;
             padding: 6px 13px;
             max-width: 310px;
           }
           .sw-presenter-frame {
-            height: min(44dvh, 360px);
+            height: min(37dvh, 296px);
           }
           .sw-desc-cta-block {
             order: 3;
             align-self: center;
             width: 100%;
             text-align: center;
-            max-width: 380px;
+            max-width: 360px;
             padding-top: 0;
           }
           .sw-hero-subtitle {
-            font-size: 0.80rem;
-            line-height: 1.48;
+            font-size: 0.78rem;
+            line-height: 1.44;
+            max-width: 288px;
+            margin: 0 auto;
           }
           .sw-hero-cta-row {
-            margin-top: 12px;
+            margin-top: 10px;
             justify-content: center;
             flex-wrap: nowrap;
             gap: 8px;
