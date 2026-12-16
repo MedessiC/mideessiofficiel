@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowDown, ArrowLeft, Check, Download } from 'lucide-react';
+import { ArrowLeft, Check, Download } from 'lucide-react';
 import SEO from '../components/SEO';
 import AppleImage from '../components/AppleImage';
 import { ROUTES } from '../utils/routes';
@@ -479,6 +479,7 @@ export default function MicodeProgramme() {
 
       <style>{`
         .prog-hero {
+          padding-top: 64px;
           background:
             radial-gradient(48% 68% at 50% 24%, #FFFFFF 0%, rgba(255,255,255,0.72) 44%, rgba(210,220,238,0) 78%),
             linear-gradient(180deg, #DDE3F0 0%, #E7ECF5 62%, #FFFFFF 100%);
@@ -795,12 +796,12 @@ export default function MicodeProgramme() {
         }
       `}</style>
 
-      <div className="bg-white text-[#0F172A] pt-[64px]">
+      <div className="bg-white text-[#0F172A]">
         {/* ═══════════════════════════════════════════════
             1. HERO CENTRÉ : GRAND TITRE MICODE + DESCRIPTION
             ═══════════════════════════════════════════════ */}
         <section className="prog-hero">
-          <div className="mx-auto max-w-[960px] px-6 lg:px-12 py-14 sm:py-20 lg:min-h-[calc(100svh-64px)] flex flex-col items-center justify-center text-center">
+          <div className="mx-auto max-w-[960px] px-6 lg:px-12 pt-8 pb-14 sm:pt-12 sm:pb-20 lg:min-h-[calc(100svh-64px)] flex flex-col items-center justify-center text-center">
             <Link
               to={ROUTES.APPRENDRE}
               className="inline-flex items-center gap-1.5 text-sm font-medium text-[#475569] hover:text-[#191970] transition-colors"
@@ -858,32 +859,23 @@ export default function MicodeProgramme() {
               </div>
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={() => scrollToChapter(0)}
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#191970] border-[1.5px] border-transparent px-7 py-3.5 text-sm font-semibold text-white shadow-[0_12px_26px_rgba(25,25,112,0.2)] hover:bg-[#141560] transition-all"
-              >
-                Parcourir le calendrier
-                <ArrowDown size={15} />
-              </button>
+            <div className="mt-8 flex flex-nowrap items-center justify-center gap-3 w-full max-w-[360px] mx-auto sm:max-w-none">
               <Link
                 to={ROUTES.MICODE_INSCRIPTION}
-                className="inline-flex items-center justify-center rounded-full border-[1.5px] border-[#191970]/20 bg-white/90 px-6 py-3.5 text-sm font-semibold text-[#191970] hover:bg-white transition-all"
+                className="flex-1 sm:flex-none inline-flex items-center justify-center rounded-full bg-[#191970] border-[1.5px] border-transparent px-6 sm:px-8 py-3.5 text-sm font-semibold text-white whitespace-nowrap shadow-[0_12px_26px_rgba(25,25,112,0.2)] hover:bg-[#141560] transition-all"
               >
                 S’inscrire
               </Link>
+              <a
+                href="/programme-micode.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 rounded-full border-[1.5px] border-[#191970]/20 bg-white/90 px-5 sm:px-7 py-3.5 text-sm font-semibold text-[#191970] whitespace-nowrap hover:bg-white transition-all"
+              >
+                <Download size={15} />
+                Télécharger
+              </a>
             </div>
-
-            <a
-              href="/programme-micode.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-[#475569] underline decoration-[#CBD5E1] underline-offset-4 hover:text-[#191970] hover:decoration-[#191970] transition-colors"
-            >
-              <Download size={15} />
-              Télécharger le programme (PDF · 5 pages)
-            </a>
           </div>
         </section>
 
