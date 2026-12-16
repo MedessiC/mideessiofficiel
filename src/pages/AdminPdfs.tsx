@@ -4,14 +4,14 @@ import {
   BookOpen, Plus, Edit2, Trash2, Save, X, Palette, Sparkles, Users, Loader, LogOut,
   TrendingUp, Award, Download, Clock, AlertCircle, CheckCircle, FileText, Upload,
   Image, ExternalLink, ChevronRight, ChevronLeft, HelpCircle, Zap, Eye, Search,
-  BookOpenCheck, GripVertical, Gift, Flame, Star
+  BookOpenCheck, GripVertical, Flame, Star
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { uploadFileToCloudinary } from '../lib/cloudinary';
 import { isCloudinaryUrl } from '../utils/cloudinaryImage';
 import QuizImportModal from '../components/QuizImportModal';
 import { type QuizImportFormat } from '../utils/quizImport';
-import { getBookSlug, slugifyBookTitle } from '../utils/bookMeta';
+import { DEFAULT_BOOK_PRICE, getBookSlug, slugifyBookTitle } from '../utils/bookMeta';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 type Book = {
@@ -58,7 +58,7 @@ type FormStep = 'infos' | 'fichiers' | 'apparence' | 'quiz' | 'recap';
 
 const EMPTY_BOOK: Book = {
   id: null, slug: '', title: '', category: 'Cybersécurité', description: '',
-  price: 0, author: 'MIDEESSI Learn', cover_color: 'from-[#191970] to-[#2d2daa]',
+  price: DEFAULT_BOOK_PRICE, author: 'MIDEESSI Learn', cover_color: 'from-[#191970] to-[#2d2daa]',
   cover_image: '', back_cover_image: '', article_url: '', buy_url: '', pdf_url: '',
   week_added: new Date().toLocaleDateString('fr-FR', { year: 'numeric', month: 'long', day: 'numeric' }),
   is_new: true, is_bestseller: false, rating: 4.5, students: 0, pages: 50, level: 'Débutant'
@@ -394,7 +394,7 @@ export default function AdminPdfs() {
       const payload = {
         slug: computedSlug,
         title: formData.title, category: formData.category, description: formData.description,
-        price: formData.price, author: formData.author, cover_color: formData.cover_color,
+        price: Math.max(DEFAULT_BOOK_PRICE, Number(formData.price) || DEFAULT_BOOK_PRICE), author: formData.author, cover_color: formData.cover_color,
         cover_image: coverImageUrl, back_cover_image: formData.back_cover_image || '',
         article_url: formData.article_url, buy_url: formData.buy_url,
         pdf_url: pdfUrl, week_added: formData.week_added, is_new: formData.is_new,
@@ -430,25 +430,6 @@ export default function AdminPdfs() {
     } finally {
       setLoading(false);
       setUploadProgress(null);
-    }
-  };
-
-  // ── Toggle free book ──────────────────────────────────────────────────────
-  const handleToggleFree = async (book: Book) => {
-    const newPrice = book.price === 0 ? 1000 : 0;
-    try {
-      const { error } = await supabase
-        .from('books')
-        .update({ price: newPrice })
-        .eq('id', book.id);
-      
-      if (error) throw error;
-      
-      setBooks(books.map(b => b.id === book.id ? { ...b, price: newPrice } : b));
-      const status = newPrice === 0 ? '✅ Livre rendu gratuit' : '💰 Livre remis à la vente';
-      addToast('success', status);
-    } catch (err: any) {
-      addToast('error', err.message || 'Erreur lors de la mise à jour');
     }
   };
 
@@ -670,7 +651,7 @@ export default function AdminPdfs() {
                         <span className="flex items-center gap-1"><Sparkles className="w-3 h-3 text-yellow-400" />{book.rating}</span>
                         <span className="flex items-center gap-1"><Users className="w-3 h-3 text-blue-400" />{book.students}</span>
                         <span className="flex items-center gap-1"><BookOpen className="w-3 h-3 text-emerald-400" />{book.pages}p</span>
-                        <span className="ml-auto font-black text-[var(--brand-gold)] flex items-center gap-1">{book.price === 0 ? <><Gift className="w-4 h-4" /> Gratuit</> : `${book.price} FCFA`}</span>
+                        <span className="ml-auto font-black text-[var(--brand-gold)] flex items-center gap-1">{`${Math.max(DEFAULT_BOOK_PRICE, Number(book.price) || 0).toLocaleString('fr-FR')} FCFA`}</span>
                       </div>
                     </div>
 
@@ -683,14 +664,6 @@ export default function AdminPdfs() {
                       <button onClick={() => handleEdit(book)}
                         className="inline-flex items-center justify-center gap-1.5 py-2 bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 rounded-xl text-xs font-semibold transition-colors">
                         <Edit2 className="w-3.5 h-3.5" /> Modifier
-                      </button>
-                      <button onClick={() => handleToggleFree(book)}
-                        className={`inline-flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold transition-colors ${
-                          book.price === 0
-                            ? 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400'
-                            : 'bg-[var(--brand-gold)]/10 hover:bg-[var(--brand-gold)]/20 text-[var(--brand-gold)]'
-                        }`}>
-                        {book.price === 0 ? '💰 Repayer' : <><Gift className="w-3.5 h-3.5" /> Gratuit</>}
                       </button>
                       <button onClick={() => openQuizManager(book)}
                         className="col-span-2 inline-flex items-center justify-center gap-1.5 py-2 bg-[var(--brand-gold)]/10 hover:bg-[var(--brand-gold)]/20 text-[var(--brand-gold)] rounded-xl text-xs font-black transition-colors">
@@ -799,7 +772,7 @@ export default function AdminPdfs() {
             </div>
             <div className="min-w-0 flex-1">
               <p className="font-black text-white truncate">{formData.title || '— Titre —'}</p>
-              <p className="text-[10px] text-gray-400 mt-0.5">{formData.category} · {formData.level} · {formData.pages}p · {formData.price === 0 ? 'Gratuit' : `${formData.price} FCFA`}</p>
+              <p className="text-[10px] text-gray-400 mt-0.5">{formData.category} · {formData.level} · {formData.pages}p · {`${Math.max(DEFAULT_BOOK_PRICE, Number(formData.price) || 0).toLocaleString('fr-FR')} FCFA`}</p>
               <div className="flex items-center gap-2 mt-1">
                 {(pdfFile || formData.pdf_url) && <span className="text-[9px] text-emerald-400 font-bold flex items-center gap-1"><CheckCircle className="w-3 h-3" /> PDF prêt</span>}
                 {quizzes.length > 0 && <span className="text-[9px] text-[var(--brand-gold)] font-bold flex items-center gap-1"><HelpCircle className="w-3 h-3" /> {quizzes.length} quiz</span>}
@@ -880,20 +853,9 @@ export default function AdminPdfs() {
               </FormSection>
 
               <FormSection title="📊 Statistiques & Prix">
-                <FormField label="Publier gratuitement">
-                  <label className="flex items-center gap-3 text-sm text-gray-200">
-                    <input
-                      type="checkbox"
-                      checked={formData.price === 0}
-                      onChange={e => setFormData({ ...formData, price: e.target.checked ? 0 : formData.price || 1000 })}
-                      className="w-4 h-4 accent-[var(--brand-gold)] rounded"
-                    />
-                    <span>Le livre sera distribué gratuitement (0 FCFA).</span>
-                  </label>
-                </FormField>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {[
-                    { label: 'Prix (FCFA)', key: 'price', type: 'number', min: 0 },
+                    { label: 'Prix (FCFA)', key: 'price', type: 'number', min: DEFAULT_BOOK_PRICE },
                     { label: 'Pages', key: 'pages', type: 'number', min: 1 },
                     { label: 'Note /5', key: 'rating', type: 'number', step: '0.1', min: 0, max: 5 },
                     { label: 'Lecteurs', key: 'students', type: 'number', min: 0 },
@@ -902,7 +864,6 @@ export default function AdminPdfs() {
                       <input type={f.type} value={(formData as any)[f.key]} step={(f as any).step}
                         min={(f as any).min} max={(f as any).max}
                         onChange={e => setFormData({ ...formData, [f.key]: f.type === 'number' ? parseFloat(e.target.value) || 0 : e.target.value })}
-                        disabled={f.key === 'price' && formData.price === 0}
                         className={INPUT_CLS} />
                     </FormField>
                   ))}
@@ -1102,7 +1063,7 @@ export default function AdminPdfs() {
                   <div className="min-w-0 flex-1 space-y-1">
                     <p className="font-black text-white">{formData.title}</p>
                     <p className="text-xs text-gray-400">{formData.author} · {formData.category} · {formData.level}</p>
-                    <p className="text-xs text-[var(--brand-gold)] font-bold">{formData.price === 0 ? 'Gratuit' : `${formData.price} FCFA`}</p>
+                    <p className="text-xs text-[var(--brand-gold)] font-bold">{`${Math.max(DEFAULT_BOOK_PRICE, Number(formData.price) || 0).toLocaleString('fr-FR')} FCFA`}</p>
                     <div className="flex flex-wrap gap-2 mt-2">
                       {[
                         pdfFile ? '✅ Nouveau PDF sélectionné' : formData.pdf_url ? '✅ PDF existant' : '❌ PDF manquant',

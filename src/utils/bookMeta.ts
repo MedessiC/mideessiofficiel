@@ -89,16 +89,18 @@ export function parseBookChapters(raw?: BookRecord['chapters']): BookChapter[] {
   return [];
 }
 
+export const DEFAULT_BOOK_PRICE = 2000;
+
 /**
- * Formats book price consistently without marketing inflation or null gaps.
+ * Formats book price consistently (no free books in the library).
  */
 export function formatBookPrice(price?: string | number | null): string {
   const numeric = typeof price === 'string' ? Number(price) : price;
-  if (numeric === 0) return 'Gratuit';
-  if (typeof numeric === 'number' && !Number.isNaN(numeric) && numeric > 0) {
-    return `${numeric.toLocaleString('fr-FR')} FCFA`;
-  }
-  return 'Gratuit';
+  const effective =
+    typeof numeric === 'number' && !Number.isNaN(numeric) && numeric > 0
+      ? numeric
+      : DEFAULT_BOOK_PRICE;
+  return `${effective.toLocaleString('fr-FR')} FCFA`;
 }
 
 const BOOK_UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

@@ -4,6 +4,7 @@ import { ArrowLeft, Download, Play } from 'lucide-react';
 import {
   type BookChapter,
   type BookRecord,
+  DEFAULT_BOOK_PRICE,
   buildBookNarrative,
   normalizeBookCategory,
 } from '../utils/bookMeta';
@@ -424,10 +425,12 @@ export default function BookDetailStickyStage({
   const overhang = 4.5;
   const spineTitle = book.title.length > 26 ? `${book.title.slice(0, 24)}…` : book.title;
   const openPageChapters = chapters.slice(0, 9);
-  const priceLabel =
-    book.price === 0 || book.price === undefined || book.price === null
-      ? 'Gratuit'
-      : `${Number(book.price).toLocaleString('fr-FR')} F`;
+  const numericPrice = Number(book.price);
+  const effectivePrice =
+    !Number.isNaN(numericPrice) && numericPrice > 0
+      ? numericPrice
+      : DEFAULT_BOOK_PRICE;
+  const priceLabel = `${effectivePrice.toLocaleString('fr-FR')} F`;
 
   return (
     <section

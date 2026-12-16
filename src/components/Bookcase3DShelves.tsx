@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { BookOpen, ChevronDown, Search, X } from 'lucide-react';
 import {
   type BookRecord,
+  formatBookPrice,
   getBookSlug,
   normalizeBookCategory,
   parseBookChapters,
@@ -269,10 +270,7 @@ export default function Bookcase3DShelves({
         slug: getBookSlug(book),
         title: book.title,
         category: normalizeBookCategory(book.category),
-        statusLabel:
-          typeof book.price === 'number' && book.price > 0
-            ? `${book.price.toLocaleString('fr-FR')} FCFA`
-            : 'Gratuit',
+        statusLabel: formatBookPrice(book.price),
         description: book.description || '',
         coverImage: book.cover_image,
         backCoverImage: book.back_cover_image,

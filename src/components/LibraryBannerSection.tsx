@@ -12,7 +12,6 @@ const DEFAULT_BOOK_SLUG = 'cybersecurite-les-bases-pour-comprendre';
 const LibraryBannerSection = ({ featuredBook }: LibraryBannerSectionProps) => {
   const featuredSlug = featuredBook ? getBookSlug(featuredBook) : DEFAULT_BOOK_SLUG;
   const featuredHref = featuredSlug ? getRoute.libraryDetail(featuredSlug) : ROUTES.LIBRARY;
-  const isFree = !featuredBook || Number(featuredBook.price || 0) === 0;
 
   return (
     <section
@@ -238,7 +237,7 @@ const LibraryBannerSection = ({ featuredBook }: LibraryBannerSectionProps) => {
             Explorer la bibliothèque
           </Link>
           <Link to={featuredHref} className="library-btn-secondary">
-            {isFree ? 'Lire le guide' : 'Découvrir'}
+            Découvrir
           </Link>
         </div>
       </div>

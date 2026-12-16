@@ -1213,10 +1213,10 @@ export default function PdfReader({ pdfUrl, title = 'Lecture du PDF', modal = fa
           {requiresAuth && (
             <div
               className="flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-200"
-              title={`Aperçu libre jusqu'à la page ${MAX_FREE_PDF_PAGES}. Compte gratuit requis pour débloquer l'intégralité du livre.`}
+              title={`Aperçu limité aux ${MAX_FREE_PDF_PAGES} premières pages. Connectez-vous ou achetez le guide pour lire la suite.`}
             >
               <Lock className="h-3.5 w-3.5" />
-              Aperçu libre ({MAX_FREE_PDF_PAGES} p.) · Compte gratuit
+              Aperçu limité ({MAX_FREE_PDF_PAGES} p.)
             </div>
           )}
           {readerMode === 'page' && (
@@ -1425,7 +1425,7 @@ export default function PdfReader({ pdfUrl, title = 'Lecture du PDF', modal = fa
               <Lock className="h-6 w-6 text-[var(--brand-gold)]" />
             </div>
             <div className="space-y-1">
-              <p className="text-sm font-semibold text-white">Vous avez atteint la limite de lecture gratuite. Connectez-vous pour continuer.</p>
+              <p className="text-sm font-semibold text-white">Vous avez atteint la limite de l’aperçu. Connectez-vous pour continuer.</p>
               <Link to={`/login?redirect=${encodeURIComponent(location.pathname + location.search)}`} className="inline-flex font-semibold text-[var(--brand-gold)] hover:underline">
                 Se connecter
               </Link>

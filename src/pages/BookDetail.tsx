@@ -8,7 +8,6 @@ import SEO from '../components/SEO';
 import BookLikesComments from '../components/BookLikesComments';
 import BookDetailStickyStage from '../components/BookDetailStickyStage';
 import { supabase } from '../lib/supabase';
-import { useAuth } from '../contexts/AuthContext';
 import { Avatar } from '../components/ui/Avatar';
 import {
   type BookRecord,
@@ -42,7 +41,6 @@ type Book = BookRecord;
 export default function BookDetail() {
   const { slug: routeParam } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  const { user, session } = useAuth();
 
   const [book, setBook] = useState<Book | null>(null);
   const [relatedBooks, setRelatedBooks] = useState<Book[]>([]);
@@ -51,12 +49,8 @@ export default function BookDetail() {
 
   const [topReaders, setTopReaders] = useState<TopReader[]>([]);
   const [showInlineReader, setShowInlineReader] = useState(false);
-  const [isDownloading, setIsDownloading] = useState(false);
-  const [downloadProgress, setDownloadProgress] = useState(0);
-  const [downloadSuccess, setDownloadSuccess] = useState(false);
 
   const readerRef = useRef<HTMLDivElement | null>(null);
-  const downloadTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const viewedBookIdRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -185,7 +179,10 @@ export default function BookDetail() {
   };
 
   const handleReadClick = (_startPage?: number) => {
-    if (!book?.pdf_url) return;
+    if (!book?.pdf_url) {
+      navigate('/commander');
+      return;
+    }
     setShowInlineReader(true);
     setTimeout(() => {
       readerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -205,119 +202,7 @@ export default function BookDetail() {
       window.open(book.buy_url, '_blank', 'noopener,noreferrer');
       return;
     }
-    if (book.pdf_url) {
-      handleDownload();
-      return;
-    }
     navigate('/commander');
-  };
-
-  const handleDownload = async () => {
-    if (!user) {
-      navigate('/login');
-      return;
-    }
-    if (!book?.pdf_url) return;
-    
-    setIsDownloading(true);
-    setDownloadProgress(0);
-    setDownloadSuccess(false);
-    
-    try {
-      // notify server to start background download and save to user's library
-      if (user && session?.access_token) {
-        fetch('/api/download', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${session.access_token}`,
-          },
-          body: JSON.stringify({ book_id: book.id }),
-        }).catch(() => {});
-      }
-      // Pour Cloudinary, ajouter le paramètre fl_attachment pour forcer le téléchargement
-      const isCloudinary = book.pdf_url.includes('cloudinary.com');
-      const downloadUrl = isCloudinary ? `${book.pdf_url}?fl_attachment` : book.pdf_url;
-      
-      const response = await fetch(downloadUrl, {
-        method: 'GET',
-        headers: {
-          'Accept': 'application/pdf',
-        }
-      });
-      
-      if (!response.ok) throw new Error('Erreur HTTP');
-      
-      // Récupérer la taille totale
-      const contentLength = response.headers.get('content-length');
-      const total = parseInt(contentLength || '0', 10);
-      
-      // Lire le contenu avec progression
-      const reader = response.body?.getReader();
-      if (!reader) throw new Error('Impossible de lire le fichier');
-      
-      const chunks: Uint8Array[] = [];
-      let received = 0;
-      
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        
-        chunks.push(value);
-        received += value.length;
-        
-        if (total > 0) {
-          const progress = Math.round((received / total) * 100);
-          setDownloadProgress(progress);
-        }
-      }
-      
-      // Créer le blob avec le type MIME explicite
-      const arrayBuffer = new Uint8Array(received);
-      let position = 0;
-      for (const chunk of chunks) {
-        arrayBuffer.set(chunk, position);
-        position += chunk.length;
-      }
-      
-      const blob = new Blob([arrayBuffer], { type: 'application/pdf' });
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${book.title || 'book'}.pdf`;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
-      
-      setDownloadProgress(100);
-      setDownloadSuccess(true);
-      
-      // Réinitialiser après 2 secondes
-      if (downloadTimeoutRef.current) clearTimeout(downloadTimeoutRef.current);
-      downloadTimeoutRef.current = setTimeout(() => {
-        setDownloadSuccess(false);
-        setDownloadProgress(0);
-      }, 2000);
-      // Incrémenter le compteur de téléchargements via RPC (fire-and-forget)
-      try {
-        await supabase.rpc('increment_book_download', {
-          p_book_id: book.id,
-          p_user_id: user?.id ?? null,
-          p_ip: null,
-        });
-      } catch {
-        // Ignore stat error
-      }
-    } catch (err) {
-      console.error('Download error:', err);
-      if (downloadTimeoutRef.current) clearTimeout(downloadTimeoutRef.current);
-      downloadTimeoutRef.current = setTimeout(() => {
-        setDownloadProgress(0);
-      }, 3000);
-    } finally {
-      setIsDownloading(false);
-    }
   };
 
   // ── Loading ───────────────────────────────────────────────────────────────
@@ -369,9 +254,9 @@ export default function BookDetail() {
         <BookDetailStickyStage
           book={book}
           chapters={chapters}
-          isDownloading={isDownloading}
-          downloadProgress={downloadProgress}
-          downloadSuccess={downloadSuccess}
+          isDownloading={false}
+          downloadProgress={0}
+          downloadSuccess={false}
           onRead={handleReadClick}
           onBuyOrDownload={handleBuyOrDownload}
         />
