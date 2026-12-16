@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowDown, ArrowLeft, Check } from 'lucide-react';
+import { ArrowDown, ArrowLeft, Check, Download } from 'lucide-react';
 import SEO from '../components/SEO';
+import AppleImage from '../components/AppleImage';
 import { ROUTES } from '../utils/routes';
 
 interface WeekPoint {
@@ -20,7 +21,6 @@ interface ProgrammeChapter {
   headerBg: string;
   headerText: string;
   sheetBg: string;
-  sheetBackBg: string;
   sectionBg: string;
   accentColor: string;
   hours: string;
@@ -42,7 +42,6 @@ const CHAPTERS: ProgrammeChapter[] = [
     headerBg: '#191970',
     headerText: '#FFFFFF',
     sheetBg: '#FCFBF8',
-    sheetBackBg: '#F4F0E7',
     sectionBg: '#FFFFFF',
     accentColor: '#A86E1A',
     hours: '24 h de cours · 8 séances de 3 h',
@@ -83,7 +82,6 @@ const CHAPTERS: ProgrammeChapter[] = [
     headerBg: '#141560',
     headerText: '#FFD700',
     sheetBg: '#FCFBF8',
-    sheetBackBg: '#F3EFE6',
     sectionBg: '#F6F8FC',
     accentColor: '#191970',
     hours: '24 h de cours · 8 séances de 3 h',
@@ -124,7 +122,6 @@ const CHAPTERS: ProgrammeChapter[] = [
     headerBg: '#1F2937',
     headerText: '#FFFFFF',
     sheetBg: '#FCFBF8',
-    sheetBackBg: '#F2EEE5',
     sectionBg: '#FFFFFF',
     accentColor: '#A86E1A',
     hours: '24 h de cours · 8 séances de 3 h',
@@ -165,7 +162,6 @@ const CHAPTERS: ProgrammeChapter[] = [
     headerBg: '#A86E1A',
     headerText: '#FFFFFF',
     sheetBg: '#FDF9F0',
-    sheetBackBg: '#F1E8D5',
     sectionBg: 'linear-gradient(135deg, #FDF9F0 0%, #FAF6EA 46%, #F4EACF 100%)',
     accentColor: '#A86E1A',
     hours: 'Mois 4 à 6 · Encadrement continu',
@@ -199,423 +195,96 @@ const CHAPTERS: ProgrammeChapter[] = [
 ];
 
 const MINI_DAYS = Array.from({ length: 28 }, (_, i) => i + 1);
+const RINGS = Array.from({ length: 9 }, (_, i) => i);
 const LAST_INDEX = CHAPTERS.length - 1;
-
-// Authentic horizontal A-frame desk calendar geometry (px)
-const CAL_W = 318;
-const CAL_H = 268;
-const STRIP_COUNT = 12;
-const STRIP_H = CAL_H / STRIP_COUNT; // ~22.33px for ultra-silky curl
-const FRONT_TILT = 12; // leans slightly backward for viewing comfort
-const REAR_TILT = 344; // -16 deg: rests completely flat on the rear slope (NEVER floating in mid-air!)
-const COIL_COUNT = 9;
-const COIL_XS = Array.from({ length: COIL_COUNT }, (_, i) => 24 + i * ((CAL_W - 48) / (COIL_COUNT - 1)));
-
-const PAPER_GRAIN_URI =
-  "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.58'/%3E%3C/svg%3E\")";
 
 function clamp(n: number, min: number, max: number) {
   return Math.max(min, Math.min(max, n));
 }
 
-function SheetFrontArt({ ch }: { ch: ProgrammeChapter }) {
-  return (
-    <div className="mcal-art-front" style={{ background: ch.sheetBg }}>
-      {/* Soft top accent band with punched holes matching real Wire-O binding */}
-      <div className="mcal-head-strip" style={{ background: ch.headerBg }}>
-        <div className="mcal-holes-row" aria-hidden="true">
-          {COIL_XS.map((x, idx) => (
-            <span
-              key={idx}
-              className="mcal-hole"
-              style={{ left: `${x}px` }}
-            />
-          ))}
-        </div>
-        <div className="mcal-head-meta" style={{ color: ch.headerText }}>
-          <span>{ch.badge} · {ch.subLabel}</span>
-          <span>{ch.tagRight}</span>
-        </div>
-      </div>
-
-      {/* Editorial matte paper face */}
-      <div className="mcal-art-body">
-        <div className="mcal-top-row">
-          <div className="mcal-num-wrap">
-            <span className="mcal-bignum">{ch.bigNum}</span>
-          </div>
-          <div className="mcal-title-wrap">
-            <p className="mcal-short">{ch.shortTitle}</p>
-            <p className="mcal-org">MIDEESSI · MICODE 2026</p>
-          </div>
-        </div>
-
-        <div className="mcal-week-labels" aria-hidden="true">
-          <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
-        </div>
-
-        <div className="mcal-grid">
-          {MINI_DAYS.map((d) => (
-            <div
-              key={d}
-              className={`mcal-day ${
-                ch.liveDays.includes(d)
-                  ? ch.badge === 'STAGE'
-                    ? 'is-gold'
-                    : 'is-live'
-                  : ''
-              }`}
-            >
-              {d}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Tactile cotton paper grain + subtle horizontal curl crease */}
-      <div className="mcal-grain" aria-hidden="true" />
-      <div className="mcal-top-crease" aria-hidden="true" />
-    </div>
-  );
-}
-
-function SheetBackArt({ ch }: { ch: ProgrammeChapter }) {
-  return (
-    <div className="mcal-art-back" style={{ background: ch.sheetBackBg }}>
-      {/* Faint reverse ink bleed-through (mirrored vertically as on real uncoated stock!) */}
-      <div className="mcal-ghost" aria-hidden="true">
-        <div className="mcal-ghost-head" style={{ background: ch.headerBg }} />
-        <div className="mcal-ghost-num">{ch.bigNum}</div>
-      </div>
-
-      {/* Subtle watermark printed on rear face */}
-      <div className="mcal-back-stamp" aria-hidden="true">
-        <span className="mcal-back-mark">MICODE</span>
-        <span className="mcal-back-sub">{ch.badge} · MIDEESSI</span>
-      </div>
-
-      {/* Punched binding holes sit along the bottom edge of the inverted back sheet (next to the coils!) */}
-      <div className="mcal-holes-row is-back" aria-hidden="true">
-        {COIL_XS.map((x, idx) => (
-          <span
-            key={idx}
-            className="mcal-hole is-back"
-            style={{ left: `${x}px` }}
-          />
-        ))}
-      </div>
-
-      <div className="mcal-grain is-back" aria-hidden="true" />
-    </div>
-  );
-}
-
-function StripChain({
+function StaticCalendar2D({
   ch,
-  k,
-  baseAngle,
-  dTheta,
-  cumAngle,
-  underShadow,
+  chapterIndex,
+  onJump,
 }: {
   ch: ProgrammeChapter;
-  k: number;
-  baseAngle: number;
-  dTheta: number;
-  cumAngle: number;
-  underShadow: number;
+  chapterIndex: number;
+  onJump: (idx: number) => void;
 }) {
-  const angle = k === 0 ? baseAngle : dTheta;
-  const worldDeg = cumAngle + angle;
-  const rad = (worldDeg * Math.PI) / 180;
-
-  // Directional soft studio key light from slightly above & in front (ny = -0.35, nz = 0.94)
-  const frontDot = 0.35 * Math.sin(rad) + 0.94 * Math.cos(rad);
-  const frontShade = clamp((0.92 - frontDot) * 0.24, 0, 0.32);
-  const frontGlint = clamp((frontDot - 0.88) * 0.35, 0, 0.14);
-
-  const backDot = -frontDot;
-  const backShade = clamp((0.85 - backDot) * 0.22, 0, 0.28);
-
-  // Subtle shadow near top edge cast by previous sheet while peeling
-  const castHere = k === 0 ? underShadow : underShadow * Math.max(0, 1 - k * 0.18);
-
   return (
-    <div
-      className="mcal-strip"
-      style={{
-        top: k === 0 ? 0 : `${STRIP_H}px`,
-        height: `${STRIP_H}px`,
-        transform: `rotateX(${angle.toFixed(3)}deg)`,
-      }}
-    >
-      {/* Front face slice */}
-      <div
-        className={`mcal-strip-face ${k === 0 ? 'is-top' : ''} ${k === STRIP_COUNT - 1 ? 'is-bottom' : ''}`}
-      >
-        <div
-          className="mcal-slice-inner"
-          style={{ top: `${-k * STRIP_H}px` }}
-        >
-          <SheetFrontArt ch={ch} />
-        </div>
-        <div
-          className="mcal-strip-light"
-          aria-hidden="true"
-          style={{
-            background:
-              frontGlint > 0.01
-                ? `rgba(255, 255, 255, ${frontGlint.toFixed(3)})`
-                : `rgba(15, 23, 42, ${Math.min(0.42, frontShade + castHere).toFixed(3)})`,
-          }}
-        />
-      </div>
+    <div className="flex flex-col items-center">
+      <div className="m2d-wrap is-desktop">
+        <div className="m2d-stack-2" aria-hidden="true" />
+        <div className="m2d-stack-1" aria-hidden="true" />
 
-      {/* Real cotton backside slice (upside-down mapped cleanly so holes stay at coils!) */}
-      <div
-        className={`mcal-strip-face is-back ${k === 0 ? 'is-back-hinge' : ''} ${k === STRIP_COUNT - 1 ? 'is-back-outer' : ''}`}
-      >
-        <div
-          className="mcal-slice-inner"
-          style={{ top: `${-(STRIP_COUNT - 1 - k) * STRIP_H}px` }}
-        >
-          <SheetBackArt ch={ch} />
-        </div>
-        <div
-          className="mcal-strip-light"
-          aria-hidden="true"
-          style={{
-            background: `rgba(15, 23, 42, ${backShade.toFixed(3)})`,
-          }}
-        />
-      </div>
+        <div className="m2d-card">
+          <div className="m2d-rings" aria-hidden="true">
+            {RINGS.map((r) => (
+              <span key={r} className="m2d-ring" />
+            ))}
+          </div>
 
-      {k < STRIP_COUNT - 1 && (
-        <StripChain
-          ch={ch}
-          k={k + 1}
-          baseAngle={baseAngle}
-          dTheta={dTheta}
-          cumAngle={worldDeg}
-          underShadow={underShadow}
-        />
-      )}
-    </div>
-  );
-}
+          <div className="m2d-header" style={{ backgroundColor: ch.headerBg }}>
+            <div className="m2d-holes" aria-hidden="true">
+              {RINGS.map((r) => (
+                <span key={r} className="m2d-hole" />
+              ))}
+            </div>
+            <div className="m2d-head-meta" style={{ color: ch.headerText }}>
+              <span>{ch.badge} · {ch.subLabel}</span>
+              <span>{ch.tagRight}</span>
+            </div>
+          </div>
 
-function getSideProgress(progress: number) {
-  const safe = clamp(progress, 0, LAST_INDEX);
-  const seg = Math.min(LAST_INDEX - 1, Math.floor(safe));
-  const frac = safe - seg;
-  const eased = 0.5 - 0.5 * Math.cos(Math.PI * frac);
-  const fromSide = seg % 2; // 0 = left, 1 = right
-  const toSide = (seg + 1) % 2;
-  return fromSide + (toSide - fromSide) * eased;
-}
-
-function Calendar3D({
-  progress,
-  activeIndex,
-  onNext,
-  scale = 1,
-}: {
-  progress: number;
-  activeIndex: number;
-  onNext: () => void;
-  scale?: number;
-}) {
-  const [hoverTilt, setHoverTilt] = useState({ rx: 0, ry: 0 });
-
-  // Smoothly turn the calendar face toward whichever side the text sits on (+17° when left, -17° when right)
-  const sideP = getSideProgress(progress);
-  const baseRotY = scale < 1 ? 15 - sideP * 8 : 17 * (1 - 2 * sideP);
-  const baseRotX = -3 + (progress / LAST_INDEX) * 1.5;
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (scale < 1) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    setHoverTilt({ rx: -ny * 6, ry: nx * 10 });
-  };
-
-  const handleMouseLeave = () => setHoverTilt({ rx: 0, ry: 0 });
-
-  return (
-    <div
-      className="mcal-scene"
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      style={{
-        height: `${Math.round(335 * scale)}px`,
-      }}
-    >
-      <div
-        className="mcal-scaler"
-        style={{
-          transform: scale < 1 ? `scale(${scale})` : undefined,
-        }}
-      >
-        <div
-          className="mcal-stand"
-          style={{
-            transform: `rotateX(${baseRotX + hoverTilt.rx}deg) rotateY(${baseRotY + hoverTilt.ry}deg)`,
-          }}
-        >
-          {/* Soft realistic contact shadow strictly underneath the desk easel feet */}
-          <div className="mcal-ground-shadow" aria-hidden="true" />
-          <div className="mcal-foot-shadow-front" aria-hidden="true" />
-          <div className="mcal-foot-shadow-rear" aria-hidden="true" />
-
-          {/* Clean matte alabaster A-frame easel — ZERO black/dark borders! */}
-          <div className="mcal-easel-front" aria-hidden="true" />
-          <div className="mcal-easel-rear" aria-hidden="true" />
-          <div className="mcal-easel-bottom" aria-hidden="true" />
-
-          {/* True geometric A-frame side gussets (warm stone linen board) */}
-          <svg
-            className="mcal-gusset is-left"
-            width="148"
-            height="270"
-            viewBox="0 0 148 270"
-            aria-hidden="true"
-          >
-            <polygon points="62,0 5,268 141,268" fill="#E6E1D7" />
-            <line x1="62" y1="0" x2="5" y2="268" stroke="#F6F3EC" strokeWidth="1.5" />
-          </svg>
-          <svg
-            className="mcal-gusset is-right"
-            width="148"
-            height="270"
-            viewBox="0 0 148 270"
-            aria-hidden="true"
-          >
-            <polygon points="62,0 5,268 141,268" fill="#E0DAD0" />
-            <line x1="62" y1="0" x2="5" y2="268" stroke="#F6F3EC" strokeWidth="1.5" />
-          </svg>
-
-          {/* Realistic brushed-steel double-loop Wire-O binding rings in true YZ 3D planes! */}
-          {COIL_XS.map((x, idx) => (
-            <svg
-              key={idx}
-              className="mcal-ring-3d"
-              style={{ left: `${x}px` }}
-              width="38"
-              height="40"
-              viewBox="0 0 38 40"
-              aria-hidden="true"
-            >
-              <defs>
-                <linearGradient id={`mw-${idx}`} x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#64748B" />
-                  <stop offset="32%" stopColor="#E2E8F0" />
-                  <stop offset="52%" stopColor="#FFFFFF" />
-                  <stop offset="76%" stopColor="#94A3B8" />
-                  <stop offset="100%" stopColor="#475569" />
-                </linearGradient>
-              </defs>
-              {/* Twin wire back loop */}
-              <path
-                d="M 5 31 A 15 15 0 1 1 33 31"
-                fill="none"
-                stroke="#64748B"
-                strokeWidth="2.8"
-                strokeLinecap="round"
-                transform="translate(-1.2, 0)"
-                opacity="0.7"
-              />
-              {/* Twin wire front metallic loop */}
-              <path
-                d="M 5 31 A 15 15 0 1 1 33 31"
-                fill="none"
-                stroke={`url(#mw-${idx})`}
-                strokeWidth="2.9"
-                strokeLinecap="round"
-                transform="translate(1.2, 0)"
-              />
-            </svg>
-          ))}
-
-          {/* Flexible 8-strip sheets turning all the way over onto the back slope (12° → 344°)! */}
-          {CHAPTERS.map((ch, i) => {
-            const localFlip = i < LAST_INDEX ? clamp(progress - i, 0, 1) : 0;
-            // Smooth cosine ease: gentle lift, lively mid-turn, soft settle onto rear face
-            const e = 0.5 - 0.5 * Math.cos(Math.PI * localFlip);
-            const baseAngle = FRONT_TILT + e * (REAR_TILT - FRONT_TILT);
-
-            // Real supple paper curl:
-            // - lift-off (e ≈ 0.25): positive bend so bottom peels UP first!
-            // - crest (e ≈ 0.5): gentle curl over the coils so sheet arcs naturally!
-            // - landing (e ≈ 0.75): negative trail so bottom glides softly onto rear slope!
-            const dTheta =
-              Math.sin(2 * Math.PI * e) * 4.5 +
-              Math.sin(Math.PI * e) * 3.4;
-
-            // Continuous paper stack depth — ZERO snapping or z-fighting
-            const zStart = (LAST_INDEX - i) * 1.9 + 0.8;
-            const zEnd = -(i + 1) * 1.9 - 0.8;
-            const zOffset = zStart + (zEnd - zStart) * e;
-
-            // Subtle cast shadow onto the sheet beneath as the top sheet lifts away
-            const prevLocalFlip = i > 0 ? clamp(progress - (i - 1), 0, 1) : 1;
-            const underShadow = i > 0 && prevLocalFlip < 0.85 ? (1 - prevLocalFlip / 0.85) * 0.16 : 0;
-
-            // Seamless flat sheet at rest (0 subpixel strip seams on mobile/Retina!); 12-strip curl during flip!
-            const isRestFront = localFlip <= 0.002;
-            const isRestBack = localFlip >= 0.998;
-
-            return (
-              <div
-                key={ch.id}
-                className="mcal-sheet-anchor"
-                onClick={onNext}
-                title="Cliquer pour tourner la feuille"
-                style={{
-                  transform: `translateZ(${zOffset.toFixed(2)}px)`,
-                  pointerEvents: i === activeIndex ? 'auto' : 'none',
-                }}
-              >
-                {isRestFront ? (
-                  <div
-                    className="mcal-flat-sheet"
-                    style={{ transform: `rotateX(${FRONT_TILT}deg)` }}
-                  >
-                    <SheetFrontArt ch={ch} />
-                    {underShadow > 0.005 && (
-                      <div
-                        className="mcal-strip-light"
-                        aria-hidden="true"
-                        style={{
-                          borderRadius: '4px 4px 11px 11px',
-                          background: `linear-gradient(180deg, rgba(15,23,42,${underShadow.toFixed(3)}) 0%, rgba(15,23,42,0) 75%)`,
-                        }}
-                      />
-                    )}
-                  </div>
-                ) : isRestBack ? (
-                  <div
-                    className="mcal-flat-sheet is-back"
-                    style={{ transform: `rotateX(${REAR_TILT}deg)` }}
-                  >
-                    <div className="mcal-flat-back-inner">
-                      <SheetBackArt ch={ch} />
-                    </div>
-                  </div>
-                ) : (
-                  <StripChain
-                    ch={ch}
-                    k={0}
-                    baseAngle={baseAngle}
-                    dTheta={dTheta}
-                    cumAngle={0}
-                    underShadow={underShadow}
-                  />
-                )}
+          <div className="m2d-static-body" style={{ backgroundColor: ch.sheetBg }}>
+            <div className="m2d-top-row">
+              <span className="m2d-bignum">{ch.bigNum}</span>
+              <div className="m2d-title-wrap">
+                <p className="m2d-short">{ch.shortTitle}</p>
+                <p className="m2d-org">MIDEESSI · MICODE 2026</p>
               </div>
-            );
-          })}
+            </div>
+
+            <div className="m2d-week-labels" aria-hidden="true">
+              <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+            </div>
+
+            <div className="m2d-grid">
+              {MINI_DAYS.map((d) => (
+                <div
+                  key={d}
+                  className={`m2d-day ${
+                    ch.liveDays.includes(d)
+                      ? ch.badge === 'STAGE'
+                        ? 'is-gold'
+                        : 'is-live'
+                      : ''
+                  }`}
+                >
+                  {d}
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
+      </div>
+
+      {/* Navigation directe entre les 4 chapitres */}
+      <div className="mt-6 flex items-center gap-1.5 rounded-full bg-white/94 border border-[#E2E8F0] p-1 shadow-[0_6px_18px_rgba(15,23,42,0.04)]">
+        {CHAPTERS.map((item, idx) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => onJump(idx)}
+            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+              chapterIndex === idx
+                ? 'bg-[#191970] text-white'
+                : 'text-[#475569] hover:text-[#191970]'
+            }`}
+          >
+            {item.badge === 'STAGE' ? 'Stage' : `Mois ${idx + 1}`}
+          </button>
+        ))}
       </div>
     </div>
   );
@@ -660,26 +329,20 @@ function Calendar2DMobile({
       }}
       aria-label={`Calendrier ${active.badge} — toucher pour voir la suite`}
     >
-      {/* Tactile stacked sheet edges underneath (pure flat 2D, zero 3D!) */}
       <div className="m2d-stack-2" aria-hidden="true" />
       <div className="m2d-stack-1" aria-hidden="true" />
 
       <div className="m2d-card">
-        {/* Crisp 2D silver wire loops */}
         <div className="m2d-rings" aria-hidden="true">
-          {COIL_XS.map((_, idx) => (
-            <span key={idx} className="m2d-ring" />
+          {RINGS.map((r) => (
+            <span key={r} className="m2d-ring" />
           ))}
         </div>
 
-        {/* Fixed header band with smooth color transition */}
-        <div
-          className="m2d-header"
-          style={{ backgroundColor: active.headerBg }}
-        >
+        <div className="m2d-header" style={{ backgroundColor: active.headerBg }}>
           <div className="m2d-holes" aria-hidden="true">
-            {COIL_XS.map((_, idx) => (
-              <span key={idx} className="m2d-hole" />
+            {RINGS.map((r) => (
+              <span key={r} className="m2d-hole" />
             ))}
           </div>
           <div className="m2d-head-meta" style={{ color: active.headerText }}>
@@ -688,7 +351,6 @@ function Calendar2DMobile({
           </div>
         </div>
 
-        {/* Lightweight 2D stacked sheets switching with pure opacity + translate3d */}
         <div className="m2d-body-stage">
           {CHAPTERS.map((ch, i) => {
             const state =
@@ -739,17 +401,12 @@ function Calendar2DMobile({
 
 export default function MicodeProgramme() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [progress, setProgress] = useState(0);
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' ? window.matchMedia('(max-width: 900px)').matches : false,
   );
 
   const trackRef = useRef<HTMLDivElement | null>(null);
-  const stickyInnerRef = useRef<HTMLDivElement | null>(null);
   const chapterRefs = useRef<(HTMLElement | null)[]>([null, null, null, null]);
-  const isMobileRef = useRef(isMobile);
-  isMobileRef.current = isMobile;
-  const [travelX, setTravelX] = useState(0);
 
   useEffect(() => {
     document.title = 'Programme MICODE — MIDEESSI Learn';
@@ -764,112 +421,37 @@ export default function MicodeProgramme() {
     return () => mq.removeEventListener('change', sync);
   }, []);
 
+  // Zero scroll listener on desktop! On mobile, update only when crossing between months.
   useEffect(() => {
-    let rafId = 0;
-    let targetP = 0;
-    let currentP = 0;
+    if (!isMobile) return;
     let lastActive = -1;
 
-    const computeTarget = () => {
+    const updateFromScroll = () => {
+      const track = trackRef.current;
+      if (!track) return;
       const vh = Math.max(1, window.innerHeight);
-
-      if (isMobileRef.current) {
-        const track = trackRef.current;
-        if (!track) return 0;
-        const rect = track.getBoundingClientRect();
-        const startTop = 64;
-        const scrollable = Math.max(1, rect.height - (vh - startTop));
-        const scrolled = Math.max(0, startTop - rect.top);
-        return clamp((scrolled / scrollable) * LAST_INDEX, 0, LAST_INDEX);
-      }
-
-      const probe = window.scrollY + vh * 0.5;
-      const secs = chapterRefs.current;
-      const anchors = secs.map((sec, idx) =>
-        sec ? sec.getBoundingClientRect().top + window.scrollY + sec.offsetHeight * 0.5 : idx * vh,
-      );
-
-      if (probe <= anchors[0]) return 0;
-      if (probe >= anchors[LAST_INDEX]) return LAST_INDEX;
-      for (let i = 0; i < LAST_INDEX; i += 1) {
-        if (probe >= anchors[i] && probe <= anchors[i + 1]) {
-          const span = Math.max(1, anchors[i + 1] - anchors[i]);
-          return i + (probe - anchors[i]) / span;
-        }
-      }
-      return 0;
-    };
-
-    const tick = () => {
-      const diff = targetP - currentP;
-      if (Math.abs(diff) > 0.001) {
-        currentP += diff * 0.14;
-        setProgress(currentP);
-        const rounded = clamp(Math.round(currentP), 0, LAST_INDEX);
-        if (rounded !== lastActive) {
-          lastActive = rounded;
-          setActiveIndex(rounded);
-        }
-        rafId = requestAnimationFrame(tick);
-      } else {
-        currentP = targetP;
-        setProgress(currentP);
-        const rounded = clamp(Math.round(currentP), 0, LAST_INDEX);
-        if (rounded !== lastActive) {
-          lastActive = rounded;
-          setActiveIndex(rounded);
-        }
-        rafId = 0;
+      const rect = track.getBoundingClientRect();
+      const scrollable = Math.max(1, rect.height - (vh - 64));
+      const p = clamp(((64 - rect.top) / scrollable) * LAST_INDEX, 0, LAST_INDEX);
+      const rounded = clamp(Math.round(p), 0, LAST_INDEX);
+      if (rounded !== lastActive) {
+        lastActive = rounded;
+        setActiveIndex(rounded);
       }
     };
 
-    const syncTravel = () => {
-      if (isMobileRef.current || !stickyInnerRef.current) {
-        setTravelX(0);
-        return;
-      }
-      setTravelX(Math.max(0, stickyInnerRef.current.clientWidth - 420));
-    };
-
-    const onScroll = () => {
-      targetP = computeTarget();
-      if (isMobileRef.current) {
-        // Mobile: zero continuous rAF / setProgress re-renders — update only when the month changes!
-        const rounded = clamp(Math.round(targetP), 0, LAST_INDEX);
-        if (rounded !== lastActive) {
-          lastActive = rounded;
-          setActiveIndex(rounded);
-        }
-        return;
-      }
-      if (!rafId) rafId = requestAnimationFrame(tick);
-    };
-
-    const onResize = () => {
-      syncTravel();
-      onScroll();
-    };
-
-    syncTravel();
-    targetP = computeTarget();
-    currentP = targetP;
-    setProgress(currentP);
-    const initIdx = clamp(Math.round(currentP), 0, LAST_INDEX);
-    lastActive = initIdx;
-    setActiveIndex(initIdx);
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onResize, { passive: true });
+    updateFromScroll();
+    window.addEventListener('scroll', updateFromScroll, { passive: true });
+    window.addEventListener('resize', updateFromScroll, { passive: true });
     return () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onResize);
+      window.removeEventListener('scroll', updateFromScroll);
+      window.removeEventListener('resize', updateFromScroll);
     };
   }, [isMobile]);
 
   const scrollToChapter = (idx: number) => {
     const safeIdx = clamp(idx, 0, LAST_INDEX);
-    if (isMobileRef.current) {
+    if (isMobile) {
       const track = trackRef.current;
       if (!track) return;
       const vh = Math.max(1, window.innerHeight);
@@ -902,7 +484,7 @@ export default function MicodeProgramme() {
             linear-gradient(180deg, #DDE3F0 0%, #E7ECF5 62%, #FFFFFF 100%);
         }
 
-        /* Pure GPU centered MICODE wordmark tilt */
+        /* Pure GPU centered MICODE wordmark tilt (one-shot) */
         @keyframes prog-m-push {
           0%, 12% { transform: translate3d(0, 0, 0); }
           36%, 64% { transform: translate3d(-0.11em, 0, 0); }
@@ -938,412 +520,7 @@ export default function MicodeProgramme() {
           animation: prog-code-push-c 2.6s cubic-bezier(0.37, 0, 0.63, 1) 0.4s 1 both;
         }
 
-        /* ── REALISTIC MATTE A-FRAME WIRE-O DESK CALENDAR ── */
-        .mcal-scene {
-          perspective: 1450px;
-          perspective-origin: 50% 38%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          width: 100%;
-          user-select: none;
-        }
-        .mcal-scaler {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          transform-style: preserve-3d;
-          transform-origin: center center;
-        }
-        .mcal-stand {
-          position: relative;
-          width: ${CAL_W}px;
-          height: ${CAL_H}px;
-          transform-style: preserve-3d;
-          transition: transform 180ms ease-out;
-          will-change: transform;
-        }
-
-        /* Ground contact shadows strictly on the desk plane y = 268px */
-        .mcal-ground-shadow {
-          position: absolute;
-          left: -14px;
-          right: -14px;
-          top: 268px;
-          height: 170px;
-          border-radius: 50%;
-          background: radial-gradient(50% 50% at 50% 46%, rgba(15, 23, 42, 0.16) 0%, rgba(15, 23, 42, 0.06) 50%, rgba(15, 23, 42, 0) 78%);
-          transform-origin: center top;
-          transform: translate3d(0, -85px, -10px) rotateX(90deg);
-          filter: blur(10px);
-          pointer-events: none;
-        }
-        .mcal-foot-shadow-front {
-          position: absolute;
-          left: -2px;
-          right: -2px;
-          top: 268px;
-          height: 22px;
-          border-radius: 50%;
-          background: rgba(15, 23, 42, 0.22);
-          transform-origin: center center;
-          transform: translate3d(0, -11px, 56px) rotateX(90deg);
-          filter: blur(6px);
-          pointer-events: none;
-        }
-        .mcal-foot-shadow-rear {
-          position: absolute;
-          left: -2px;
-          right: -2px;
-          top: 268px;
-          height: 20px;
-          border-radius: 50%;
-          background: rgba(15, 23, 42, 0.16);
-          transform-origin: center center;
-          transform: translate3d(0, -10px, -77px) rotateX(90deg);
-          filter: blur(7px);
-          pointer-events: none;
-        }
-
-        /* Clean warm alabaster / stone easel boards — NO black borders! */
-        .mcal-easel-front {
-          position: absolute;
-          left: 0;
-          top: 0;
-          width: ${CAL_W}px;
-          height: 274px;
-          border-radius: 4px 4px 12px 12px;
-          background: linear-gradient(180deg, #F4F1EB 0%, #EAE4D9 100%);
-          border: 1px solid rgba(15, 23, 42, 0.06);
-          transform-origin: 50% 0%;
-          transform: rotateX(${FRONT_TILT}deg) translateZ(-2px);
-          pointer-events: none;
-        }
-        .mcal-easel-rear {
-          position: absolute;
-          left: 0;
-          top: 0;
-          width: ${CAL_W}px;
-          height: 279px;
-          border-radius: 4px 4px 12px 12px;
-          background: linear-gradient(180deg, #E3DDD2 0%, #D8D1C4 100%);
-          border: 1px solid rgba(15, 23, 42, 0.05);
-          transform-origin: 50% 0%;
-          transform: rotateX(-16deg) translateZ(2px);
-          pointer-events: none;
-        }
-        .mcal-easel-bottom {
-          position: absolute;
-          left: 0;
-          top: 268px;
-          width: ${CAL_W}px;
-          height: 134px;
-          background: #DFD9CE;
-          transform-origin: center top;
-          transform: translateZ(57px) rotateX(-90deg);
-          pointer-events: none;
-        }
-
-        /* Exact triangular side gussets of the A-frame stand */
-        .mcal-gusset {
-          position: absolute;
-          top: 0;
-          transform-origin: 0 0;
-          pointer-events: none;
-        }
-        .mcal-gusset.is-left {
-          left: 0;
-          transform: translateZ(62px) rotateY(90deg);
-        }
-        .mcal-gusset.is-right {
-          left: ${CAL_W}px;
-          transform: translateZ(62px) rotateY(90deg);
-        }
-
-        /* True 3D brushed steel twin-wire binding coils in YZ planes */
-        .mcal-ring-3d {
-          position: absolute;
-          top: -16px;
-          transform-origin: 0 0;
-          transform: translateZ(19px) rotateY(90deg);
-          pointer-events: none;
-          overflow: visible;
-        }
-
-        /* Flexible 8-strip articulated paper sheet */
-        .mcal-sheet-anchor {
-          position: absolute;
-          left: 1px;
-          top: 0;
-          width: ${CAL_W - 2}px;
-          height: ${CAL_H}px;
-          transform-origin: 50% 0%;
-          transform-style: preserve-3d;
-          cursor: pointer;
-        }
-        .mcal-strip {
-          position: absolute;
-          left: 0;
-          width: 100%;
-          transform-origin: 50% 0%;
-          transform-style: preserve-3d;
-        }
-        .mcal-strip-face {
-          position: absolute;
-          left: 0;
-          top: -0.6px;
-          width: 100%;
-          height: calc(100% + 1.2px);
-          overflow: hidden;
-          backface-visibility: hidden;
-          -webkit-backface-visibility: hidden;
-        }
-        .mcal-flat-sheet {
-          position: absolute;
-          inset: 0;
-          transform-origin: 50% 0%;
-          transform-style: preserve-3d;
-          backface-visibility: hidden;
-          -webkit-backface-visibility: hidden;
-        }
-        .mcal-flat-sheet.is-back {
-          backface-visibility: visible;
-        }
-        .mcal-flat-back-inner {
-          position: absolute;
-          inset: 0;
-          transform: rotateX(180deg);
-          backface-visibility: hidden;
-          -webkit-backface-visibility: hidden;
-        }
-        .mcal-strip-face.is-top {
-          border-radius: 4px 4px 0 0;
-        }
-        .mcal-strip-face.is-bottom {
-          border-radius: 0 0 11px 11px;
-        }
-        .mcal-strip-face.is-back {
-          transform: rotateX(180deg);
-        }
-        .mcal-strip-face.is-back-hinge {
-          border-radius: 0 0 4px 4px;
-        }
-        .mcal-strip-face.is-back-outer {
-          border-radius: 11px 11px 0 0;
-        }
-        .mcal-slice-inner {
-          position: absolute;
-          left: 0;
-          width: 100%;
-          height: ${CAL_H}px;
-        }
-        .mcal-strip-light {
-          position: absolute;
-          inset: 0;
-          pointer-events: none;
-        }
-
-        /* Front printed editorial artwork (uncoated cotton stock) */
-        .mcal-art-front {
-          position: relative;
-          width: 100%;
-          height: 100%;
-          display: flex;
-          flex-direction: column;
-          box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.06);
-          border-radius: 4px 4px 11px 11px;
-          overflow: hidden;
-        }
-        .mcal-head-strip {
-          position: relative;
-          height: 52px;
-          flex-shrink: 0;
-          display: flex;
-          flex-direction: column;
-          justify-content: flex-end;
-          padding: 0 20px 9px;
-        }
-        .mcal-holes-row {
-          position: absolute;
-          top: 9px;
-          left: 0;
-          right: 0;
-          height: 10px;
-          pointer-events: none;
-        }
-        .mcal-holes-row.is-back {
-          top: auto;
-          bottom: 9px;
-        }
-        .mcal-hole {
-          position: absolute;
-          width: 10px;
-          height: 10px;
-          margin-left: -5px;
-          border-radius: 999px;
-          background: #E7E2D8;
-          box-shadow: inset 0 1.5px 2.5px rgba(15, 23, 42, 0.32);
-        }
-        .mcal-hole.is-back {
-          background: #DBD5C9;
-          box-shadow: inset 0 -1.5px 2.5px rgba(15, 23, 42, 0.28);
-        }
-        .mcal-head-meta {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 8px;
-          white-space: nowrap;
-          font-size: 9px;
-          font-weight: 700;
-          letter-spacing: 0.12em;
-          text-transform: uppercase;
-        }
-        .mcal-art-body {
-          flex: 1;
-          display: flex;
-          flex-direction: column;
-          justify-content: space-between;
-          padding: 13px 20px 14px;
-        }
-        .mcal-top-row {
-          display: flex;
-          align-items: baseline;
-          justify-content: space-between;
-          gap: 12px;
-        }
-        .mcal-bignum {
-          font-size: 54px;
-          font-weight: 800;
-          line-height: 0.88;
-          letter-spacing: -0.055em;
-          color: #191970;
-        }
-        .mcal-title-wrap {
-          text-align: right;
-        }
-        .mcal-short {
-          margin: 0;
-          font-size: 13.5px;
-          font-weight: 700;
-          color: #0F172A;
-          line-height: 1.2;
-        }
-        .mcal-org {
-          margin: 3px 0 0;
-          font-size: 8.5px;
-          font-weight: 600;
-          letter-spacing: 0.14em;
-          color: #94A3B8;
-        }
-        .mcal-week-labels {
-          display: grid;
-          grid-template-columns: repeat(7, 1fr);
-          gap: 4px;
-          margin-top: 6px;
-          text-align: center;
-          font-size: 8.5px;
-          font-weight: 700;
-          color: #94A3B8;
-        }
-        .mcal-grid {
-          display: grid;
-          grid-template-columns: repeat(7, 1fr);
-          gap: 4px;
-          margin-top: 3px;
-        }
-        .mcal-day {
-          height: 21px;
-          border-radius: 5px;
-          background: rgba(15, 23, 42, 0.045);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 9.5px;
-          font-weight: 600;
-          color: #64748B;
-        }
-        .mcal-day.is-live {
-          background: #191970;
-          color: #FFFFFF;
-        }
-        .mcal-day.is-gold {
-          background: #EFE2C0;
-          color: #7A4E0B;
-        }
-
-        /* Back uncoated cotton paper artwork */
-        .mcal-art-back {
-          position: relative;
-          width: 100%;
-          height: 100%;
-          border-radius: 11px 11px 4px 4px;
-          box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.06);
-          overflow: hidden;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-        .mcal-ghost {
-          position: absolute;
-          inset: 0;
-          transform: scaleY(-1);
-          opacity: 0.06;
-          pointer-events: none;
-        }
-        .mcal-ghost-head {
-          height: 52px;
-          width: 100%;
-        }
-        .mcal-ghost-num {
-          padding: 14px 20px;
-          font-size: 54px;
-          font-weight: 800;
-          color: #0F172A;
-          line-height: 0.88;
-        }
-        .mcal-back-stamp {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 4px;
-          color: rgba(25, 25, 112, 0.22);
-        }
-        .mcal-back-mark {
-          font-size: 26px;
-          font-weight: 800;
-          letter-spacing: -0.04em;
-        }
-        .mcal-back-sub {
-          font-size: 9.5px;
-          font-weight: 700;
-          letter-spacing: 0.16em;
-        }
-
-        /* Real uncoated cotton-rag fiber texture overlay */
-        .mcal-grain {
-          position: absolute;
-          inset: 0;
-          background-image: ${PAPER_GRAIN_URI};
-          background-size: 160px 160px;
-          opacity: 0.08;
-          mix-blend-mode: multiply;
-          pointer-events: none;
-        }
-        .mcal-grain.is-back {
-          opacity: 0.11;
-        }
-        .mcal-top-crease {
-          position: absolute;
-          left: 0;
-          right: 0;
-          top: 52px;
-          height: 6px;
-          background: linear-gradient(180deg, rgba(15, 23, 42, 0.08) 0%, rgba(15, 23, 42, 0) 100%);
-          pointer-events: none;
-        }
-
-        /* ── LIGHTWEIGHT 2D MOBILE CALENDAR (zero 3D, zero SVG noise, pure GPU opacity + translate3d) ── */
+        /* ── CLEAN 2D DESK-PAD CALENDAR (desktop & mobile — ZERO 3D, ZERO SVG noise, ZERO scroll lag!) ── */
         .m2d-wrap {
           position: relative;
           width: 100%;
@@ -1351,21 +528,27 @@ export default function MicodeProgramme() {
           margin: 0 auto;
           padding-top: 8px;
           padding-bottom: 10px;
-          cursor: pointer;
           user-select: none;
           -webkit-tap-highlight-color: transparent;
+          cursor: pointer;
+        }
+        .m2d-wrap.is-desktop {
+          max-width: 376px;
+          padding-top: 10px;
+          padding-bottom: 12px;
+          cursor: default;
         }
         .m2d-stack-1,
         .m2d-stack-2 {
           position: absolute;
-          border-radius: 12px;
+          border-radius: 14px;
           pointer-events: none;
         }
         .m2d-stack-1 {
           left: 6px;
           right: 6px;
           bottom: 5px;
-          height: 22px;
+          height: 24px;
           background: #F1EEE8;
           border: 1px solid rgba(15, 23, 42, 0.06);
         }
@@ -1373,17 +556,20 @@ export default function MicodeProgramme() {
           left: 12px;
           right: 12px;
           bottom: 0;
-          height: 22px;
+          height: 24px;
           background: #E6E1D7;
           border: 1px solid rgba(15, 23, 42, 0.05);
         }
         .m2d-card {
           position: relative;
           z-index: 2;
-          border-radius: 12px;
+          border-radius: 14px;
           background: #FCFBF8;
           border: 1px solid rgba(15, 23, 42, 0.08);
-          box-shadow: 0 10px 26px rgba(15, 23, 42, 0.09);
+          box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+        }
+        .m2d-wrap.is-desktop .m2d-card {
+          box-shadow: 0 22px 48px rgba(15, 23, 42, 0.08);
         }
         .m2d-rings {
           position: absolute;
@@ -1395,6 +581,11 @@ export default function MicodeProgramme() {
           pointer-events: none;
           z-index: 4;
         }
+        .m2d-wrap.is-desktop .m2d-rings {
+          top: -10px;
+          left: 24px;
+          right: 24px;
+        }
         .m2d-ring {
           width: 6px;
           height: 18px;
@@ -1402,15 +593,23 @@ export default function MicodeProgramme() {
           background: linear-gradient(90deg, #64748B 0%, #E2E8F0 40%, #FFFFFF 60%, #94A3B8 100%);
           box-shadow: 0 2px 4px rgba(15, 23, 42, 0.2);
         }
+        .m2d-wrap.is-desktop .m2d-ring {
+          width: 7px;
+          height: 22px;
+        }
         .m2d-header {
           position: relative;
           height: 48px;
-          border-radius: 11px 11px 0 0;
+          border-radius: 13px 13px 0 0;
           display: flex;
           flex-direction: column;
           justify-content: flex-end;
           padding: 0 16px 8px;
           transition: background-color 280ms ease;
+        }
+        .m2d-wrap.is-desktop .m2d-header {
+          height: 58px;
+          padding: 0 22px 10px;
         }
         .m2d-holes {
           position: absolute;
@@ -1421,11 +620,20 @@ export default function MicodeProgramme() {
           justify-content: space-between;
           pointer-events: none;
         }
+        .m2d-wrap.is-desktop .m2d-holes {
+          top: 9px;
+          left: 22px;
+          right: 22px;
+        }
         .m2d-hole {
           width: 9px;
           height: 9px;
           border-radius: 999px;
           background: rgba(255, 255, 255, 0.78);
+        }
+        .m2d-wrap.is-desktop .m2d-hole {
+          width: 11px;
+          height: 11px;
         }
         .m2d-head-meta {
           display: flex;
@@ -1438,11 +646,21 @@ export default function MicodeProgramme() {
           letter-spacing: 0.12em;
           text-transform: uppercase;
         }
+        .m2d-wrap.is-desktop .m2d-head-meta {
+          font-size: 10px;
+        }
+        .m2d-static-body {
+          padding: 20px 22px 22px;
+          border-radius: 0 0 13px 13px;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+        }
         .m2d-body-stage {
           position: relative;
           height: 196px;
           overflow: hidden;
-          border-radius: 0 0 11px 11px;
+          border-radius: 0 0 13px 13px;
         }
         .m2d-sheet {
           position: absolute;
@@ -1482,6 +700,9 @@ export default function MicodeProgramme() {
           letter-spacing: -0.055em;
           color: #191970;
         }
+        .m2d-wrap.is-desktop .m2d-bignum {
+          font-size: 56px;
+        }
         .m2d-title-wrap {
           text-align: right;
         }
@@ -1492,12 +713,18 @@ export default function MicodeProgramme() {
           color: #0F172A;
           line-height: 1.2;
         }
+        .m2d-wrap.is-desktop .m2d-short {
+          font-size: 15px;
+        }
         .m2d-org {
           margin: 2px 0 0;
           font-size: 8.5px;
           font-weight: 600;
           letter-spacing: 0.14em;
           color: #94A3B8;
+        }
+        .m2d-wrap.is-desktop .m2d-org {
+          font-size: 9.5px;
         }
         .m2d-week-labels {
           display: grid;
@@ -1509,10 +736,17 @@ export default function MicodeProgramme() {
           font-weight: 700;
           color: #94A3B8;
         }
+        .m2d-wrap.is-desktop .m2d-week-labels {
+          gap: 6px;
+          font-size: 9.5px;
+        }
         .m2d-grid {
           display: grid;
           grid-template-columns: repeat(7, 1fr);
           gap: 4px;
+        }
+        .m2d-wrap.is-desktop .m2d-grid {
+          gap: 6px;
         }
         .m2d-day {
           height: 20px;
@@ -1524,6 +758,11 @@ export default function MicodeProgramme() {
           font-size: 9.5px;
           font-weight: 600;
           color: #64748B;
+        }
+        .m2d-wrap.is-desktop .m2d-day {
+          height: 26px;
+          border-radius: 6px;
+          font-size: 11px;
         }
         .m2d-day.is-live {
           background: #191970;
@@ -1558,7 +797,7 @@ export default function MicodeProgramme() {
 
       <div className="bg-white text-[#0F172A] pt-[64px]">
         {/* ═══════════════════════════════════════════════
-            1. HERO CENTRÉ : GRAND TITRE MICODE + DESCRIPTION POUSSÉE
+            1. HERO CENTRÉ : GRAND TITRE MICODE + DESCRIPTION
             ═══════════════════════════════════════════════ */}
         <section className="prog-hero">
           <div className="mx-auto max-w-[960px] px-6 lg:px-12 py-14 sm:py-20 lg:min-h-[calc(100svh-64px)] flex flex-col items-center justify-center text-center">
@@ -1635,11 +874,21 @@ export default function MicodeProgramme() {
                 S’inscrire
               </Link>
             </div>
+
+            <a
+              href="/programme-micode.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-[#475569] underline decoration-[#CBD5E1] underline-offset-4 hover:text-[#191970] hover:decoration-[#191970] transition-colors"
+            >
+              <Download size={15} />
+              Télécharger le programme (PDF · 5 pages)
+            </a>
           </div>
         </section>
 
         {/* ═══════════════════════════════════════════════
-            2. PARCOURS SCROLL-DRIVEN (PRINCIPE ESSOR)
+            2. PROGRAMME : CALENDRIERS 2D DIRECTS (0 EFFET 3D, 0 LAG)
             ═══════════════════════════════════════════════ */}
         {isMobile ? (
           <div ref={trackRef} className="relative" style={{ height: '280svh' }}>
@@ -1647,7 +896,6 @@ export default function MicodeProgramme() {
               className="sticky top-[64px] h-[calc(100svh-64px)] overflow-hidden transition-colors duration-300 flex flex-col justify-start px-5 pt-5 pb-6"
               style={{ background: activeChapter.sectionBg }}
             >
-              {/* En-tête mobile sans carte : eyebrow + titre directement en haut */}
               <div key={`h-${activeChapter.id}`} className="text-center shrink-0 m2d-fade-swap">
                 <p
                   className="text-[10.5px] font-bold uppercase tracking-[0.14em]"
@@ -1660,7 +908,6 @@ export default function MicodeProgramme() {
                 </h2>
               </div>
 
-              {/* Calendrier 2D ultra-léger (zéro 3D, transition opacity + translate3d fluide) */}
               <div className="mt-4 shrink-0">
                 <Calendar2DMobile
                   activeIndex={activeIndex}
@@ -1668,7 +915,6 @@ export default function MicodeProgramme() {
                 />
               </div>
 
-              {/* Sélecteur d’onglets discret sous le calendrier */}
               <div className="mt-4 flex items-center justify-center gap-1.5 shrink-0">
                 {CHAPTERS.map((ch, idx) => (
                   <button
@@ -1686,7 +932,6 @@ export default function MicodeProgramme() {
                 ))}
               </div>
 
-              {/* Liste épurée SANS carte derrière, remontée pour une lecture naturelle */}
               <div className="mt-4 mx-auto w-full max-w-[380px]">
                 <div key={`b-${activeChapter.id}`} className="m2d-fade-swap">
                   <ul className="divide-y divide-[#191970]/10 border-y border-[#191970]/10 text-[12.5px] text-[#334155]">
@@ -1721,50 +966,86 @@ export default function MicodeProgramme() {
             </div>
           </div>
         ) : (
-          <div ref={trackRef} className="relative">
-            {/* Calendrier 3D sticky qui alterne gauche / droite au défilement */}
-            <div className="pointer-events-none absolute inset-0 z-20">
-              <div className="sticky top-[64px] h-[calc(100svh-64px)] mx-auto max-w-[1180px] px-6 lg:px-12 flex items-end pb-16">
-                <div ref={stickyInnerRef} className="relative w-full">
-                  <div
-                    className="pointer-events-auto flex w-[420px] flex-col items-center will-change-transform"
-                    style={{
-                      transform: `translate3d(${(getSideProgress(progress) * travelX).toFixed(2)}px, 0, 0)`,
-                    }}
-                  >
-                    <Calendar3D
-                      progress={progress}
-                      activeIndex={activeIndex}
-                      onNext={() => scrollToChapter((activeIndex + 1) % CHAPTERS.length)}
-                    />
-
-                    <div className="mt-7 flex items-center gap-1.5 rounded-full bg-white/94 border border-[#E2E8F0] p-1 shadow-[0_6px_20px_rgba(15,23,42,0.05)] backdrop-blur-md">
-                      {CHAPTERS.map((ch, idx) => (
-                        <button
-                          key={ch.id}
-                          type="button"
-                          onClick={() => scrollToChapter(idx)}
-                          className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
-                            activeIndex === idx
-                              ? 'bg-[#191970] text-white'
-                              : 'text-[#475569] hover:text-[#191970]'
-                          }`}
-                        >
-                          {ch.badge === 'STAGE' ? 'Stage' : `Mois ${idx + 1}`}
-                        </button>
-                      ))}
-                    </div>
-
-                    <p className="mt-3 text-xs text-[#94A3B8]">
-                      Scrolle ou clique sur la feuille pour tourner
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
+          <div>
             {CHAPTERS.map((ch, idx) => {
               const isCalRight = idx % 2 === 1;
+              const calNode = (
+                <StaticCalendar2D
+                  ch={ch}
+                  chapterIndex={idx}
+                  onJump={scrollToChapter}
+                />
+              );
+
+              const textNode = (
+                <div className="max-w-[580px]">
+                  <p
+                    className="text-xs font-bold uppercase tracking-[0.14em]"
+                    style={{ color: ch.accentColor }}
+                  >
+                    {ch.badge} · {ch.hours}
+                  </p>
+                  <h2
+                    className="mt-2 font-extrabold text-[#191970] tracking-tight"
+                    style={{
+                      fontSize: 'clamp(28px, 3.1vw, 40px)',
+                      lineHeight: 1.07,
+                      letterSpacing: '-0.03em',
+                    }}
+                  >
+                    {ch.title}
+                  </h2>
+                  <p className="mt-2.5 text-[14.5px] leading-relaxed text-[#475569]">
+                    {ch.lead}
+                  </p>
+
+                  <div className="mt-5 divide-y divide-[#E5E7EB] border-y border-[#E5E7EB]">
+                    {ch.points.map((pt) => (
+                      <div key={pt.code} className="flex gap-4 py-2.5">
+                        <span className="w-7 shrink-0 pt-0.5 text-xs font-extrabold text-[#191970]">
+                          {pt.code}
+                        </span>
+                        <div>
+                          <h3 className="text-[14.5px] font-bold text-[#0F172A]">{pt.title}</h3>
+                          <p className="mt-0.5 text-[13.5px] leading-snug text-[#475569]">
+                            {pt.desc}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div
+                    className={`mt-4 rounded-2xl border px-4 py-3 flex items-start gap-3 ${
+                      ch.badge === 'STAGE'
+                        ? 'bg-white/85 border-[#E6DAC0]'
+                        : 'bg-[#F8FAFC] border-[#E2E8F0]'
+                    }`}
+                  >
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#191970] text-white">
+                      <Check size={12} strokeWidth={3} />
+                    </span>
+                    <div>
+                      <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#191970]">
+                        Livrable
+                      </p>
+                      <p className="mt-0.5 text-[13.5px] leading-snug text-[#334155]">
+                        {ch.deliverable}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-4">
+                    <Link
+                      to={ROUTES.MICODE_INSCRIPTION}
+                      className="inline-flex items-center justify-center rounded-full bg-[#191970] px-7 py-3 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(25,25,112,0.18)] hover:bg-[#141560] transition-colors"
+                    >
+                      S’inscrire
+                    </Link>
+                  </div>
+                </div>
+              );
+
               return (
                 <section
                   key={ch.id}
@@ -1772,84 +1053,27 @@ export default function MicodeProgramme() {
                   ref={(el) => {
                     chapterRefs.current[idx] = el;
                   }}
-                  className="relative min-h-[calc(100svh-64px)] scroll-mt-[64px] flex items-center"
+                  className="min-h-[calc(100svh-64px)] scroll-mt-[64px] flex items-center"
                   style={{ background: ch.sectionBg }}
                 >
                   <div
-                    className={`mx-auto w-full max-w-[1180px] px-6 lg:px-12 grid gap-14 py-8 ${
+                    className={`mx-auto w-full max-w-[1180px] px-6 lg:px-12 grid gap-14 py-10 items-center ${
                       isCalRight
                         ? 'grid-cols-[minmax(0,1fr)_420px]'
                         : 'grid-cols-[420px_minmax(0,1fr)]'
                     }`}
                   >
-                    {!isCalRight && <div aria-hidden="true" />}
-
-                    <div className="max-w-[580px]">
-                      <p
-                        className="text-xs font-bold uppercase tracking-[0.14em]"
-                        style={{ color: ch.accentColor }}
-                      >
-                        {ch.badge} · {ch.hours}
-                      </p>
-                      <h2
-                        className="mt-2 font-extrabold text-[#191970] tracking-tight"
-                        style={{
-                          fontSize: 'clamp(28px, 3.1vw, 40px)',
-                          lineHeight: 1.07,
-                          letterSpacing: '-0.03em',
-                        }}
-                      >
-                        {ch.title}
-                      </h2>
-                      <p className="mt-2.5 text-[14.5px] leading-relaxed text-[#475569]">
-                        {ch.lead}
-                      </p>
-
-                      <div className="mt-5 divide-y divide-[#E5E7EB] border-y border-[#E5E7EB]">
-                        {ch.points.map((pt) => (
-                          <div key={pt.code} className="flex gap-4 py-2.5">
-                            <span className="w-7 shrink-0 pt-0.5 text-xs font-extrabold text-[#191970]">
-                              {pt.code}
-                            </span>
-                            <div>
-                              <h3 className="text-[14.5px] font-bold text-[#0F172A]">{pt.title}</h3>
-                              <p className="mt-0.5 text-[13.5px] leading-snug text-[#475569]">
-                                {pt.desc}
-                              </p>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-
-                      <div
-                        className={`mt-4 rounded-2xl border px-4 py-3 flex items-start gap-3 ${
-                          ch.badge === 'STAGE'
-                            ? 'bg-white/85 border-[#E6DAC0]'
-                            : 'bg-[#F8FAFC] border-[#E2E8F0]'
-                        }`}
-                      >
-                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#191970] text-white">
-                          <Check size={12} strokeWidth={3} />
-                        </span>
-                        <div>
-                          <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#191970]">
-                            Livrable
-                          </p>
-                          <p className="mt-0.5 text-[13.5px] leading-snug text-[#334155]">{ch.deliverable}</p>
-                        </div>
-                      </div>
-
-                      <div className="mt-4">
-                        <Link
-                          to={ROUTES.MICODE_INSCRIPTION}
-                          className="inline-flex items-center justify-center rounded-full bg-[#191970] px-7 py-3 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(25,25,112,0.18)] hover:bg-[#141560] transition-colors"
-                        >
-                          S’inscrire
-                        </Link>
-                      </div>
-                    </div>
-
-                    {isCalRight && <div aria-hidden="true" />}
+                    {isCalRight ? (
+                      <>
+                        {textNode}
+                        {calNode}
+                      </>
+                    ) : (
+                      <>
+                        {calNode}
+                        {textNode}
+                      </>
+                    )}
                   </div>
                 </section>
               );
@@ -1874,11 +1098,11 @@ export default function MicodeProgramme() {
             <div className="mt-10 grid gap-5 sm:grid-cols-2">
               <div className="flex flex-col sm:flex-row items-center gap-6 rounded-2xl border border-[#E2E8F0] bg-[#FAFAFA] p-6">
                 <div className="flex h-[140px] w-[110px] shrink-0 items-center justify-center">
-                  <img
+                  <AppleImage
                     src="/micode-device-mobile.webp"
                     alt="Cohorte Mobile — smartphone"
                     className="h-full w-auto object-contain mix-blend-multiply"
-                    loading="lazy"
+                    offsetY={12}
                   />
                 </div>
                 <div className="text-center sm:text-left">
@@ -1891,11 +1115,11 @@ export default function MicodeProgramme() {
 
               <div className="flex flex-col sm:flex-row items-center gap-6 rounded-2xl border border-[#E2E8F0] bg-[#FAFAFA] p-6">
                 <div className="flex h-[140px] w-[150px] shrink-0 items-center justify-center">
-                  <img
+                  <AppleImage
                     src="/micode-device-pc.webp"
                     alt="Cohorte Ordi — ordinateur"
                     className="max-h-full w-full object-contain mix-blend-multiply"
-                    loading="lazy"
+                    offsetY={12}
                   />
                 </div>
                 <div className="text-center sm:text-left">
@@ -1916,7 +1140,7 @@ export default function MicodeProgramme() {
           <div className="mx-auto max-w-[1180px] px-6 lg:px-12 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#FFD700]">
-                Inscriptions : du 16 au 26 décembre 2026
+                Inscriptions jusqu’au 31 décembre 2026 à 23h59 · Début : mardi 5 janvier 2027
               </p>
               <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight">
                 Prêt à rejoindre MICODE ?
@@ -1925,12 +1149,23 @@ export default function MicodeProgramme() {
                 45 000 FCFA (15 000 FCFA / mois) · Inscription : 5 000 FCFA · 2 séances de 3 h / semaine.
               </p>
             </div>
-            <Link
-              to={ROUTES.MICODE_INSCRIPTION}
-              className="inline-flex shrink-0 items-center justify-center rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-[#191970] hover:bg-[#F8FAFC] transition-colors whitespace-nowrap"
-            >
-              S’inscrire maintenant
-            </Link>
+            <div className="flex flex-col items-start sm:items-center gap-2.5 shrink-0">
+              <Link
+                to={ROUTES.MICODE_INSCRIPTION}
+                className="inline-flex shrink-0 items-center justify-center rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-[#191970] hover:bg-[#F8FAFC] transition-colors whitespace-nowrap"
+              >
+                S’inscrire maintenant
+              </Link>
+              <a
+                href="/programme-micode.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-white/85 underline decoration-white/40 underline-offset-4 hover:text-white hover:decoration-white transition-colors"
+              >
+                <Download size={13} />
+                Télécharger le PDF
+              </a>
+            </div>
           </div>
         </section>
       </div>

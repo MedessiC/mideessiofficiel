@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import AppleImage from './AppleImage';
 import {
   Bot,
   Braces,
@@ -730,7 +731,7 @@ const MicodeHeroSection = ({
             Comprends vraiment les bases, sur téléphone ou ordinateur. 3 mois de formation pratique en télétravail, suivis de 3 mois de stage chez MIDEESSI.
           </p>
           <p className="micode-hero-dates">
-            Inscriptions : du 16 au 26 décembre 2026 <span>· 6 mois au total</span>
+            Inscriptions jusqu’au 31 décembre 2026 (23h59) <span>· Début : mardi 5 janvier 2027</span>
           </p>
           <p className="micode-hero-price">
             45 000 FCFA <span>(15 000 FCFA / mois) · Inscription : 5 000 FCFA</span>
@@ -761,14 +762,14 @@ const MicodeHeroSection = ({
             <div className="micode-ao a-r1" aria-hidden="true" />
             <div className="micode-ao a-r2" aria-hidden="true" />
             <div className="micode-ao a-leg" aria-hidden="true" />
-            <img
+            <AppleImage
+              eager
               className="micode-subject-photo"
               src="/micode-team.webp"
               alt="Équipe MICODE — smartphone, MacBook et tablette"
               width={682}
               height={1024}
-              loading="eager"
-              decoding="async"
+              offsetY={14}
             />
           </div>
         </div>

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Check, Loader2 } from 'lucide-react';
 import { isValidPhoneNumber, type CountryCode } from 'libphonenumber-js';
 import SEO from '../components/SEO';
+import AppleImage from '../components/AppleImage';
 import InternationalPhoneInput, { type PhoneChangePayload } from '../components/InternationalPhoneInput';
 import { ROUTES } from '../utils/routes';
 
@@ -319,7 +320,7 @@ const MicodeInscription = () => {
               Inscription
             </h1>
             <p className="mt-2 text-sm text-[#475569]">
-              Du 16 au 26 décembre 2026 · 3 mois de cours + 3 mois de stage.
+              Clôture le 31 décembre 2026 à 23h59 · Début : mardi 5 janvier 2027.
             </p>
 
             <form onSubmit={handleSubmit} className="mt-8 space-y-5" noValidate>
@@ -349,11 +350,13 @@ const MicodeInscription = () => {
                     >
                       <Check size={14} strokeWidth={3} />
                     </span>
-                    <div className="flex h-[136px] sm:h-[164px] w-full items-center justify-center bg-white">
-                      <img
+                    <div className="flex h-[136px] sm:h-[164px] w-full items-center justify-center bg-white transition-transform duration-200 group-hover:scale-[1.03]">
+                      <AppleImage
+                        eager
                         src="/micode-device-mobile.webp"
                         alt="Smartphone — Cohorte Mobile"
-                        className="h-full w-auto max-w-full object-contain mix-blend-multiply transition-transform duration-200 group-hover:scale-[1.03]"
+                        className="h-full w-auto max-w-full object-contain mix-blend-multiply"
+                        offsetY={10}
                       />
                     </div>
                     <span className="mt-3 text-sm sm:text-base font-bold text-[#0F172A]">
@@ -382,11 +385,13 @@ const MicodeInscription = () => {
                     >
                       <Check size={14} strokeWidth={3} />
                     </span>
-                    <div className="flex h-[136px] sm:h-[164px] w-full items-center justify-center bg-white px-1">
-                      <img
+                    <div className="flex h-[136px] sm:h-[164px] w-full items-center justify-center bg-white px-1 transition-transform duration-200 group-hover:scale-[1.03]">
+                      <AppleImage
+                        eager
                         src="/micode-device-pc.webp"
                         alt="Ordinateur — Cohorte Ordi"
-                        className="max-h-full w-full object-contain mix-blend-multiply transition-transform duration-200 group-hover:scale-[1.03]"
+                        className="max-h-full w-full object-contain mix-blend-multiply"
+                        offsetY={10}
                       />
                     </div>
                     <span className="mt-3 text-sm sm:text-base font-bold text-[#0F172A]">
@@ -589,14 +594,14 @@ const MicodeInscription = () => {
           {/* ── Colonne droite (PC) : Validation avec pouce levé & clin d’œil ── */}
           <div className="hidden lg:flex lg:sticky lg:top-[84px] items-end justify-center pt-6">
             <div className="relative w-full max-w-[490px]">
-              <img
+              <AppleImage
+                eager
                 src="/micode-guide-wink.webp"
                 alt="Validation MICODE avec pouce levé et clin d’œil"
                 width={760}
                 height={1013}
-                loading="eager"
-                decoding="async"
                 className="block w-full h-auto object-contain select-none"
+                offsetY={14}
               />
               <div
                 aria-hidden="true"

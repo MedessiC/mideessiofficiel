@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import AppleImage from './AppleImage';
 import { ROUTES, getRoute } from '../utils/routes';
 import { getBookSlug, type BookRecord } from '../utils/bookMeta';
 
@@ -211,14 +212,13 @@ const LibraryBannerSection = ({ featuredBook }: LibraryBannerSectionProps) => {
       <div className="library-banner-inner">
         <div className="library-banner-stage">
           <div className="library-banner-pedestal-wrap">
-            <img
+            <AppleImage
               className="library-banner-pedestal-img"
               src="/library-books-pedestal.webp"
               alt="Trois livres MIDEESSI posés sur un socle dont le guide Cybersécurité"
               width={960}
               height={720}
-              loading="lazy"
-              decoding="async"
+              offsetY={14}
             />
           </div>
         </div>
