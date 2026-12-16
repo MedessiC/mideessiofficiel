@@ -297,7 +297,7 @@ const MicodeInscription = () => {
     <>
       <SEO
         title="Inscription MICODE — MIDEESSI"
-        description="Réserve ta place à la formation MICODE (Mobile ou Ordi). Frais d'inscription : 5 000 FCFA."
+        description="Formation MICODE : 45 000 FCFA (15 000 FCFA / mois). Inscription : 5 000 FCFA."
       />
 
       <div className="min-h-screen bg-white text-[#0F172A] pt-[84px] pb-24 px-5 lg:px-10">
@@ -530,12 +530,20 @@ const MicodeInscription = () => {
                 </div>
               </div>
 
-              {/* Résumé minimal */}
-              <div className="flex items-center justify-between border-t border-[#EEF1F5] pt-4">
-                <span className="text-sm text-[#475569]">Frais d’inscription</span>
-                <span className="text-lg font-extrabold text-[#191970]">
-                  {REGISTRATION_FEE.toLocaleString('fr-FR')} FCFA
-                </span>
+              {/* Résumé tarifaire minimal */}
+              <div className="space-y-2 border-t border-[#EEF1F5] pt-4">
+                <div className="flex items-baseline justify-between text-xs text-[#64748B]">
+                  <span>Formation (3 mois)</span>
+                  <span className="font-semibold text-[#334155]">
+                    45 000 FCFA <span className="font-normal text-[#64748B]">(15 000 FCFA / mois)</span>
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium text-[#0F172A]">Inscription (à payer maintenant)</span>
+                  <span className="text-lg font-extrabold text-[#191970]">
+                    {REGISTRATION_FEE.toLocaleString('fr-FR')} FCFA
+                  </span>
+                </div>
               </div>
 
               {error && (

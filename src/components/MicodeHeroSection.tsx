@@ -285,73 +285,100 @@ const MicodeHeroSection = ({
           display: inline-flex;
           align-items: center;
           cursor: default;
+          -webkit-font-smoothing: antialiased;
         }
-        /* Expanding slot keeps M ↔ I ↔ C optically equidistant during rigid rotation */
-        @keyframes micode-slot-cycle {
-          0%, 10% {
-            width: 0.25em;
+        /* Pure GPU transform-only animations (ZERO width reflow -> ZERO jitter/vibration) */
+        /* Desktop: M stays anchored flush-left, I shifts +0.11em, CODE shifts +0.22em */
+        @keyframes micode-i-tilt-desktop {
+          0%, 12% {
+            transform: translate3d(0, 0, 0) rotate(0deg);
           }
-          30% {
-            width: 0.50em;
+          36%, 64% {
+            transform: translate3d(0.11em, 0, 0) rotate(18deg);
           }
-          40% {
-            width: 0.46em;
-          }
-          66% {
-            width: 0.46em;
-          }
-          86% {
-            width: 0.28em;
-          }
-          100% {
-            width: 0.25em;
+          88%, 100% {
+            transform: translate3d(0, 0, 0) rotate(0deg);
           }
         }
-        /* Entire rigid I rotates solidly around its center, plays ONCE, settles upright */
-        @keyframes micode-slash-cycle {
-          0%, 10% {
-            transform: rotate(0deg);
+        @keyframes micode-code-push-desktop {
+          0%, 12% {
+            transform: translate3d(0, 0, 0);
           }
-          30% {
-            transform: rotate(21deg);
+          36%, 64% {
+            transform: translate3d(0.22em, 0, 0);
           }
-          40% {
-            transform: rotate(18deg);
+          88%, 100% {
+            transform: translate3d(0, 0, 0);
           }
-          66% {
-            transform: rotate(18deg);
+        }
+        /* Mobile (centered): M shifts -0.11em, I rotates in place, CODE shifts +0.11em */
+        @keyframes micode-m-push-mobile {
+          0%, 12% {
+            transform: translate3d(0, 0, 0);
           }
-          86% {
-            transform: rotate(-3deg);
+          36%, 64% {
+            transform: translate3d(-0.11em, 0, 0);
           }
-          100% {
-            transform: rotate(0deg);
+          88%, 100% {
+            transform: translate3d(0, 0, 0);
           }
+        }
+        @keyframes micode-i-tilt-mobile {
+          0%, 12% {
+            transform: translate3d(0, 0, 0) rotate(0deg);
+          }
+          36%, 64% {
+            transform: translate3d(0, 0, 0) rotate(18deg);
+          }
+          88%, 100% {
+            transform: translate3d(0, 0, 0) rotate(0deg);
+          }
+        }
+        @keyframes micode-code-push-mobile {
+          0%, 12% {
+            transform: translate3d(0, 0, 0);
+          }
+          36%, 64% {
+            transform: translate3d(0.11em, 0, 0);
+          }
+          88%, 100% {
+            transform: translate3d(0, 0, 0);
+          }
+        }
+        .micode-hero-letter-m,
+        .micode-hero-letter-code {
+          display: inline-block;
+          backface-visibility: hidden;
+          transform: translate3d(0, 0, 0);
+        }
+        .micode-hero-letter-code {
+          animation: micode-code-push-desktop 2.6s cubic-bezier(0.37, 0, 0.63, 1) 0.4s 1 both;
         }
         .micode-hero-slash-slot {
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          width: 0.25em;
-          margin: 0 0.045em;
-          will-change: width;
-          animation: micode-slot-cycle 2.8s cubic-bezier(0.22, 1, 0.36, 1) 0.35s 1 both;
+          width: 0.28em;
+          height: 0.72em;
+          margin: 0 0.03em;
+          flex-shrink: 0;
         }
         .micode-hero-slash-i {
-          display: inline-block;
-          line-height: 0.72;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          line-height: 1;
           transform-origin: 50% 50%;
-          will-change: transform;
-          animation: micode-slash-cycle 2.8s cubic-bezier(0.22, 1, 0.36, 1) 0.35s 1 both;
+          backface-visibility: hidden;
+          transform: translate3d(0, 0, 0) rotate(0deg);
+          animation: micode-i-tilt-desktop 2.6s cubic-bezier(0.37, 0, 0.63, 1) 0.4s 1 both;
         }
         @media (prefers-reduced-motion: reduce) {
-          .micode-hero-slash-slot {
-            animation: none;
-            width: 0.25em;
-          }
+          .micode-hero-letter-m,
+          .micode-hero-letter-code,
           .micode-hero-slash-i {
             animation: none;
-            transform: rotate(0deg);
+            transform: translate3d(0, 0, 0) rotate(0deg);
           }
         }
 
@@ -382,6 +409,17 @@ const MicodeHeroSection = ({
         }
         .micode-hero-dates span {
           color: #64748B;
+          font-weight: 500;
+        }
+        .micode-hero-price {
+          margin-top: 4px;
+          font-size: 13px;
+          font-weight: 700;
+          color: #0F172A;
+          letter-spacing: -0.01em;
+        }
+        .micode-hero-price span {
+          color: #475569;
           font-weight: 500;
         }
 
@@ -598,9 +636,19 @@ const MicodeHeroSection = ({
           }
 
           .micode-hero-title { font-size: 54px; text-align: center; }
+          .micode-hero-letter-m {
+            animation: micode-m-push-mobile 2.6s cubic-bezier(0.37, 0, 0.63, 1) 0.4s 1 both;
+          }
+          .micode-hero-slash-i {
+            animation: micode-i-tilt-mobile 2.6s cubic-bezier(0.37, 0, 0.63, 1) 0.4s 1 both;
+          }
+          .micode-hero-letter-code {
+            animation: micode-code-push-mobile 2.6s cubic-bezier(0.37, 0, 0.63, 1) 0.4s 1 both;
+          }
           .micode-hero-lead { margin-top: 12px; font-size: 17.5px; text-align: center; }
           .micode-hero-desc { margin-top: 8px; font-size: 13px; line-height: 1.55; text-align: center; max-width: 335px; }
           .micode-hero-dates { margin-top: 10px; font-size: 11.5px; text-align: center; }
+          .micode-hero-price { margin-top: 3px; font-size: 11.5px; text-align: center; }
 
           .micode-hero-stage { min-height: auto; padding: 14px 0 22px; }
           .micode-subject-rig { height: 300px; }
@@ -625,6 +673,14 @@ const MicodeHeroSection = ({
             max-width: 165px;
             padding: 12px 16px;
             font-size: 13.5px;
+          }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .micode-hero-letter-m,
+          .micode-hero-letter-code,
+          .micode-hero-slash-i {
+            animation: none;
+            transform: translate3d(0, 0, 0) rotate(0deg);
           }
         }
       `}</style>
@@ -659,11 +715,11 @@ const MicodeHeroSection = ({
       <div className="micode-hero-inner">
         <div className="micode-hero-copy">
           <h1 className="micode-hero-title" aria-label="MICODE">
-            <span>M</span>
+            <span className="micode-hero-letter-m">M</span>
             <span className="micode-hero-slash-slot" aria-hidden="true">
               <span className="micode-hero-slash-i">I</span>
             </span>
-            <span>CODE</span>
+            <span className="micode-hero-letter-code">CODE</span>
           </h1>
           <p className="micode-hero-lead">
             Apprends à coder avec l’IA, même avec juste un smartphone.
@@ -673,6 +729,9 @@ const MicodeHeroSection = ({
           </p>
           <p className="micode-hero-dates">
             Inscriptions : du 16 au 26 décembre 2026 <span>· 6 mois au total</span>
+          </p>
+          <p className="micode-hero-price">
+            45 000 FCFA <span>(15 000 FCFA / mois) · Inscription : 5 000 FCFA</span>
           </p>
         </div>
 

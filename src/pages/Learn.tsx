@@ -5,6 +5,7 @@ import { supabase, fetchBooksWithFallback } from '../lib/supabase';
 import SEO from '../components/SEO';
 import Bookcase3DShelves from '../components/Bookcase3DShelves';
 import MicodeHeroSection from '../components/MicodeHeroSection';
+import LibraryBannerSection from '../components/LibraryBannerSection';
 import { type BookRecord } from '../utils/bookMeta';
 
 /* ============================================================
@@ -219,6 +220,11 @@ const Learn = () => {
             PREMIÈRE SECTION — MICODE (style NewHome)
             ═══════════════════════════════════════════════ */}
         <MicodeHeroSection onProgramClick={scrollToProgram} />
+
+        {/* ═══════════════════════════════════════════════
+            DEUXIÈME SECTION — BIBLIOTHÈQUE (pleine largeur)
+            ═══════════════════════════════════════════════ */}
+        <LibraryBannerSection featuredBook={books[0] ?? null} />
 
         {/* ═══════════════════════════════════════════════
             BARRE RECHERCHE + ONGLETS — pleine largeur
