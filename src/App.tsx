@@ -12,7 +12,6 @@ import BottomNavigation from './components/BottomNavigation';
 import Footer from './components/Footer';
 import CookieConsent from './components/CookieConsent';
 import LoadingSpinner from './components/LoadingSpinner';
-import SupportButton from './components/SupportButton';
 import ScrollToTop from './components/ScrollToTop';
 import PageLoader from './components/PageLoader';
 import NewHome from './pages/NewHome';
@@ -212,7 +211,6 @@ function AppContent() {
       {!isAdminRoute && !isAuthRoute && <BottomNavigation />}
       {!isAdminRoute && !isAuthRoute && <Footer />}
       {!isAdminRoute && !isAuthRoute && <CookieConsent />}
-      {!isAdminRoute && !isAuthRoute && <SupportButton />}
     </div>
   );
 }
