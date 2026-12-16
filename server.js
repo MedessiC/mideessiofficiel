@@ -328,6 +328,340 @@ function generateOGHtml(post, siteUrl) {
 app.disable('x-powered-by');
 app.set('trust proxy', true);
 
+// ══════════════════════════════════════════════════════════════
+// FeexPay v2 Configuration & Webhook (DOIT être avant express.json())
+// Aligné sur le contrat réel FeexPay v2 vérifié en prod sur Essor
+// ══════════════════════════════════════════════════════════════
+const MICODE_REGISTRATION_FEE = 5000;
+const FEEXPAY_PRIVATE_KEY = (process.env.FEEXPAY_PRIVATE_KEY || process.env.FEEXPAY_API_KEY || '').trim();
+const FEEXPAY_SHOP_ID = (process.env.FEEXPAY_SHOP_ID || '').trim();
+const FEEXPAY_WEBHOOK_SECRET = (process.env.FEEXPAY_WEBHOOK_SECRET || '').trim();
+const FEEXPAY_ENV = (() => {
+  const raw = String(process.env.FEEXPAY_ENV || '').trim().toLowerCase();
+  if (raw === 'sandbox' || (!raw && FEEXPAY_PRIVATE_KEY.startsWith('test_key_'))) return 'sandbox';
+  return 'live';
+})();
+const FEEXPAY_API_BASE_URL = (
+  process.env.FEEXPAY_API_URL ||
+  (FEEXPAY_ENV === 'sandbox' ? 'https://sandbox-api.feexpay.me' : 'https://api-v2.feexpay.me')
+).replace(/\/+$/, '');
+const FEEXPAY_CHECKOUT_HOSTS =
+  FEEXPAY_ENV === 'sandbox'
+    ? ['sandbox-api.feexpay.me', 'checkout.feexpay.me', 'app-v2.feexpay.me']
+    : ['checkout.feexpay.me', 'app-v2.feexpay.me', 'api-v2.feexpay.me'];
+const hasMicodeDb = shouldUseSupabase && Boolean(SUPABASE_SERVICE_ROLE_KEY);
+
+console.log('FEEXPAY_ENV:', FEEXPAY_ENV);
+console.log('FEEXPAY_PRIVATE_KEY:', FEEXPAY_PRIVATE_KEY ? '✅ Défini' : '❌ Manquant');
+console.log('FEEXPAY_SHOP_ID:', FEEXPAY_SHOP_ID ? '✅ Défini' : '❌ Manquant');
+console.log('FEEXPAY_WEBHOOK_SECRET:', FEEXPAY_WEBHOOK_SECRET ? '✅ Défini' : '⚠️ Non défini (vérification serveur-à-serveur active)');
+
+function safeTimingEqualHex(supplied, expectedHex) {
+  const cleaned = String(supplied || '').replace(/^v1=/i, '').trim().toLowerCase();
+  if (!/^[a-f0-9]{64}$/.test(cleaned) || !/^[a-f0-9]{64}$/.test(expectedHex)) {
+    return false;
+  }
+  return crypto.timingSafeEqual(Buffer.from(cleaned, 'hex'), Buffer.from(expectedHex, 'hex'));
+}
+
+function safeTimingEqualString(a, b) {
+  const ba = Buffer.from(String(a || ''), 'utf8');
+  const bb = Buffer.from(String(b || ''), 'utf8');
+  if (ba.length !== bb.length) return false;
+  return crypto.timingSafeEqual(ba, bb);
+}
+
+function splitFullName(fullName) {
+  const parts = String(fullName || '').trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return { firstName: 'Etudiant', lastName: 'MICODE' };
+  if (parts.length === 1) return { firstName: parts[0], lastName: 'MICODE' };
+  return { firstName: parts[0], lastName: parts.slice(1).join(' ') };
+}
+
+const BJ_MTN_PREFIXES = new Set([
+  '42', '46', '50', '51', '52', '53', '54', '56', '57', '59',
+  '61', '62', '66', '67', '69', '90', '91', '96', '97',
+]);
+const BJ_MOOV_PREFIXES = new Set([
+  '45', '55', '58', '60', '63', '64', '65', '68', '94', '95', '98', '99',
+]);
+const BJ_CELTIIS_PREFIXES = new Set([
+  '20', '21', '22', '23', '24', '25', '26', '27', '28', '29',
+  '40', '41', '43', '44', '47', '48', '49',
+]);
+const SUPPORTED_MOBILE_NETWORKS = new Set([
+  'mtn', 'moov', 'celtiis_bj', 'togocom_tg', 'moov_tg',
+  'mtn_ci', 'moov_ci', 'orange_ci', 'free_sn', 'orange_sn',
+  'moov_bf', 'mtn_cg',
+]);
+const REDIRECT_MOBILE_NETWORKS = new Set(['moov_ci', 'orange_ci', 'orange_sn']);
+const TG_MOOV_PREFIXES = new Set(['96', '97', '98', '99', '79']);
+
+function normalizeFeexPayPhone(input) {
+  let digits = String(input || '').replace(/[\s.\-()/]/g, '');
+  if (digits.startsWith('+')) digits = digits.slice(1);
+  else if (digits.startsWith('00')) digits = digits.slice(2);
+  if (!/^\d+$/.test(digits)) return '';
+  if (digits.length === 8) digits = `22901${digits}`;
+  else if (digits.length === 10 && digits.startsWith('01')) digits = `229${digits}`;
+  return digits;
+}
+
+function detectBeninNetwork(normalizedPhone) {
+  if (/^22901\d{8}$/.test(normalizedPhone)) {
+    const prefix = normalizedPhone.slice(5, 7);
+    if (BJ_MTN_PREFIXES.has(prefix)) return 'mtn';
+    if (BJ_MOOV_PREFIXES.has(prefix)) return 'moov';
+    if (BJ_CELTIIS_PREFIXES.has(prefix)) return 'celtiis_bj';
+    return null;
+  }
+  if (/^228\d{8}$/.test(normalizedPhone)) {
+    return TG_MOOV_PREFIXES.has(normalizedPhone.slice(3, 5)) ? 'moov_tg' : 'togocom_tg';
+  }
+  if (/^225\d{10}$/.test(normalizedPhone)) {
+    const p = normalizedPhone.slice(3, 5);
+    if (p === '05') return 'mtn_ci';
+    if (p === '01') return 'moov_ci';
+    if (p === '07') return 'orange_ci';
+  }
+  if (/^221\d{9}$/.test(normalizedPhone)) {
+    const p = normalizedPhone.slice(3, 5);
+    if (p === '76') return 'free_sn';
+    if (p === '77' || p === '78') return 'orange_sn';
+  }
+  if (/^226\d{8}$/.test(normalizedPhone)) return 'moov_bf';
+  if (/^242\d{9}$/.test(normalizedPhone)) return 'mtn_cg';
+  return null;
+}
+
+function sanitizeFeexPayDescription(text) {
+  const cleaned = String(text || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9\s._-]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return (cleaned || 'Inscription MICODE').slice(0, 40);
+}
+
+function extractSafeFeexPayUrl(value) {
+  if (typeof value !== 'string' || !value.trim()) return '';
+  try {
+    const parsed = new URL(value.trim());
+    if (parsed.protocol !== 'https:' || parsed.username || parsed.password) return '';
+    if (!FEEXPAY_CHECKOUT_HOSTS.includes(parsed.hostname)) return '';
+    return parsed.toString();
+  } catch {
+    return '';
+  }
+}
+
+function normalizeFeexPayStatus(raw) {
+  const val = String(raw || '').trim().toUpperCase();
+  if (val === 'SUCCESSFUL' || val === 'SUCCESS') return 'SUCCESSFUL';
+  if (val === 'FAILED' || val === 'CANCELLED' || val === 'INSUFFICIENT_FUNDS') return 'FAILED';
+  return 'PENDING';
+}
+
+async function fetchFeexPayStatus(providerRef) {
+  if (!FEEXPAY_PRIVATE_KEY || !providerRef) {
+    return { ok: false, status: 'PENDING', amount: 0, shop: '', reason: 'missing_config_or_ref' };
+  }
+  const res = await fetch(
+    `${FEEXPAY_API_BASE_URL}/api/transactions/public/single/status/${encodeURIComponent(providerRef)}`,
+    {
+      method: 'GET',
+      headers: { Authorization: `Bearer ${FEEXPAY_PRIVATE_KEY}` },
+    }
+  );
+  const raw = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    return {
+      ok: false,
+      status: 'PENDING',
+      amount: 0,
+      shop: '',
+      reason: typeof raw.message === 'string' ? raw.message : `HTTP_${res.status}`,
+    };
+  }
+  return {
+    ok: true,
+    status: normalizeFeexPayStatus(raw.status),
+    amount: Number(raw.amount || 0),
+    shop: typeof raw.shop === 'string' ? raw.shop : typeof raw.shop_id === 'string' ? raw.shop_id : '',
+    network: sanitizeText(raw.reseau || raw.network || ''),
+    reason: typeof raw.reason === 'string' ? sanitizeText(raw.reason) : '',
+  };
+}
+
+async function finalizeMicodePaid({ internalRef, providerRef, network, verifiedAmount }) {
+  if (!Number.isFinite(verifiedAmount) || verifiedAmount < MICODE_REGISTRATION_FEE) {
+    console.warn('[feexpay] Montant insuffisant:', internalRef, verifiedAmount);
+    return { ok: false, reason: 'amount_mismatch' };
+  }
+
+  let query = supabaseAdmin
+    .from('micode_inscriptions')
+    .update({
+      status: 'paid',
+      provider_ref: providerRef || null,
+      provider_network: network || null,
+      paid_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    })
+    .eq('status', 'pending_payment');
+
+  query = internalRef ? query.eq('reference', internalRef) : query.eq('provider_ref', providerRef);
+
+  const { data: updated, error: updateErr } = await query
+    .select('reference, cohorte, full_name, email, amount')
+    .maybeSingle();
+
+  if (updateErr) {
+    console.error('[feexpay] update error:', updateErr.message);
+    return { ok: false, reason: 'db_error' };
+  }
+
+  if (updated && emailTransporter) {
+    const cohorteLabel = updated.cohorte === 'ordi' ? 'MICODE Ordi' : 'MICODE Mobile';
+    emailTransporter
+      .sendMail({
+        from: EMAIL_FROM,
+        to: updated.email,
+        subject: `Confirmation d'inscription ${cohorteLabel} (${updated.reference})`,
+        html: `
+          <div style="font-family:Poppins,Arial,sans-serif;max-width:520px;margin:0 auto;color:#0F172A">
+            <h2 style="color:#191970;margin-bottom:8px;">Inscription confirmée</h2>
+            <p>Bonjour ${escapeHtml(updated.full_name)},</p>
+            <p>Nous avons bien reçu ton paiement de <strong>${MICODE_REGISTRATION_FEE.toLocaleString('fr-FR')} FCFA</strong> pour <strong>${cohorteLabel}</strong>.</p>
+            <p style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:12px 14px;">
+              <strong>Référence :</strong> ${escapeHtml(updated.reference)}<br />
+              <strong>Cohorte :</strong> ${cohorteLabel}<br />
+              <strong>Statut :</strong> Payé
+            </p>
+            <p>Notre équipe te contactera sur WhatsApp pour l’accès au groupe et la suite du programme.</p>
+            <p style="color:#64748B;font-size:12px;margin-top:24px;">MIDEESSI · Cotonou, Bénin · contact@mideessi.com</p>
+          </div>
+        `,
+      })
+      .catch((mailErr) => {
+        console.error('[feexpay] email error:', mailErr && mailErr.message ? mailErr.message : mailErr);
+      });
+  }
+
+  return { ok: true, updated };
+}
+
+app.post('/api/webhooks/feexpay', express.raw({ type: 'application/json', limit: '256kb' }), async (req, res) => {
+  try {
+    const rawBody = Buffer.isBuffer(req.body) ? req.body : Buffer.from('');
+    if (!rawBody.length) {
+      return res.status(400).json({ error: 'Empty webhook body' });
+    }
+
+    if (!FEEXPAY_PRIVATE_KEY || !FEEXPAY_SHOP_ID) {
+      return res.status(503).json({ error: 'FeexPay not configured' });
+    }
+
+    if (FEEXPAY_WEBHOOK_SECRET) {
+      const timestamp = String(req.headers['x-feexpay-timestamp'] || '').trim();
+      const deliveryId = String(req.headers['x-feexpay-delivery-id'] || '').trim();
+      const signature = String(req.headers['x-feexpay-signature'] || '').trim();
+
+      if (timestamp && deliveryId && signature) {
+        const tsNum = Number.parseInt(timestamp, 10);
+        const nowSec = Math.floor(Date.now() / 1000);
+        if (!Number.isFinite(tsNum) || Math.abs(nowSec - tsNum) > 300) {
+          return res.status(400).json({ error: 'Webhook timestamp expired' });
+        }
+
+        const signedPayload = `${timestamp}.${deliveryId}.${rawBody.toString('utf8')}`;
+        const expectedSig = crypto
+          .createHmac('sha256', FEEXPAY_WEBHOOK_SECRET)
+          .update(signedPayload)
+          .digest('hex');
+
+        if (!safeTimingEqualHex(signature, expectedSig)) {
+          return res.status(401).json({ error: 'Invalid webhook signature' });
+        }
+      } else {
+        const authHeader = String(req.headers.authorization || '').trim();
+        if (!authHeader || !safeTimingEqualString(authHeader, `Bearer ${FEEXPAY_WEBHOOK_SECRET}`)) {
+          return res.status(401).json({ error: 'Missing or invalid webhook authentication' });
+        }
+      }
+    } else if (process.env.NODE_ENV === 'production') {
+      console.error('[feexpay-webhook] FEEXPAY_WEBHOOK_SECRET manquant en production');
+      return res.status(503).json({ error: 'Webhook secret not configured' });
+    }
+
+    let event;
+    try {
+      event = JSON.parse(rawBody.toString('utf8'));
+    } catch {
+      return res.status(400).json({ error: 'Invalid JSON payload' });
+    }
+
+    const eventEnv = typeof event.env === 'string' ? event.env.toLowerCase() : '';
+    if (eventEnv && eventEnv !== FEEXPAY_ENV) {
+      return res.status(200).json({ received: true, ignored: 'other_environment' });
+    }
+
+    const providerRef = sanitizeText(event.reference || '');
+    const candidateInternal = String(event.order_id || event.callback_info || '').trim().toUpperCase();
+    const internalRef = /^MIC-[A-Z0-9]{8}$/.test(candidateInternal) ? candidateInternal : '';
+
+    if (!providerRef && !internalRef) {
+      return res.status(200).json({ received: true, ignored: true });
+    }
+    if (!hasMicodeDb) {
+      return res.status(503).json({ error: 'Database not configured' });
+    }
+
+    // Re-vérification systématique serveur-à-serveur auprès de l'API FeexPay v2
+    const check = await fetchFeexPayStatus(providerRef);
+    if (!check.ok) {
+      return res.status(503).json({ error: 'verification_unavailable' });
+    }
+    if (check.shop && check.shop !== FEEXPAY_SHOP_ID) {
+      return res.status(400).json({ error: 'shop_mismatch' });
+    }
+    if (check.status === 'PENDING') {
+      return res.status(503).json({ error: 'still_pending' });
+    }
+
+    if (check.status === 'SUCCESSFUL') {
+      const result = await finalizeMicodePaid({
+        internalRef,
+        providerRef,
+        network: check.network || sanitizeText(event.reseau || ''),
+        verifiedAmount: check.amount > 0 ? check.amount : Number(event.amount || 0),
+      });
+      if (!result.ok && result.reason === 'db_error') {
+        return res.status(500).json({ error: 'Database update failed' });
+      }
+      return res.status(200).json({ received: true, status: 'SUCCESSFUL' });
+    }
+
+    let failQuery = supabaseAdmin
+      .from('micode_inscriptions')
+      .update({
+        status: 'failed',
+        provider_ref: providerRef || null,
+        failure_reason: check.reason || sanitizeText(event.reason || 'FAILED'),
+        updated_at: new Date().toISOString(),
+      })
+      .eq('status', 'pending_payment');
+    failQuery = internalRef ? failQuery.eq('reference', internalRef) : failQuery.eq('provider_ref', providerRef);
+    await failQuery;
+
+    return res.status(200).json({ received: true, status: 'FAILED' });
+  } catch (err) {
+    console.error('[feexpay-webhook] error:', err && err.message ? err.message : err);
+    return res.status(500).json({ error: 'Webhook processing error' });
+  }
+});
+
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: false, limit: '1mb' }));
 
@@ -931,6 +1265,214 @@ function generateTempPassword() {
   for (let i = 0; i < 12; i++) password += chars.charAt(Math.floor(Math.random() * chars.length));
   return password;
 }
+
+// ══════════════════════════════════════════════════════════════
+// MICODE — Inscription simple + Paiement FeexPay
+// ══════════════════════════════════════════════════════════════
+app.post('/api/micode/register', sensitiveLimiter, async (req, res) => {
+  try {
+    const body = req.body || {};
+    const cohorte = String(body.cohorte || '').trim().toLowerCase();
+    const fullName = sanitizeText(body.fullName || '').slice(0, 120);
+    const phone = sanitizeText(body.phone || '').slice(0, 32);
+    const email = normalizeEmail(body.email || '');
+
+    if (cohorte !== 'mobile' && cohorte !== 'ordi') {
+      return res.status(400).json({ error: 'Choisis une cohorte valide (Mobile ou Ordi).' });
+    }
+    if (fullName.length < 2) {
+      return res.status(400).json({ error: 'Indique ton nom complet.' });
+    }
+    if (phone.replace(/\D/g, '').length < 8) {
+      return res.status(400).json({ error: 'Indique un numéro WhatsApp valide.' });
+    }
+    if (!validateEmail(email)) {
+      return res.status(400).json({ error: 'Indique une adresse email valide.' });
+    }
+
+    if (!FEEXPAY_PRIVATE_KEY || !FEEXPAY_SHOP_ID) {
+      return res.status(503).json({
+        code: 'FEEXPAY_NOT_CONFIGURED',
+        error: 'FeexPay n’est pas encore configuré sur le serveur.',
+      });
+    }
+    if (!hasMicodeDb) {
+      return res.status(503).json({
+        code: 'DB_NOT_CONFIGURED',
+        error: 'Base de données non configurée.',
+      });
+    }
+
+    const reference = `MIC-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+    const cohorteLabel = cohorte === 'ordi' ? 'MICODE Ordi' : 'MICODE Mobile';
+    const { firstName, lastName } = splitFullName(fullName);
+    const rawPaymentPhone = sanitizeText(body.paymentPhone || phone).slice(0, 32);
+    const normalizedPhone = normalizeFeexPayPhone(rawPaymentPhone);
+    const requestedNetwork = String(body.network || '').trim().toLowerCase();
+    const network = SUPPORTED_MOBILE_NETWORKS.has(requestedNetwork)
+      ? requestedNetwork
+      : detectBeninNetwork(normalizedPhone);
+
+    if (!network || normalizedPhone.length < 10) {
+      return res.status(400).json({ error: 'Indique un numéro Mobile Money valide et un opérateur actif.' });
+    }
+
+    const { error: insertErr } = await supabaseAdmin.from('micode_inscriptions').insert({
+      reference,
+      cohorte,
+      full_name: fullName,
+      phone,
+      email,
+      amount: MICODE_REGISTRATION_FEE,
+      currency: 'XOF',
+      status: 'pending_payment',
+      provider: 'feexpay',
+      provider_network: network,
+    });
+
+    if (insertErr) {
+      console.error('[micode/register] insert error:', insertErr.message);
+      return res.status(500).json({ error: 'Impossible d’enregistrer l’inscription.' });
+    }
+
+    const returnUrl = `${SITE_URL}/micode/confirmation?ref=${encodeURIComponent(reference)}`;
+    const feexPayload = {
+      shop: FEEXPAY_SHOP_ID,
+      amount: String(MICODE_REGISTRATION_FEE),
+      phoneNumber: normalizedPhone,
+      description: sanitizeFeexPayDescription(`Inscription ${cohorteLabel} ${reference}`),
+      callback_info: reference,
+      first_name: firstName,
+      last_name: lastName,
+      email,
+      ...(REDIRECT_MOBILE_NETWORKS.has(network)
+        ? { return_url: returnUrl, cancel_url: `${SITE_URL}/micode/inscription` }
+        : {}),
+    };
+
+    const feexRes = await fetch(`${FEEXPAY_API_BASE_URL}/api/transactions/public/requesttopay/${network}`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${FEEXPAY_PRIVATE_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(feexPayload),
+    });
+
+    const feexData = await feexRes.json().catch(() => ({}));
+    const providerRef = typeof feexData.reference === 'string' ? feexData.reference.trim() : '';
+    const payUrl = extractSafeFeexPayUrl(
+      feexData.payment_url || feexData.paymentUrl || feexData.pay_url || feexData.url
+    );
+
+    if (!feexRes.ok || !providerRef) {
+      const rawErr = sanitizeText(feexData.message || feexData.error || `HTTP_${feexRes.status}`);
+      console.error('[micode/register] FeexPay error:', feexRes.status, rawErr);
+      await supabaseAdmin
+        .from('micode_inscriptions')
+        .update({
+          status: 'failed',
+          provider_ref: providerRef || null,
+          failure_reason: rawErr,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('reference', reference);
+
+      return res.status(502).json({
+        error: rawErr || 'FeexPay n’a pas pu démarrer le paiement. Réessaie dans un instant.',
+      });
+    }
+
+    await supabaseAdmin
+      .from('micode_inscriptions')
+      .update({
+        provider_ref: providerRef,
+        provider_network: network,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('reference', reference);
+
+    return res.status(200).json({
+      ok: true,
+      reference,
+      amount: MICODE_REGISTRATION_FEE,
+      status: normalizeFeexPayStatus(feexData.status) === 'SUCCESSFUL' ? 'paid' : 'pending_payment',
+      flow: payUrl ? 'redirect' : 'push',
+      network,
+      payUrl: payUrl || null,
+    });
+  } catch (err) {
+    console.error('[micode/register] error:', err && err.message ? err.message : err);
+    return res.status(500).json({ error: 'Erreur interne lors de l’inscription.' });
+  }
+});
+
+app.get('/api/micode/status/:ref', generalLimiter, async (req, res) => {
+  try {
+    const reference = String(req.params.ref || '').trim().toUpperCase();
+    if (!/^MIC-[A-Z0-9]{8}$/.test(reference)) {
+      return res.status(400).json({ error: 'Référence invalide.' });
+    }
+    if (!hasMicodeDb) {
+      return res.status(503).json({ error: 'Base de données non configurée.' });
+    }
+
+    const { data, error } = await supabaseAdmin
+      .from('micode_inscriptions')
+      .select('reference, status, cohorte, full_name, amount, provider_ref')
+      .eq('reference', reference)
+      .maybeSingle();
+
+    if (error || !data) {
+      return res.status(404).json({ error: 'Inscription introuvable.' });
+    }
+
+    let currentStatus = data.status;
+
+    // Fallback serveur-à-serveur si le webhook n'est pas encore arrivé
+    if (
+      currentStatus === 'pending_payment' &&
+      data.provider_ref &&
+      FEEXPAY_PRIVATE_KEY &&
+      FEEXPAY_SHOP_ID
+    ) {
+      const check = await fetchFeexPayStatus(data.provider_ref).catch(() => ({ ok: false }));
+      if (check.ok && (!check.shop || check.shop === FEEXPAY_SHOP_ID)) {
+        if (check.status === 'SUCCESSFUL') {
+          const result = await finalizeMicodePaid({
+            internalRef: data.reference,
+            providerRef: data.provider_ref,
+            network: check.network,
+            verifiedAmount: check.amount > 0 ? check.amount : Number(data.amount || 0),
+          });
+          if (result.ok) currentStatus = 'paid';
+        } else if (check.status === 'FAILED') {
+          await supabaseAdmin
+            .from('micode_inscriptions')
+            .update({
+              status: 'failed',
+              failure_reason: check.reason || 'FAILED',
+              updated_at: new Date().toISOString(),
+            })
+            .eq('reference', data.reference)
+            .eq('status', 'pending_payment');
+          currentStatus = 'failed';
+        }
+      }
+    }
+
+    return res.status(200).json({
+      reference: data.reference,
+      status: currentStatus,
+      cohorte: data.cohorte,
+      fullName: data.full_name,
+      amount: data.amount,
+    });
+  } catch (err) {
+    console.error('[micode/status] error:', err && err.message ? err.message : err);
+    return res.status(500).json({ error: 'Erreur interne.' });
+  }
+});
 
 // Route racine
 app.get('/', (req, res) => {

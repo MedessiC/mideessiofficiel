@@ -21,6 +21,8 @@ export const ROUTES = {
   BLOG: '/article',
   BLOG_POST: '/article/:slug',
   APPRENDRE: '/apprendre',
+  MICODE_INSCRIPTION: '/micode/inscription',
+  MICODE_CONFIRMATION: '/micode/confirmation',
   FORMATION_DETAIL: '/apprendre/formations/:slug',
   FORMATION_PARCOURS: '/apprendre/formations/:slug/parcours',
   FORMATION_BLOC_FONDAMENTAUX: '/apprendre/formations/developpement-web/fondamentaux-web',

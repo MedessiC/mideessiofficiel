@@ -4,6 +4,7 @@ import { Search, ArrowRight, CheckCircle2, Clock, CreditCard, X, Sparkles } from
 import { supabase, fetchBooksWithFallback } from '../lib/supabase';
 import SEO from '../components/SEO';
 import Bookcase3DShelves from '../components/Bookcase3DShelves';
+import MicodeHeroSection from '../components/MicodeHeroSection';
 import { type BookRecord } from '../utils/bookMeta';
 
 /* ============================================================
@@ -59,7 +60,7 @@ const Learn = () => {
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
-    document.title = 'MIDEESSI Learn — Formations & Bibliothèque';
+    document.title = 'MICODE — MIDEESSI Learn';
     fetchBooks();
     fetchFormations();
   }, []);
@@ -143,6 +144,14 @@ const Learn = () => {
     );
   });
 
+  const scrollToProgram = () => {
+    setActiveTab('formations');
+    requestAnimationFrame(() => {
+      const target = document.getElementById('formations-section');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
+
   return (
     <>
       <style>{`
@@ -200,77 +209,22 @@ const Learn = () => {
       `}</style>
 
       <SEO
-        title="MIDEESSI Learn — Bibliothèque Tech Africaine"
-        description="Des guides et livres PDF pratiques pour progresser en tech, entrepreneuriat et design depuis votre smartphone."
+        title="MICODE — MIDEESSI Learn | Coder avec l'IA"
+        description="Apprends à coder avec l'IA, même avec juste un smartphone. 3 mois de formation pratique en télétravail suivis de 3 mois de stage chez MIDEESSI. Inscriptions du 16 au 26 décembre 2026."
       />
 
       <div style={{ backgroundColor: '#FAFAFA' }}>
 
         {/* ═══════════════════════════════════════════════
-            HERO — même rythme que NewHome HeroSection
+            PREMIÈRE SECTION — MICODE (style NewHome)
             ═══════════════════════════════════════════════ */}
-        <section
-          style={{
-            backgroundColor: 'var(--color-bg-primary)',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'flex-start',
-            padding: 'clamp(88px, 14vh, 132px) 0 clamp(40px, 5vh, 64px)',
-          }}
-        >
-          <div className="max-w-[1200px] mx-auto px-6 lg:px-12 w-full">
-
-            {/* Eyebrow */}
-            <p
-              className="text-sm uppercase text-center"
-              style={{
-                letterSpacing: '0.26em',
-                color: 'var(--color-text-secondary)',
-                marginBottom: '1.25rem',
-              }}
-            >
-              MIDEESSI Learn
-            </p>
-
-            {/* H1 — même scale clamp que NewHome */}
-            <h1
-              className="font-bold text-center mx-auto"
-              style={{
-                fontSize: 'clamp(36px, 7vw, 62px)',
-                lineHeight: 1.06,
-                letterSpacing: '-0.04em',
-                color: 'var(--color-text-primary)',
-                maxWidth: '780px',
-              }}
-            >
-              <span style={{ display: 'block' }}>Formations et</span>
-              <span style={{ display: 'block', color: 'var(--color-brand)' }}>Livres</span>
-            </h1>
-
-            {/* Description */}
-            <p
-              className="text-center mx-auto"
-              style={{
-                marginTop: 'clamp(18px, 2.5vh, 28px)',
-                fontSize: 'clamp(16px, 2vw, 20px)',
-                lineHeight: 1.75,
-                color: 'var(--color-text-secondary)',
-                maxWidth: '540px',
-              }}
-            >
-              Accédez à des connaissances qui vous correspondent et vous font évoluer.
-            </p>
-
-          </div>
-        </section>
-
-        {/* White micro-spacer — identique à NewHome */}
-        <div className="w-full bg-white" style={{ height: '20px', margin: '0 0 1px 0' }} />
+        <MicodeHeroSection onProgramClick={scrollToProgram} />
 
         {/* ═══════════════════════════════════════════════
             BARRE RECHERCHE + ONGLETS — pleine largeur
             ═══════════════════════════════════════════════ */}
         <section
+          id="formations-section"
           data-scroll-reveal
           style={{ backgroundColor: '#FFFFFF', borderBottom: '1px solid #E5E7EB', padding: '18px 0' }}
         >
