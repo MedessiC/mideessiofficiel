@@ -180,7 +180,7 @@ export default function BookDetail() {
 
   const handleReadClick = (_startPage?: number) => {
     if (!book?.pdf_url) {
-      navigate('/commander');
+      if (book) navigate(getRoute.libraryAchat(getBookSlug(book)));
       return;
     }
     setShowInlineReader(true);
@@ -198,11 +198,7 @@ export default function BookDetail() {
 
   const handleBuyOrDownload = () => {
     if (!book) return;
-    if (book.buy_url) {
-      window.open(book.buy_url, '_blank', 'noopener,noreferrer');
-      return;
-    }
-    navigate('/commander');
+    navigate(getRoute.libraryAchat(getBookSlug(book)));
   };
 
   // ── Loading ───────────────────────────────────────────────────────────────

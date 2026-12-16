@@ -1,0 +1,687 @@
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft, BookOpen, Check, Loader2 } from 'lucide-react';
+import { isValidPhoneNumber, type CountryCode } from 'libphonenumber-js';
+import SEO from '../components/SEO';
+import AppleImage from '../components/AppleImage';
+import InternationalPhoneInput, { type PhoneChangePayload } from '../components/InternationalPhoneInput';
+import { supabase } from '../lib/supabase';
+import {
+  DEFAULT_BOOK_PRICE,
+  getBookSlug,
+  isBookUuid,
+  normalizeBookCategory,
+  slugifyBookTitle,
+  type BookRecord,
+} from '../utils/bookMeta';
+import { getRoute, ROUTES } from '../utils/routes';
+
+type PaymentCountry = 'BJ' | 'TG' | 'CI' | 'SN' | 'BF' | 'CG';
+type FeexPayNetwork =
+  | 'mtn'
+  | 'moov'
+  | 'celtiis_bj'
+  | 'togocom_tg'
+  | 'moov_tg'
+  | 'mtn_ci'
+  | 'moov_ci'
+  | 'orange_ci'
+  | 'free_sn'
+  | 'orange_sn'
+  | 'moov_bf'
+  | 'mtn_cg';
+
+interface OperatorOption {
+  id: FeexPayNetwork;
+  label: string;
+  logo?: string;
+  logoClass?: string;
+}
+
+const PAYMENT_COUNTRIES: CountryCode[] = ['BJ', 'TG', 'CI', 'SN', 'BF', 'CG'];
+const PAYMENT_COUNTRY_SET = new Set<string>(PAYMENT_COUNTRIES);
+
+const MTN_LOGO = '/micode-operators/mtn-momo.webp';
+const MOOV_LOGO = '/micode-operators/moov-money.webp';
+const CELTIIS_LOGO = '/micode-operators/celtiis.svg';
+
+const OPERATORS_BY_COUNTRY: Record<PaymentCountry, OperatorOption[]> = {
+  BJ: [
+    { id: 'mtn', label: 'MTN MoMo', logo: MTN_LOGO, logoClass: 'h-9 w-9 rounded-lg object-contain' },
+    { id: 'moov', label: 'Moov Money', logo: MOOV_LOGO, logoClass: 'h-10 w-auto max-w-full object-contain' },
+    { id: 'celtiis_bj', label: 'Celtiis Cash', logo: CELTIIS_LOGO, logoClass: 'h-9 w-auto max-w-full object-contain' },
+  ],
+  TG: [
+    { id: 'togocom_tg', label: 'Mixx / T-Money' },
+    { id: 'moov_tg', label: 'Flooz Moov', logo: MOOV_LOGO, logoClass: 'h-10 w-auto max-w-full object-contain' },
+  ],
+  CI: [
+    { id: 'mtn_ci', label: 'MTN MoMo', logo: MTN_LOGO, logoClass: 'h-9 w-9 rounded-lg object-contain' },
+    { id: 'moov_ci', label: 'Moov Money', logo: MOOV_LOGO, logoClass: 'h-10 w-auto max-w-full object-contain' },
+    { id: 'orange_ci', label: 'Orange Money' },
+  ],
+  SN: [
+    { id: 'free_sn', label: 'Free Money' },
+    { id: 'orange_sn', label: 'Orange Money' },
+  ],
+  BF: [{ id: 'moov_bf', label: 'Moov Money', logo: MOOV_LOGO, logoClass: 'h-10 w-auto max-w-full object-contain' }],
+  CG: [{ id: 'mtn_cg', label: 'MTN MoMo', logo: MTN_LOGO, logoClass: 'h-9 w-9 rounded-lg object-contain' }],
+};
+
+const BJ_MTN_PREFIXES = new Set([
+  '42', '46', '50', '51', '52', '53', '54', '56', '57', '59',
+  '61', '62', '66', '67', '69', '90', '91', '96', '97',
+]);
+const BJ_MOOV_PREFIXES = new Set([
+  '45', '55', '58', '60', '63', '64', '65', '68', '94', '95', '98', '99',
+]);
+const BJ_CELTIIS_PREFIXES = new Set([
+  '20', '21', '22', '23', '24', '25', '26', '27', '28', '29',
+  '40', '41', '43', '44', '47', '48', '49',
+]);
+const TG_MOOV_PREFIXES = new Set(['96', '97', '98', '99', '79']);
+
+function detectNetwork(country: PaymentCountry, e164: string): FeexPayNetwork | null {
+  const digits = e164.replace(/\D/g, '');
+  if (country === 'BJ') {
+    const local = digits.startsWith('229') ? digits.slice(3) : digits;
+    const prefix = local.startsWith('01') ? local.slice(2, 4) : local.slice(0, 2);
+    if (local.length >= 4) {
+      if (BJ_MTN_PREFIXES.has(prefix)) return 'mtn';
+      if (BJ_MOOV_PREFIXES.has(prefix)) return 'moov';
+      if (BJ_CELTIIS_PREFIXES.has(prefix)) return 'celtiis_bj';
+    }
+    return null;
+  }
+  if (country === 'TG') {
+    const local = digits.startsWith('228') ? digits.slice(3) : digits;
+    if (local.length >= 2) {
+      return TG_MOOV_PREFIXES.has(local.slice(0, 2)) ? 'moov_tg' : 'togocom_tg';
+    }
+    return null;
+  }
+  if (country === 'CI') {
+    const local = digits.startsWith('225') ? digits.slice(3) : digits;
+    if (local.startsWith('05')) return 'mtn_ci';
+    if (local.startsWith('01')) return 'moov_ci';
+    if (local.startsWith('07')) return 'orange_ci';
+    return null;
+  }
+  if (country === 'SN') {
+    const local = digits.startsWith('221') ? digits.slice(3) : digits;
+    if (local.startsWith('76')) return 'free_sn';
+    if (local.startsWith('77') || local.startsWith('78')) return 'orange_sn';
+    return null;
+  }
+  if (country === 'BF') return 'moov_bf';
+  if (country === 'CG') return 'mtn_cg';
+  return null;
+}
+
+const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\/$/, '');
+const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+const PURCHASE_ENDPOINT = SUPABASE_URL
+  ? `${SUPABASE_URL}/functions/v1/book-purchase`
+  : '/api/books/purchase';
+const WHATSAPP_NUMBER = '2290164409691';
+
+const BookAchat = () => {
+  const { slug: routeParam } = useParams<{ slug: string }>();
+  const navigate = useNavigate();
+
+  const [book, setBook] = useState<BookRecord | null>(null);
+  const [loadingBook, setLoadingBook] = useState(true);
+  const [bookError, setBookError] = useState('');
+
+  const [fullName, setFullName] = useState('');
+  const [waCountry, setWaCountry] = useState<CountryCode>('BJ');
+  const [waNational, setWaNational] = useState('');
+  const [waE164, setWaE164] = useState('');
+
+  const [payCountry, setPayCountry] = useState<PaymentCountry>('BJ');
+  const [payNational, setPayNational] = useState('');
+  const [payE164, setPayE164] = useState('');
+  const [network, setNetwork] = useState<FeexPayNetwork>('mtn');
+  const [networkLockedByUser, setNetworkLockedByUser] = useState(false);
+
+  const [email, setEmail] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [showWhatsappFallback, setShowWhatsappFallback] = useState(false);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+    const param = (routeParam || '').trim();
+    if (!param) {
+      setBookError('Guide introuvable.');
+      setLoadingBook(false);
+      return;
+    }
+
+    let cancelled = false;
+    (async () => {
+      try {
+        setLoadingBook(true);
+        let data: BookRecord | null = null;
+
+        if (isBookUuid(param)) {
+          const res = await supabase.from('books').select('*').eq('id', param).maybeSingle();
+          if (res.error) throw res.error;
+          data = res.data as BookRecord | null;
+        } else {
+          const res = await supabase.from('books').select('*').eq('slug', param).maybeSingle();
+          if (res.error && res.error.code !== '42703') throw res.error;
+          data = (res.data as BookRecord | null) || null;
+
+          if (!data) {
+            const target = slugifyBookTitle(param);
+            const { data: candidates } = await supabase.from('books').select('id, slug, title');
+            const matched = (candidates || []).find(
+              (row) =>
+                row.slug === param ||
+                row.slug === target ||
+                slugifyBookTitle(row.title) === target,
+            );
+            if (matched?.id) {
+              const fullRes = await supabase
+                .from('books')
+                .select('*')
+                .eq('id', matched.id)
+                .maybeSingle();
+              if (fullRes.error) throw fullRes.error;
+              data = fullRes.data as BookRecord | null;
+            }
+          }
+        }
+
+        if (cancelled) return;
+        if (!data) {
+          setBookError('Guide introuvable dans la bibliothèque.');
+          return;
+        }
+
+        setBook(data);
+        const canonical = getBookSlug(data);
+        if (canonical && param !== canonical) {
+          navigate(getRoute.libraryAchat(canonical), { replace: true });
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setBookError(err instanceof Error ? err.message : 'Erreur lors du chargement du guide.');
+        }
+      } finally {
+        if (!cancelled) setLoadingBook(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [routeParam, navigate]);
+
+  const effectivePrice = useMemo(() => {
+    const raw = Number(book?.price);
+    return !Number.isNaN(raw) && raw >= DEFAULT_BOOK_PRICE ? raw : DEFAULT_BOOK_PRICE;
+  }, [book?.price]);
+
+  const availableOperators = useMemo(
+    () => OPERATORS_BY_COUNTRY[payCountry] || OPERATORS_BY_COUNTRY.BJ,
+    [payCountry],
+  );
+
+  const canCopyFromWhatsapp = Boolean(waE164 && PAYMENT_COUNTRY_SET.has(waCountry));
+
+  const handleWhatsappChange = (payload: PhoneChangePayload) => {
+    setWaCountry(payload.country);
+    setWaNational(payload.national);
+    setWaE164(payload.e164);
+  };
+
+  const handlePaymentPhoneChange = (payload: PhoneChangePayload) => {
+    const nextCountry = PAYMENT_COUNTRY_SET.has(payload.country)
+      ? (payload.country as PaymentCountry)
+      : payCountry;
+
+    const countryChanged = nextCountry !== payCountry;
+    setPayCountry(nextCountry);
+    setPayNational(payload.national);
+    setPayE164(payload.e164);
+
+    if (countryChanged) {
+      setNetworkLockedByUser(false);
+      const detected = detectNetwork(nextCountry, payload.e164);
+      setNetwork(detected || OPERATORS_BY_COUNTRY[nextCountry][0].id);
+      return;
+    }
+
+    if (!networkLockedByUser) {
+      const detected = detectNetwork(nextCountry, payload.e164);
+      if (detected) setNetwork(detected);
+    }
+  };
+
+  const handleCopyWhatsappToPayment = () => {
+    if (!canCopyFromWhatsapp) return;
+    const nextCountry = waCountry as PaymentCountry;
+    setPayCountry(nextCountry);
+    setPayNational(waNational);
+    setPayE164(waE164);
+    setNetworkLockedByUser(false);
+    const detected = detectNetwork(nextCountry, waE164);
+    setNetwork(detected || OPERATORS_BY_COUNTRY[nextCountry][0].id);
+  };
+
+  const buildWhatsappUrl = () => {
+    const title = book?.title || routeParam || 'Guide MIDEESSI';
+    const parts = [
+      `Bonjour MIDEESSI, je souhaite acheter le guide « ${title} » (${effectivePrice.toLocaleString('fr-FR')} FCFA).`,
+      fullName.trim() ? `Nom : ${fullName.trim()}` : '',
+      waE164 ? `WhatsApp : ${waE164}` : '',
+      payE164 && payE164 !== waE164 ? `Paiement : ${payE164}` : '',
+      email.trim() ? `Email : ${email.trim()}` : '',
+    ].filter(Boolean);
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(parts.join('\n'))}`;
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!book) return;
+    setError(null);
+    setShowWhatsappFallback(false);
+
+    const cleanName = fullName.trim();
+    const cleanEmail = email.trim().toLowerCase();
+
+    if (cleanName.length < 2) {
+      setError('Indique ton nom complet.');
+      return;
+    }
+    if (!waE164 || !isValidPhoneNumber(waE164, waCountry)) {
+      setError('Indique un numéro WhatsApp valide (vérifie le pays et les chiffres).');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setError('Indique une adresse email valide.');
+      return;
+    }
+    if (!payE164 || !isValidPhoneNumber(payE164, payCountry)) {
+      setError('Indique un numéro Mobile Money valide pour le paiement.');
+      return;
+    }
+
+    const slug = getBookSlug(book);
+    setSubmitting(true);
+    try {
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (SUPABASE_ANON_KEY) {
+        headers.apikey = SUPABASE_ANON_KEY;
+        headers.Authorization = `Bearer ${SUPABASE_ANON_KEY}`;
+      }
+
+      const response = await fetch(PURCHASE_ENDPOINT, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          bookSlug: slug,
+          fullName: cleanName,
+          phone: waE164,
+          paymentPhone: payE164,
+          network,
+          email: cleanEmail,
+        }),
+      });
+
+      const payload = await response.json().catch(() => ({} as Record<string, unknown>));
+
+      if (!response.ok) {
+        const code = typeof payload.code === 'string' ? payload.code : '';
+        if (response.status === 503 || code === 'FEEXPAY_NOT_CONFIGURED' || code === 'DB_NOT_CONFIGURED') {
+          setError('Le paiement en ligne est momentanément indisponible. Tu peux finaliser sur WhatsApp.');
+          setShowWhatsappFallback(true);
+          return;
+        }
+        const message = typeof payload.error === 'string'
+          ? payload.error
+          : 'Impossible de lancer le paiement pour le moment.';
+        setError(message);
+        return;
+      }
+
+      const payUrl = typeof payload.payUrl === 'string' ? payload.payUrl : '';
+      const reference = typeof payload.reference === 'string' ? payload.reference : '';
+
+      if (reference) {
+        try {
+          sessionStorage.setItem(`book_last_ref_${slug}`, reference);
+          sessionStorage.setItem('book_last_ref', reference);
+        } catch {
+          // ignore storage restrictions
+        }
+      }
+
+      if (payUrl && /^https:\/\//i.test(payUrl)) {
+        window.location.href = payUrl;
+        return;
+      }
+
+      if (reference) {
+        navigate(`${getRoute.libraryConfirmation(slug)}?ref=${encodeURIComponent(reference)}`);
+        return;
+      }
+
+      setError('Référence de paiement introuvable. Réessaie ou passe par WhatsApp.');
+      setShowWhatsappFallback(true);
+    } catch {
+      setError('Connexion au serveur impossible. Tu peux finaliser ton achat sur WhatsApp.');
+      setShowWhatsappFallback(true);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (loadingBook) {
+    return (
+      <div className="min-h-screen bg-white flex items-center justify-center pt-20">
+        <Loader2 className="w-8 h-8 animate-spin text-[#191970]" />
+      </div>
+    );
+  }
+
+  if (bookError || !book) {
+    return (
+      <div className="min-h-screen bg-white pt-[110px] px-5 text-center">
+        <BookOpen className="w-12 h-12 text-[#CBD5E1] mx-auto mb-3" />
+        <h1 className="text-2xl font-bold text-[#191970]">Guide introuvable</h1>
+        <p className="mt-2 text-sm text-[#64748B]">{bookError || 'Ce guide n’existe pas.'}</p>
+        <Link
+          to={ROUTES.LIBRARY}
+          className="mt-6 inline-flex items-center justify-center gap-2 rounded-full bg-[#191970] px-6 py-3 text-sm font-semibold text-white"
+        >
+          <ArrowLeft size={16} />
+          Retour à la bibliothèque
+        </Link>
+      </div>
+    );
+  }
+
+  const bookSlug = getBookSlug(book);
+  const categoryLabel = normalizeBookCategory(book.category);
+
+  return (
+    <>
+      <SEO
+        title={`Achat · ${book.title} — MIDEESSI`}
+        description={`Achète le guide PDF ${book.title} (${effectivePrice.toLocaleString('fr-FR')} FCFA) par Mobile Money.`}
+        image={book.cover_image}
+      />
+
+      <div className="min-h-screen bg-white text-[#0F172A] pt-[84px] pb-24 px-5 lg:px-10">
+        <div className="mx-auto w-full max-w-[1120px] lg:grid lg:grid-cols-[minmax(0,520px)_minmax(0,1fr)] lg:items-start lg:gap-14">
+          {/* ── Colonne gauche : Achat ── */}
+          <div className="mx-auto w-full max-w-[520px] lg:mx-0">
+            <Link
+              to={getRoute.libraryDetail(bookSlug)}
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#64748B] hover:text-[#191970] transition-colors mb-6"
+            >
+              <ArrowLeft size={16} />
+              Retour au guide
+            </Link>
+
+            <h1
+              className="font-extrabold tracking-tight text-[#191970]"
+              style={{ fontSize: 'clamp(30px, 6vw, 42px)', lineHeight: 1.08 }}
+            >
+              Achat
+            </h1>
+            <p className="mt-2 text-sm text-[#475569]">
+              {book.title}
+              {book.pages ? ` · ${book.pages} pages` : ''} · PDF complet à télécharger immédiatement après paiement.
+            </p>
+
+            {/* Récapitulatif visuel du guide */}
+            <div className="mt-6 flex items-center gap-4 rounded-2xl border border-[#E2E8F0] bg-[#FAFAFA] p-3.5">
+              <div className="h-[88px] w-[58px] shrink-0 overflow-hidden rounded-lg bg-[#191970] shadow-[0_8px_18px_rgba(25,25,112,0.16)]">
+                {book.cover_image ? (
+                  <AppleImage
+                    eager
+                    src={book.cover_image}
+                    alt={book.title}
+                    className="h-full w-full object-cover"
+                    offsetY={6}
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-white/60">
+                    <BookOpen size={20} />
+                  </div>
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                  {categoryLabel}
+                  {book.level ? ` · ${book.level}` : ''}
+                </p>
+                <p className="mt-0.5 text-sm sm:text-base font-bold leading-snug text-[#0F172A] line-clamp-2">
+                  {book.title}
+                </p>
+                <p className="mt-1 text-sm font-extrabold text-[#191970]">
+                  {effectivePrice.toLocaleString('fr-FR')} FCFA
+                </p>
+              </div>
+            </div>
+
+            <form onSubmit={handleSubmit} className="mt-7 space-y-5" noValidate>
+              {/* Nom complet */}
+              <div>
+                <label htmlFor="book-fullname" className="block text-sm font-medium text-[#0F172A] mb-1.5">
+                  Nom complet
+                </label>
+                <input
+                  id="book-fullname"
+                  type="text"
+                  autoComplete="name"
+                  required
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Ex. Jean Codjo"
+                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-4 py-3 text-sm text-[#0F172A] placeholder:text-[#94A3B8] outline-none focus:border-[#191970] focus:ring-2 focus:ring-[#191970]/15 transition-all"
+                />
+              </div>
+
+              {/* WhatsApp */}
+              <div>
+                <label htmlFor="book-whatsapp" className="block text-sm font-medium text-[#0F172A] mb-1.5">
+                  Numéro WhatsApp
+                </label>
+                <InternationalPhoneInput
+                  id="book-whatsapp"
+                  value={waNational}
+                  country={waCountry}
+                  onChange={handleWhatsappChange}
+                  disabled={submitting}
+                  required
+                />
+              </div>
+
+              {/* Email */}
+              <div>
+                <label htmlFor="book-email" className="block text-sm font-medium text-[#0F172A] mb-1.5">
+                  Email
+                </label>
+                <input
+                  id="book-email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="toi@email.com"
+                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-4 py-3 text-sm text-[#0F172A] placeholder:text-[#94A3B8] outline-none focus:border-[#191970] focus:ring-2 focus:ring-[#191970]/15 transition-all"
+                />
+              </div>
+
+              {/* Numéro de paiement Mobile Money séparé */}
+              <div className="border-t border-[#EEF1F5] pt-5">
+                <div className="mb-1.5 flex items-center justify-between gap-2">
+                  <label htmlFor="book-payment-phone" className="text-sm font-medium text-[#0F172A]">
+                    Numéro de paiement Mobile Money
+                  </label>
+                  {canCopyFromWhatsapp && (
+                    <button
+                      type="button"
+                      onClick={handleCopyWhatsappToPayment}
+                      className="text-xs font-semibold text-[#191970] hover:underline whitespace-nowrap"
+                    >
+                      Même que WhatsApp
+                    </button>
+                  )}
+                </div>
+
+                <InternationalPhoneInput
+                  id="book-payment-phone"
+                  value={payNational}
+                  country={payCountry}
+                  allowedCountries={PAYMENT_COUNTRIES}
+                  onChange={handlePaymentPhoneChange}
+                  disabled={submitting}
+                  required
+                />
+
+                <div
+                  className={`mt-2.5 grid gap-2 ${
+                    availableOperators.length === 1
+                      ? 'grid-cols-1'
+                      : availableOperators.length === 2
+                        ? 'grid-cols-2'
+                        : 'grid-cols-3'
+                  }`}
+                  role="group"
+                  aria-label="Opérateur Mobile Money"
+                >
+                  {availableOperators.map((opt) => {
+                    const active = network === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => {
+                          setNetwork(opt.id);
+                          setNetworkLockedByUser(true);
+                        }}
+                        aria-pressed={active}
+                        aria-label={opt.label}
+                        title={opt.label}
+                        className={`relative flex h-14 items-center justify-center rounded-xl border bg-white px-3 transition-all ${
+                          active
+                            ? 'border-[#191970] ring-2 ring-[#191970]/20 shadow-[0_8px_20px_rgba(25,25,112,0.08)]'
+                            : 'border-[#E2E8F0] hover:border-[#CBD5E1] opacity-85 hover:opacity-100'
+                        }`}
+                      >
+                        {active && (
+                          <span
+                            className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#191970] text-white"
+                            aria-hidden="true"
+                          >
+                            <Check size={10} strokeWidth={3} />
+                          </span>
+                        )}
+                        {opt.logo ? (
+                          <img
+                            src={opt.logo}
+                            alt={opt.label}
+                            className={opt.logoClass || 'h-9 w-auto object-contain'}
+                            loading="eager"
+                            decoding="async"
+                          />
+                        ) : (
+                          <span className="text-xs font-semibold text-[#334155]">
+                            {opt.label}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Résumé tarifaire minimal */}
+              <div className="space-y-2 border-t border-[#EEF1F5] pt-4">
+                <div className="flex items-baseline justify-between text-xs text-[#64748B]">
+                  <span>Format</span>
+                  <span className="font-semibold text-[#334155]">PDF numérique complet</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium text-[#0F172A]">Achat (à payer maintenant)</span>
+                  <span className="text-lg font-extrabold text-[#191970]">
+                    {effectivePrice.toLocaleString('fr-FR')} FCFA
+                  </span>
+                </div>
+              </div>
+
+              {error && (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                >
+                  <p>{error}</p>
+                  {showWhatsappFallback && (
+                    <a
+                      href={buildWhatsappUrl()}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-2 inline-block font-semibold text-[#191970] underline"
+                    >
+                      Finaliser sur WhatsApp →
+                    </a>
+                  )}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#191970] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_10px_26px_rgba(25,25,112,0.2)] hover:bg-[#141560] disabled:opacity-65 transition-all"
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 size={17} className="animate-spin" />
+                    Envoi de la demande…
+                  </>
+                ) : (
+                  `Payer ${effectivePrice.toLocaleString('fr-FR')} FCFA`
+                )}
+              </button>
+
+              <p className="text-center text-xs text-[#64748B]">
+                Mobile Money · Bénin, Togo, Côte d’Ivoire, Sénégal, Burkina, Congo
+              </p>
+            </form>
+          </div>
+
+          {/* ── Colonne droite (PC) : Validation identique à MICODE ── */}
+          <div className="hidden lg:flex lg:sticky lg:top-[84px] items-end justify-center pt-6">
+            <div className="relative w-full max-w-[490px]">
+              <AppleImage
+                eager
+                src="/micode-guide-wink.webp"
+                alt="Validation achat MIDEESSI Learn avec pouce levé et clin d’œil"
+                width={760}
+                height={1013}
+                className="block w-full h-auto object-contain select-none"
+                offsetY={14}
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-20"
+                style={{
+                  background: 'linear-gradient(180deg, rgba(255,255,255,0) 0%, #FFFFFF 100%)',
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default BookAchat;

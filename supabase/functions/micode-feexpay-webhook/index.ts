@@ -50,7 +50,9 @@ Deno.serve(async (req) => {
     const candidateInternal = String(payload.order_id ?? payload.callback_info ?? "")
       .trim()
       .toUpperCase();
-    const internalRef = /^MIC-[A-Z0-9]{8}$/.test(candidateInternal) ? candidateInternal : "";
+    const isBookRef = /^LIB-[A-Z0-9]{8}$/.test(candidateInternal);
+    const isMicodeRef = /^MIC-[A-Z0-9]{8}$/.test(candidateInternal);
+    const internalRef = isMicodeRef || isBookRef ? candidateInternal : "";
     const providerRef = sanitizeText(payload.reference ?? "", 120);
 
     // Ignore events from other products (e.g. Essor tickets) on the shared FeexPay shop
@@ -60,14 +62,26 @@ Deno.serve(async (req) => {
 
     const supabase = createClient(supabaseUrl, serviceRoleKey);
 
-    if (!internalRef && providerRef) {
-      const { data: match } = await supabase
+    let product: "micode" | "book" | null = isMicodeRef ? "micode" : isBookRef ? "book" : null;
+
+    if (!product && providerRef) {
+      const { data: micMatch } = await supabase
         .from("micode_inscriptions")
         .select("reference")
         .eq("provider_ref", providerRef)
         .maybeSingle();
-      if (!match) {
-        return jsonResponse({ received: true, ignored: "not_micode" }, 200);
+      if (micMatch) {
+        product = "micode";
+      } else {
+        const { data: bookMatch } = await supabase
+          .from("book_purchases")
+          .select("reference")
+          .eq("provider_ref", providerRef)
+          .maybeSingle();
+        if (bookMatch) product = "book";
+      }
+      if (!product) {
+        return jsonResponse({ received: true, ignored: "not_micode_or_book" }, 200);
       }
     }
 
@@ -84,6 +98,50 @@ Deno.serve(async (req) => {
     }
     if (check.status === "PENDING") {
       return jsonResponse({ error: "still_pending" }, 503);
+    }
+
+    if (product === "book") {
+      let lookup = supabase.from("book_purchases").select("reference, amount");
+      lookup = internalRef
+        ? lookup.eq("reference", internalRef)
+        : lookup.eq("provider_ref", providerRef);
+      const { data: order } = await lookup.maybeSingle();
+      if (!order) {
+        return jsonResponse({ received: true, ignored: "book_order_missing" }, 200);
+      }
+      const verifiedAmount = check.amount > 0 ? check.amount : Number(payload.amount || 0);
+      if (check.status === "SUCCESSFUL") {
+        if (!Number.isFinite(verifiedAmount) || verifiedAmount < Number(order.amount || 2000)) {
+          return jsonResponse({ error: "amount_mismatch" }, 400);
+        }
+        const { error: updErr } = await supabase
+          .from("book_purchases")
+          .update({
+            status: "paid",
+            provider_ref: providerRef || null,
+            provider_network: check.network || sanitizeText(payload.reseau ?? "", 40) || null,
+            paid_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          })
+          .eq("reference", order.reference)
+          .eq("status", "pending_payment");
+        if (updErr) {
+          console.error("[micode-feexpay-webhook] book paid update error:", updErr.message);
+          return jsonResponse({ error: "db_error" }, 500);
+        }
+        return jsonResponse({ received: true, status: "SUCCESSFUL", product: "book" }, 200);
+      }
+      await supabase
+        .from("book_purchases")
+        .update({
+          status: "failed",
+          provider_ref: providerRef || null,
+          failure_reason: check.reason || sanitizeText(payload.reason ?? "FAILED", 160),
+          updated_at: new Date().toISOString(),
+        })
+        .eq("reference", order.reference)
+        .eq("status", "pending_payment");
+      return jsonResponse({ received: true, status: "FAILED", product: "book" }, 200);
     }
 
     if (check.status === "SUCCESSFUL") {

@@ -29,6 +29,8 @@ const Laboratoire = lazy(() => import('./pages/Laboratoire'));
 const EssorShowcasePage = lazy(() => import('./pages/EssorShowcasePage'));
 const Library = lazy(() => import('./pages/Library'));
 const BookDetail = lazy(() => import('./pages/BookDetail'));
+const BookAchat = lazy(() => import('./pages/BookAchat'));
+const BookConfirmation = lazy(() => import('./pages/BookConfirmation'));
 const PdfReaderPage = lazy(() => import('./pages/PdfReaderPage'));
 const Solutions = lazy(() => import('./pages/Solutions'));
 const SiteWebPage = lazy(() => import('./pages/Solutions').then(({ SiteWebPage: Page }) => ({ default: Page })));
@@ -166,6 +168,8 @@ function AppContent() {
             <Route path={ROUTES.LIBRARY} element={<Library />} />
             <Route path={ROUTES.LIBRARY_DETAIL} element={<BookDetail />} />
             <Route path={ROUTES.LIBRARY_READ} element={<PdfReaderPage />} />
+            <Route path={ROUTES.LIBRARY_ACHAT} element={<BookAchat />} />
+            <Route path={ROUTES.LIBRARY_CONFIRMATION} element={<BookConfirmation />} />
             <Route path="/library" element={<LegacyLibraryRedirect mode="list" />} />
             <Route path="/library/:slug" element={<LegacyLibraryRedirect mode="detail" />} />
             <Route path="/library/:slug/read" element={<LegacyLibraryRedirect mode="read" />} />

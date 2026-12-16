@@ -673,7 +673,7 @@ export default function BookDetailStickyStage({
           justify-content: center;
           gap: 8px;
           padding: 11px 24px;
-          border-radius: 12px;
+          border-radius: 9999px;
           background-color: #191970;
           color: #FFD700;
           font-size: 14px;
@@ -694,7 +694,7 @@ export default function BookDetailStickyStage({
           justify-content: center;
           gap: 8px;
           padding: 11px 22px;
-          border-radius: 12px;
+          border-radius: 9999px;
           background-color: rgba(255, 255, 255, 0.72);
           border: 1.5px solid rgba(25, 25, 112, 0.28);
           color: #191970;
