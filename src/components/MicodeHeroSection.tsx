@@ -25,6 +25,7 @@ import {
 
 interface MicodeHeroSectionProps {
   enrollHref?: string;
+  programHref?: string;
   onProgramClick?: () => void;
 }
 
@@ -107,6 +108,7 @@ const DEFAULT_ENROLL_ROUTE = '/micode/inscription';
 
 const MicodeHeroSection = ({
   enrollHref = DEFAULT_ENROLL_ROUTE,
+  programHref = '/apprendre/formations/developpement-web',
   onProgramClick,
 }: MicodeHeroSectionProps) => {
   const isExternalEnroll = /^https?:\/\//i.test(enrollHref);
@@ -791,9 +793,9 @@ const MicodeHeroSection = ({
               Programme
             </button>
           ) : (
-            <a className="micode-btn-secondary" href="#formations-section">
+            <Link className="micode-btn-secondary" to={programHref}>
               Programme
-            </a>
+            </Link>
           )}
         </div>
       </div>

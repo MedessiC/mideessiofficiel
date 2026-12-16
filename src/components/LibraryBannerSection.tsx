@@ -12,10 +12,6 @@ const LibraryBannerSection = ({ featuredBook }: LibraryBannerSectionProps) => {
   const featuredSlug = featuredBook ? getBookSlug(featuredBook) : DEFAULT_BOOK_SLUG;
   const featuredHref = featuredSlug ? getRoute.libraryDetail(featuredSlug) : ROUTES.LIBRARY;
   const isFree = !featuredBook || Number(featuredBook.price || 0) === 0;
-  const pageCount = featuredBook?.pages ? Number(featuredBook.pages) : 66;
-  const shortTitle = featuredBook?.title
-    ? featuredBook.title.split(':')[0].trim()
-    : 'Cybersécurité';
 
   return (
     <section
@@ -112,18 +108,6 @@ const LibraryBannerSection = ({ featuredBook }: LibraryBannerSectionProps) => {
           max-width: 490px;
         }
 
-        .library-banner-meta {
-          margin-top: 14px;
-          font-size: 13px;
-          font-weight: 600;
-          color: #191970;
-          letter-spacing: -0.01em;
-        }
-        .library-banner-meta span {
-          color: #6B5E46;
-          font-weight: 500;
-        }
-
         .library-banner-ctas {
           grid-area: ctas;
           align-self: start;
@@ -201,7 +185,6 @@ const LibraryBannerSection = ({ featuredBook }: LibraryBannerSectionProps) => {
           .library-banner-eyebrow { font-size: 11px; margin-bottom: 10px; }
           .library-banner-title { font-size: 28px; max-width: 340px; }
           .library-banner-desc { margin-top: 12px; font-size: 13.5px; line-height: 1.55; max-width: 340px; }
-          .library-banner-meta { margin-top: 10px; font-size: 12px; }
 
           .library-banner-ctas {
             align-self: auto;
@@ -247,12 +230,6 @@ const LibraryBannerSection = ({ featuredBook }: LibraryBannerSectionProps) => {
           </h2>
           <p className="library-banner-desc">
             Des livres pratiques rédigés par MIDEESSI pour comprendre l’essentiel, étape par étape, sans jargon inutile. Lis en ligne ou garde ton exemplaire.
-          </p>
-          <p className="library-banner-meta">
-            Guide à la une : {shortTitle}{' '}
-            <span>
-              · {pageCount} pages{isFree ? ' · Gratuit' : ''}
-            </span>
           </p>
         </div>
 
