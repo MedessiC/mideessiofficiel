@@ -208,7 +208,7 @@ const FondamentauxWeb = () => {
           <Link to="/apprendre/formations/developpement-web/parcours" className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-4 py-3 text-sm font-semibold text-[#111827] shadow-sm">
             <ArrowLeft size={16} /> Retour au parcours
           </Link>
-          <Link to="/apprendre/formations/developpement-web/quiz/fondamentaux-web" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#191970] px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-[#191970]/20">
+          <Link to="/apprendre/formations/developpement-web/quiz/fondamentaux-web" className="inline-flex items-center justify-center gap-2 rounded-full bg-[#191970] px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-[#191970]/20">
             Passer au quiz <ArrowRight size={16} />
           </Link>
         </div>

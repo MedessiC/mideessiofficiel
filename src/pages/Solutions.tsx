@@ -386,7 +386,7 @@ const Solutions = () => {
                                 {card.subtitle}
                               </p>
                               <div className="mt-4">
-                                <span className={`inline-flex items-center gap-2 px-4 py-2 rounded-md font-semibold ${card.textColor === '#FFFFFF' ? 'bg-white text-[#191970]' : 'm-btn-primary'}`}>
+                                <span className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold ${card.textColor === '#FFFFFF' ? 'bg-white text-[#191970]' : 'm-btn-primary'}`}>
                                   En savoir plus
                                 </span>
                               </div>

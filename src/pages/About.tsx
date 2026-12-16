@@ -405,7 +405,7 @@ const About = () => {
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 max-w-md mx-auto sm:max-w-none">
             <Link
               to={getRoute.solutions()}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#191970] px-6 py-3.5 text-sm font-semibold text-white transition-transform duration-200 hover:scale-105 active:scale-95 shadow-sm"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#191970] px-6 py-3.5 text-sm font-semibold text-white transition-transform duration-200 hover:scale-105 active:scale-95 shadow-sm"
             >
               Découvrir nos solutions
               <ArrowRight size={15} />

@@ -681,7 +681,7 @@ const NewBlogPost = () => {
             <div className="mt-10 p-6 bg-gradient-to-br from-[var(--brand-midnight)] to-black rounded-3xl text-center">
               <h4 className="text-white font-bold mb-2">Projet Digital ?</h4>
               <p className="text-gray-400 text-xs mb-4">Passez à la vitesse supérieure avec nos experts.</p>
-              <Link to="/offres" className="block w-full py-2 bg-gold text-midnight font-bold rounded-xl text-sm hover:scale-105 transition-transform">
+              <Link to="/offres" className="block w-full py-2.5 bg-gold text-midnight font-bold rounded-full text-sm hover:scale-105 transition-transform">
                 Voir nos offres
               </Link>
             </div>

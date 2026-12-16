@@ -16,7 +16,7 @@ const FormationParcours = () => {
         <div className="mx-auto max-w-xl rounded-2xl border border-[#E5E7EB] bg-white p-8 text-center shadow-sm">
           <h1 className="text-2xl font-bold text-[#111827]">Formation introuvable</h1>
           <p className="mt-3 text-sm text-[#4B5563]">Le parcours demandé n’existe pas.</p>
-          <Link to="/apprendre" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#191970] px-4 py-2 text-sm font-semibold text-white">
+          <Link to="/apprendre" className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#191970] px-5 py-2.5 text-sm font-semibold text-white">
             <ArrowLeft size={16} /> Retour à Apprendre
           </Link>
         </div>
@@ -70,7 +70,7 @@ const FormationParcours = () => {
                   </span>
                   <Link
                     to={index === 0 ? '/apprendre/formations/developpement-web/fondamentaux-web' : '#'}
-                    className="rounded-xl bg-[#191970] px-3 py-2 text-sm font-semibold text-white sm:px-4"
+                    className="rounded-full bg-[#191970] px-4 py-2 text-sm font-semibold text-white sm:px-5"
                   >
                     Ouvrir
                   </Link>

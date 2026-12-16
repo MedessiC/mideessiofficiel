@@ -690,7 +690,7 @@ export default function CommanderPage() {
                       persistRedirectTarget(`/commander?offer=${encodeURIComponent(selectedOfferSlug)}&step=5`);
                       navigate('/login');
                     }}
-                    className="inline-flex items-center justify-center px-8 py-3.5 rounded-xl bg-[#191970] text-white font-black text-xs hover:bg-[#141560] shadow-sm transition-all"
+                    className="inline-flex items-center justify-center px-8 py-3.5 rounded-full bg-[#191970] text-white font-black text-xs hover:bg-[#141560] shadow-sm transition-all"
                   >
                     Connexion
                   </button>
@@ -856,7 +856,7 @@ export default function CommanderPage() {
                 <button
                   type="button"
                   onClick={handleFinalValidation}
-                  className="px-8 py-3.5 rounded-xl bg-[#191970] text-white text-xs font-black hover:bg-[#141560] shadow-md transition-all hover:scale-105"
+                  className="px-8 py-3.5 rounded-full bg-[#191970] text-white text-xs font-black hover:bg-[#141560] shadow-md transition-all hover:scale-105"
                 >
                   VALIDER
                 </button>
@@ -882,7 +882,7 @@ export default function CommanderPage() {
                 <button
                   type="button"
                   onClick={() => goToStep(user ? 5 : 4)}
-                  className="px-7 py-3.5 rounded-xl bg-[#191970] text-white text-xs font-black hover:bg-[#141560] transition-all shadow-sm"
+                  className="px-7 py-3.5 rounded-full bg-[#191970] text-white text-xs font-black hover:bg-[#141560] transition-all shadow-sm"
                 >
                   VALIDER
                 </button>
@@ -892,7 +892,7 @@ export default function CommanderPage() {
                 <button
                   type="button"
                   onClick={() => goToStep(5)}
-                  className="px-7 py-3.5 rounded-xl bg-[#191970] text-white text-xs font-black hover:bg-[#141560] transition-all shadow-sm"
+                  className="px-7 py-3.5 rounded-full bg-[#191970] text-white text-xs font-black hover:bg-[#141560] transition-all shadow-sm"
                 >
                   VOIR LES FORMULES
                 </button>
@@ -903,7 +903,7 @@ export default function CommanderPage() {
                   type="button"
                   disabled={isSubmitting}
                   onClick={() => handleFinalValidation(paymentType)}
-                  className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-[#191970] text-white text-xs font-black hover:bg-[#141560] shadow-md transition-all hover:scale-105 disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:scale-100"
+                  className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-[#191970] text-white text-xs font-black hover:bg-[#141560] shadow-md transition-all hover:scale-105 disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:scale-100"
                 >
                   {isSubmitting ? (
                     <>

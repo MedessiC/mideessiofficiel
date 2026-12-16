@@ -385,7 +385,7 @@ const FormationDetail = () => {
                       <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#6B7280]">{block.duration}</span>
                       <button
                         onClick={handleStartParcours}
-                        className="px-4 py-2 text-sm font-semibold rounded-xl bg-[#191970] text-white"
+                        className="px-5 py-2 text-sm font-semibold rounded-full bg-[#191970] text-white"
                       >
                         Ouvrir
                       </button>

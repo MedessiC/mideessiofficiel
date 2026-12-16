@@ -16,7 +16,7 @@ const DetailOffre = () => {
           <p className="text-[var(--text-secondary)] mb-8">Le pack que vous recherchez n'existe pas ou a été retiré.</p>
           <button
             onClick={() => navigate('/offres')}
-            className="inline-flex items-center gap-2 bg-[var(--brand-midnight)] text-white px-6 py-3 rounded-xl font-semibold hover:bg-blue-900 transition-colors"
+            className="inline-flex items-center gap-2 bg-[var(--brand-midnight)] text-white px-6 py-3 rounded-full font-semibold hover:bg-blue-900 transition-colors"
           >
             <ArrowLeft className="w-5 h-5" />
             Retour aux offres
@@ -87,7 +87,7 @@ const DetailOffre = () => {
                 </button>
                 <button
                   onClick={handleWhatsApp}
-                  className="bg-white/10 backdrop-blur-md border border-white/20 text-white font-bold px-6 py-3.5 rounded-xl hover:bg-white/20 transition-all flex items-center gap-2"
+                  className="bg-white/10 backdrop-blur-md border border-white/20 text-white font-bold px-6 py-3.5 rounded-full hover:bg-white/20 transition-all flex items-center gap-2"
                 >
                   <MessageCircle className="w-5 h-5" /> Poser une question
                 </button>
@@ -224,7 +224,7 @@ const DetailOffre = () => {
                   </button>
                   <button
                     onClick={handleWhatsApp}
-                    className="w-full bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-bold py-3.5 rounded-xl transition-all flex items-center justify-center gap-2"
+                    className="w-full bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-bold py-3.5 rounded-full transition-all flex items-center justify-center gap-2"
                   >
                     <MessageCircle className="w-5 h-5" /> Échanger sur WhatsApp
                   </button>
@@ -265,7 +265,7 @@ const DetailOffre = () => {
                   </button>
                   <button
                     onClick={handleWhatsApp}
-                    className="w-full bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/30 font-bold py-3.5 rounded-xl transition-all flex items-center justify-center gap-2"
+                    className="w-full bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/30 font-bold py-3.5 rounded-full transition-all flex items-center justify-center gap-2"
                   >
                     <MessageCircle className="w-5 h-5" /> Échanger sur WhatsApp
                   </button>

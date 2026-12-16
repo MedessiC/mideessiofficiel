@@ -408,7 +408,7 @@ const MicodeHeroSection = ({
           text-decoration: none;
           letter-spacing: -0.01em;
           white-space: nowrap;
-          border: none;
+          border: 1.5px solid transparent;
           cursor: pointer;
           box-shadow: 0 12px 28px rgba(25, 25, 112, 0.22);
           transition: transform 180ms ease, background-color 180ms ease;

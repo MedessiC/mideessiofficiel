@@ -513,7 +513,7 @@ const Navbar = () => {
               {/* Contact CTA — desktop */}
               <Link
                 to="/contact"
-                className="hidden lg:inline-flex items-center gap-2 bg-[#191970] text-[#FAFAFA] px-5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 hover:bg-[#141560] hover:-translate-y-px"
+                className="hidden lg:inline-flex items-center gap-2 bg-[#191970] text-[#FAFAFA] px-5 py-2.5 rounded-full text-sm font-medium transition-all duration-200 hover:bg-[#141560] hover:-translate-y-px"
                 style={{ boxShadow: '0 2px 8px rgba(25,25,112,0.15)' }}
               >
                 Obtenir mon site
@@ -776,7 +776,7 @@ const Navbar = () => {
         <div className="px-6 py-5 border-t border-[#E5E7EB] flex-shrink-0">
           <Link
             to="/contact"
-            className="flex items-center justify-center w-full bg-[#191970] text-[#FAFAFA] py-3 rounded-xl text-sm font-medium transition-colors hover:bg-[#141560]"
+            className="flex items-center justify-center w-full bg-[#191970] text-[#FAFAFA] py-3 rounded-full text-sm font-medium transition-colors hover:bg-[#141560]"
             onClick={() => setMobileOpen(false)}
           >
             Obtenir mon site

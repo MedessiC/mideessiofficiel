@@ -352,7 +352,7 @@ function FullwidthCardSection({
 
       <div className="pb-5 md:pb-6 text-center relative z-10">
         <div
-          className="relative z-10 inline-flex cursor-pointer items-center justify-center rounded-lg bg-[#191970] px-5 py-2.5 font-semibold text-white transition-all duration-200 group-hover:scale-105"
+          className="relative z-10 inline-flex cursor-pointer items-center justify-center rounded-full bg-[#191970] px-5 py-2.5 font-semibold text-white transition-all duration-200 group-hover:scale-105"
           style={{ fontSize: '14px' }}
         >
           {ctaLabel}
@@ -651,8 +651,8 @@ function DarkSpotlightCard({
           background-color: #FAFAFA;
           color: #191970;
           border: 1px solid #FAFAFA;
-          border-radius: 12px;
-          padding: 11px 14px;
+          border-radius: 9999px;
+          padding: 11px 18px;
           font-size: 12.5px;
           font-weight: 500;
           line-height: 1;
@@ -675,8 +675,8 @@ function DarkSpotlightCard({
           background-color: transparent;
           color: #FAFAFA;
           border: 1px solid rgba(250, 250, 250, 0.45);
-          border-radius: 12px;
-          padding: 11px 14px;
+          border-radius: 9999px;
+          padding: 11px 18px;
           font-size: 12.5px;
           font-weight: 500;
           line-height: 1;

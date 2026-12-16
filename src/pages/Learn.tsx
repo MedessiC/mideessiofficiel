@@ -576,14 +576,14 @@ const Learn = () => {
                   <Link
                     to={`/apprendre/formations/${selectedCourse.slug || selectedCourse.id}`}
                     onClick={() => setSelectedCourse(null)}
-                    className="flex-1 bg-[#191970] hover:bg-[#121250] text-white font-semibold py-3.5 px-6 rounded-xl text-center text-sm transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2"
+                    className="flex-1 bg-[#191970] hover:bg-[#121250] text-white font-semibold py-3.5 px-6 rounded-full text-center text-sm transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2"
                   >
                     Voir la formation
                     <ArrowRight size={16} />
                   </Link>
                   <button
                     onClick={() => setSelectedCourse(null)}
-                    className="px-6 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl text-sm transition-colors text-center"
+                    className="px-6 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-full text-sm transition-colors text-center"
                   >
                     Fermer
                   </button>

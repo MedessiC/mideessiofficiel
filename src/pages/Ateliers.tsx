@@ -204,7 +204,7 @@ const Ateliers = () => {
 
                       <a
                         href={`/ateliers/${atelier.slug}`}
-                        className="inline-flex items-center justify-center gap-2 w-full bg-[#191970] text-[#FAFAFA] rounded-xl py-3 text-xs font-medium transition-all hover:bg-[#141560]"
+                        className="inline-flex items-center justify-center gap-2 w-full bg-[#191970] text-[#FAFAFA] rounded-full py-3 text-xs font-medium transition-all hover:bg-[#141560]"
                       >
                         Voir les détails & s'inscrire
                         <ArrowRight size={14} />

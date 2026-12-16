@@ -251,13 +251,13 @@ const AtelierDetail = () => {
             </div>
             <Link
               to={`/login?redirect=/ateliers/${atelier.slug}`}
-              className="w-full bg-[var(--brand-midnight)] hover:bg-gray-800 text-white py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-colors mb-3"
+              className="w-full bg-[var(--brand-midnight)] hover:bg-gray-800 text-white py-3 rounded-full font-bold text-sm flex items-center justify-center gap-2 transition-colors mb-3"
             >
               <LogIn className="w-4 h-4" /> Se connecter
             </Link>
             <Link
               to={`/signup?redirect=/ateliers/${atelier.slug}`}
-              className="w-full bg-gold/10 hover:bg-gold/20 text-[var(--brand-midnight)] dark:text-white border border-gold/30 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-colors"
+              className="w-full bg-gold/10 hover:bg-gold/20 text-[var(--brand-midnight)] dark:text-white border border-gold/30 py-2.5 rounded-full font-bold text-sm flex items-center justify-center gap-2 transition-colors"
             >
               Créer un compte gratuit <ChevronRight className="w-4 h-4" />
             </Link>
@@ -597,13 +597,13 @@ const AtelierDetail = () => {
                 <div className="flex gap-3 justify-center">
                   <a
                     href="mailto:contact@mideessi.com"
-                    className="flex items-center gap-2 px-4 py-2 bg-[var(--brand-midnight)] text-white font-bold rounded-xl text-sm hover:bg-gray-800 transition-colors"
+                    className="flex items-center gap-2 px-5 py-2 bg-[var(--brand-midnight)] text-white font-bold rounded-full text-sm hover:bg-gray-800 transition-colors"
                   >
                     <Mail className="w-4 h-4" /> Email
                   </a>
                   <a
                     href="https://wa.me/2290164409691"
-                    className="flex items-center gap-2 px-4 py-2 bg-gold/10 border border-gold/30 text-[var(--brand-midnight)] dark:text-white font-bold rounded-xl text-sm hover:bg-gold/20 transition-colors"
+                    className="flex items-center gap-2 px-5 py-2 bg-gold/10 border border-gold/30 text-[var(--brand-midnight)] dark:text-white font-bold rounded-full text-sm hover:bg-gold/20 transition-colors"
                   >
                     <MessageCircle className="w-4 h-4 text-gold" /> WhatsApp
                   </a>
@@ -627,10 +627,10 @@ const AtelierDetail = () => {
             Notre équipe est là pour vous aider. Contactez-nous avant de vous inscrire.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link to="/contact" className="inline-flex items-center justify-center gap-2 bg-gold text-midnight px-6 py-3 rounded-xl font-bold text-sm hover:bg-yellow-400 transition-colors">
+            <Link to="/contact" className="inline-flex items-center justify-center gap-2 bg-gold text-midnight px-6 py-3 rounded-full font-bold text-sm hover:bg-yellow-400 transition-colors">
               Nous contacter
             </Link>
-            <Link to="/ateliers" className="inline-flex items-center justify-center gap-2 border-2 border-white/30 text-white px-6 py-3 rounded-xl font-bold text-sm hover:bg-white/10 transition-colors">
+            <Link to="/ateliers" className="inline-flex items-center justify-center gap-2 border-2 border-white/30 text-white px-6 py-3 rounded-full font-bold text-sm hover:bg-white/10 transition-colors">
               Voir les autres ateliers
             </Link>
           </div>

@@ -93,7 +93,7 @@ function LabProductCard({ item }: { item: LabCardItem }) {
       <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 pt-0.5">
         <Link
           to={item.detailRoute}
-          className="w-full sm:w-auto inline-flex items-center justify-center rounded-lg bg-[#191970] px-3 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-semibold text-white transition-transform duration-200 hover:scale-[1.03]"
+          className="w-full sm:w-auto inline-flex items-center justify-center rounded-full bg-[#191970] px-4 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-semibold text-white transition-transform duration-200 hover:scale-[1.03]"
         >
           Découvrir
         </Link>
@@ -451,7 +451,7 @@ const Laboratoire = () => {
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <Link
                 to={getRoute.contact()}
-                className="inline-flex items-center justify-center rounded-lg bg-[#191970] px-5 py-2.5 text-sm font-semibold text-white transition-transform duration-200 hover:scale-[1.03]"
+                className="inline-flex items-center justify-center rounded-full bg-[#191970] px-5 py-2.5 text-sm font-semibold text-white transition-transform duration-200 hover:scale-[1.03]"
               >
                 Devenir bêta-testeur
               </Link>

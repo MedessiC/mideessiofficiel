@@ -118,7 +118,7 @@ const ProjectDetail = ({ overrideSlug }: ProjectDetailProps) => {
                     href={project.website}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#191970] px-6 py-3.5 text-sm font-semibold text-white transition-all hover:bg-[#141560] hover:-translate-y-0.5"
+                    className="inline-flex items-center gap-2 rounded-full bg-[#191970] px-6 py-3.5 text-sm font-semibold text-white transition-all hover:bg-[#141560] hover:-translate-y-0.5"
                   >
                     {project.cta.text}
                     <ExternalLink size={15} />
@@ -126,7 +126,7 @@ const ProjectDetail = ({ overrideSlug }: ProjectDetailProps) => {
                 ) : (
                   <Link
                     to={getRoute.contact()}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#191970] px-6 py-3.5 text-sm font-semibold text-white transition-all hover:bg-[#141560] hover:-translate-y-0.5"
+                    className="inline-flex items-center gap-2 rounded-full bg-[#191970] px-6 py-3.5 text-sm font-semibold text-white transition-all hover:bg-[#141560] hover:-translate-y-0.5"
                   >
                     {project.cta.text}
                     <ArrowRight size={15} />
@@ -262,7 +262,7 @@ const ProjectDetail = ({ overrideSlug }: ProjectDetailProps) => {
                 {project.technologies.map((tech) => (
                   <span
                     key={tech}
-                    className="rounded-lg bg-[#191970] px-3 py-1.5 text-xs font-semibold text-white"
+                    className="rounded-full bg-[#191970] px-4 py-1.5 text-xs font-semibold text-white"
                   >
                     {tech}
                   </span>
