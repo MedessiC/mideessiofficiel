@@ -71,7 +71,7 @@ const Learn = () => {
       />
 
       <div style={{ backgroundColor: '#FFFFFF' }}>
-        <MicodeHeroSection programHref="/apprendre/formations/developpement-web" />
+        <MicodeHeroSection programHref="/micode/programme" />
         <LibraryBannerSection featuredBook={featuredBook} />
       </div>
     </>

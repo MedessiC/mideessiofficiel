@@ -19,6 +19,7 @@ import { ProjectProvider } from './contexts/ProjectContext';
 
 const About = lazy(() => import('./pages/About'));
 const Learn = lazy(() => import('./pages/Learn'));
+const MicodeProgramme = lazy(() => import('./pages/MicodeProgramme'));
 const MicodeInscription = lazy(() => import('./pages/MicodeInscription'));
 const MicodeConfirmation = lazy(() => import('./pages/MicodeConfirmation'));
 const FormationDetail = lazy(() => import('./pages/FormationDetail'));
@@ -152,6 +153,7 @@ function AppContent() {
             <Route path={ROUTES.BLOG} element={<ModernBlog />} />
             <Route path={ROUTES.BLOG_POST} element={<NewBlogPost />} />
             <Route path={ROUTES.APPRENDRE} element={<Learn />} />
+            <Route path={ROUTES.MICODE_PROGRAMME} element={<MicodeProgramme />} />
             <Route path={ROUTES.MICODE_INSCRIPTION} element={<MicodeInscription />} />
             <Route path={ROUTES.MICODE_CONFIRMATION} element={<MicodeConfirmation />} />
             <Route path={ROUTES.FORMATION_DETAIL} element={<FormationDetail />} />

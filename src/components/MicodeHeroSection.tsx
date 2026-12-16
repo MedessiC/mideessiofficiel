@@ -108,7 +108,7 @@ const DEFAULT_ENROLL_ROUTE = '/micode/inscription';
 
 const MicodeHeroSection = ({
   enrollHref = DEFAULT_ENROLL_ROUTE,
-  programHref = '/apprendre/formations/developpement-web',
+  programHref = '/micode/programme',
   onProgramClick,
 }: MicodeHeroSectionProps) => {
   const isExternalEnroll = /^https?:\/\//i.test(enrollHref);
