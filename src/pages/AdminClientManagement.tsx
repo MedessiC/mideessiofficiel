@@ -10,6 +10,7 @@ import CreateClientWizard from '../components/admin/CreateClientWizard';
 import AdminMessagesManager from '../components/admin/AdminMessagesManager';
 import AdminClientInfos from '../components/admin/AdminClientInfos';
 import AdminClientCredentials from '../components/admin/AdminClientCredentials';
+import PageLoader from '../components/PageLoader';
 
 type ManagementTab = 'clients' | 'infos' | 'credentials' | 'objectives' | 'global_objectives' | 'reports' | 'calendar' | 'messages';
 
@@ -77,11 +78,7 @@ const AdminClientManagement = () => {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-gold"></div>
-      </div>
-    );
+    return <PageLoader />;
   }
 
   return (

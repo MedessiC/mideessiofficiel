@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { useClientAuth } from '../contexts/ClientContext';
 import SEO from '../components/SEO';
+import PageLoader from '../components/PageLoader';
 
 const ClientLogin = () => {
   const navigate = useNavigate();
@@ -30,11 +31,7 @@ const ClientLogin = () => {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[radial-gradient(circle_at_top,_rgba(255,215,0,0.18),_transparent_40%),_radial-gradient(circle_at_bottom_right,_rgba(25,25,112,0.08),_rgba(255,255,255,0.95))]">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-gold"></div>
-      </div>
-    );
+    return <PageLoader />;
   }
 
   return (

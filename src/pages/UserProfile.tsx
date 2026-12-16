@@ -4,6 +4,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import { Mail, Calendar, ArrowLeft, Edit2, MessageSquare, Heart, BookOpen, FileText, Sparkles } from 'lucide-react';
 import SEO from '../components/SEO';
+import PageLoader from '../components/PageLoader';
 import { Avatar } from '../components/ui/Avatar';
 
 interface UserData {
@@ -116,14 +117,7 @@ export default function UserProfile() {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-[var(--bg-page)] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 rounded-full border-2 border-[var(--brand-gold)] border-t-transparent animate-spin" />
-          <p className="text-sm text-gray-500 dark:text-gray-400 font-poppins">Chargement du profil...</p>
-        </div>
-      </div>
-    );
+    return <PageLoader />;
   }
 
   if (error || !userData) {

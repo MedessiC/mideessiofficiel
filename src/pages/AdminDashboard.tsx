@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Plus, CreditCard as Edit, Trash2, Eye, LogOut, TrendingUp, FileText, Bell, PenTool, Tag, Film, Users, Sparkles, HelpCircle, Loader, BookOpen } from 'lucide-react';
+import { Plus, CreditCard as Edit, Trash2, Eye, LogOut, TrendingUp, FileText, Bell, PenTool, Tag, Film, Users, Sparkles, HelpCircle, BookOpen } from 'lucide-react';
+import PageLoader from '../components/PageLoader';
 import { supabase, BlogPost } from '../lib/supabase';
 import HeroManager from '../components/admin/HeroManager';
 import PopupManager from '../components/admin/PopupManager';
@@ -102,14 +103,7 @@ const AdminDashboard = () => {
   };
 
   if (authLoading || postsLoading) {
-    return (
-      <div className="min-h-screen bg-[#0f1117] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4 text-white">
-          <Loader className="w-10 h-10 text-[var(--brand-gold)] animate-spin" />
-          <p className="text-sm text-gray-400">Chargement de l'administration...</p>
-        </div>
-      </div>
-    );
+    return <PageLoader />;
   }
 
   return (

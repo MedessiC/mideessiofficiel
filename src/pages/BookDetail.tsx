@@ -2,8 +2,9 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { lazy, Suspense, useState, useEffect, useRef } from 'react';
 import {
   ArrowLeft, BookOpen, Award, Eye, ChevronRight,
-  Zap, Loader2, X
+  Zap, X
 } from 'lucide-react';
+import PageLoader from '../components/PageLoader';
 import SEO from '../components/SEO';
 import BookLikesComments from '../components/BookLikesComments';
 import BookDetailStickyStage from '../components/BookDetailStickyStage';
@@ -20,14 +21,7 @@ import { getRoute } from '../utils/routes';
 
 const LazyPdfReader = lazy(() => import('../components/PdfReader'));
 
-const PdfReaderFallback = () => (
-  <div className="fixed inset-0 z-[200] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center">
-    <div className="flex flex-col items-center gap-3 rounded-2xl border border-white/10 bg-slate-900/90 px-6 py-5 text-white shadow-2xl">
-      <Loader2 className="w-7 h-7 animate-spin text-[var(--brand-gold)]" />
-      <p className="text-sm font-semibold">Préparation du lecteur PDF…</p>
-    </div>
-  </div>
-);
+const PdfReaderFallback = () => <PageLoader />;
 
 interface TopReader {
   username: string;
@@ -203,14 +197,7 @@ export default function BookDetail() {
 
   // ── Loading ───────────────────────────────────────────────────────────────
   if (loading) {
-    return (
-      <div className="min-h-screen bg-[var(--bg-page)] flex items-center justify-center pt-20">
-        <div className="text-center space-y-4">
-          <div className="w-14 h-14 border-4 border-[var(--brand-gold)] border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-slate-500 font-poppins">Chargement du livre…</p>
-        </div>
-      </div>
-    );
+    return <PageLoader />;
   }
 
   // ── Error ─────────────────────────────────────────────────────────────────

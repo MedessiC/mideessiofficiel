@@ -4,6 +4,7 @@ import { Lock, Mail, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useClientAuth } from '../contexts/ClientContext';
 import SEO from '../components/SEO';
+import PageLoader from '../components/PageLoader';
 import { clearStoredRedirectTarget, getRedirectTargetFromLocation, persistRedirectTarget, peekStoredRedirectTarget } from '../utils/authRedirect';
 
 const UnifiedLogin = () => {
@@ -126,14 +127,7 @@ const UnifiedLogin = () => {
   }, [isLoading]);
 
   if (!safeReady) {
-    return (
-      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: '#FAFAFA' }}>
-        <div className="flex flex-col items-center gap-4">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#191970]"></div>
-          <p className="text-[#5E6472] font-semibold">Chargement...</p>
-        </div>
-      </div>
-    );
+    return <PageLoader />;
   }
 
   return (

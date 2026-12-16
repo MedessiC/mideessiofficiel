@@ -4,6 +4,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import { uploadFileToCloudinary } from '../lib/cloudinary';
 import SEO from '../components/SEO';
+import PageLoader from '../components/PageLoader';
 import { validateProfileData } from '../utils/authProfile';
 import { Avatar } from '../components/ui/Avatar';
 import { Camera, Check, X, ArrowLeft, User, FileText, Link2, Loader2 } from 'lucide-react';
@@ -129,14 +130,7 @@ export default function UserProfileEdit() {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-[var(--bg-page)] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-3 text-center">
-          <div className="w-10 h-10 rounded-full border-2 border-[var(--brand-gold)] border-t-transparent animate-spin" />
-          <p className="text-sm text-gray-500 dark:text-gray-400">Chargement du profil...</p>
-        </div>
-      </div>
-    );
+    return <PageLoader />;
   }
 
   return (

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import PageLoader from '../components/PageLoader';
 import { supabase } from '../lib/supabase';
 import { 
   Mail, Globe, Heart, MapPin, MessageSquare, BookOpen, Sparkles, 
@@ -335,14 +336,7 @@ export default function ProfileOverview() {
     : 0;
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-[var(--bg-page)] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[var(--brand-gold)]"></div>
-          <p className="text-[var(--text-secondary)] font-semibold text-xs uppercase tracking-wider">Chargement du profil...</p>
-        </div>
-      </div>
-    );
+    return <PageLoader />;
   }
 
   if (!profile) {

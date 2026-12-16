@@ -14,6 +14,7 @@ import CookieConsent from './components/CookieConsent';
 import LoadingSpinner from './components/LoadingSpinner';
 import SupportButton from './components/SupportButton';
 import ScrollToTop from './components/ScrollToTop';
+import PageLoader from './components/PageLoader';
 import NewHome from './pages/NewHome';
 import { ProjectProvider } from './contexts/ProjectContext';
 
@@ -85,25 +86,6 @@ const AdminQuoteRequests = lazy(() => import('./pages/AdminQuoteRequests'));
 const AdminProjectsManagement = lazy(() => import('./pages/AdminProjectsManagement'));
 const CommanderPage = lazy(() => import('./pages/CommanderPage'));
 
-const InitialAppLoader = () => (
-  <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-white">
-    <div
-      className="w-10 h-10 rounded-full border-4 border-[#e8ecf1] border-t-[#8e9ab4] animate-spin"
-      style={{ animationDuration: '0.8s' }}
-    />
-  </div>
-);
-
-const RouteContentFallback = () => (
-  <div className="mx-auto w-full max-w-[1200px] px-6 py-16 lg:px-12" aria-label="Chargement de la page">
-    <div className="h-8 w-48 animate-pulse rounded-full bg-[#E8ECF1]" />
-    <div className="mt-5 h-4 w-full max-w-2xl animate-pulse rounded-full bg-[#F0F2F5]" />
-    <div className="mt-3 h-4 w-4/5 max-w-xl animate-pulse rounded-full bg-[#F0F2F5]" />
-    <div className="mt-10 grid gap-5 md:grid-cols-3">
-      {[0, 1, 2].map((item) => <div key={item} className="h-52 animate-pulse rounded-2xl bg-[#F0F2F5]" />)}
-    </div>
-  </div>
-);
 function LegacyLibraryRedirect({ mode }: { mode: 'list' | 'detail' | 'read' }) {
   const { slug } = useParams<{ slug?: string }>();
   if (mode === 'read' && slug) return <Navigate to={getRoute.libraryRead(slug)} replace />;
@@ -125,7 +107,7 @@ function AppContent() {
   // Only block rendering for the main auth session.
   // clientLoading is scoped to /clients/* routes and must not stall the whole site.
   if (authLoading) {
-    return <InitialAppLoader />;
+    return <PageLoader />;
   }
 
   return (
@@ -134,7 +116,7 @@ function AppContent() {
       {/* PageLoader removed — loading handled via context components or inline fallbacks */}
       {!isAdminRoute && !isAuthRoute && <Navbar />}
       <main id="main-content" role="main">
-        <Suspense fallback={<RouteContentFallback />}>
+        <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path={ROUTES.HOME} element={<NewHome />} />
             <Route path={ROUTES.ABOUT} element={<About />} />

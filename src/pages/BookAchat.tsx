@@ -4,6 +4,7 @@ import { ArrowLeft, BookOpen, Check, Loader2 } from 'lucide-react';
 import { isValidPhoneNumber, type CountryCode } from 'libphonenumber-js';
 import SEO from '../components/SEO';
 import AppleImage from '../components/AppleImage';
+import PageLoader from '../components/PageLoader';
 import InternationalPhoneInput, { type PhoneChangePayload } from '../components/InternationalPhoneInput';
 import { supabase } from '../lib/supabase';
 import {
@@ -380,11 +381,7 @@ const BookAchat = () => {
   };
 
   if (loadingBook) {
-    return (
-      <div className="min-h-screen bg-white flex items-center justify-center pt-20">
-        <Loader2 className="w-8 h-8 animate-spin text-[#191970]" />
-      </div>
-    );
+    return <PageLoader />;
   }
 
   if (bookError || !book) {
@@ -657,25 +654,267 @@ const BookAchat = () => {
             </form>
           </div>
 
-          {/* ── Colonne droite (PC) : Validation identique à MICODE ── */}
-          <div className="hidden lg:flex lg:sticky lg:top-[84px] items-end justify-center pt-6">
-            <div className="relative w-full max-w-[490px]">
-              <AppleImage
-                eager
-                src="/micode-guide-wink.webp"
-                alt="Validation achat MIDEESSI Learn avec pouce levé et clin d’œil"
-                width={760}
-                height={1013}
-                className="block w-full h-auto object-contain select-none"
-                offsetY={14}
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-20"
-                style={{
-                  background: 'linear-gradient(180deg, rgba(255,255,255,0) 0%, #FFFFFF 100%)',
-                }}
-              />
+          {/* ── Colonne droite (PC) : Grand livre 3D incliné posé sur un socle ── */}
+          <div className="hidden lg:flex lg:sticky lg:top-[84px] items-center justify-center min-h-[calc(100vh-140px)]">
+            <style>{`
+              .ba-showcase {
+                position: relative;
+                width: 100%;
+                max-width: 500px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                padding: 40px 24px 36px;
+              }
+              .ba-studio-glow {
+                position: absolute;
+                left: 50%;
+                top: 42%;
+                width: 440px;
+                height: 440px;
+                transform: translate(-50%, -50%);
+                border-radius: 9999px;
+                background: radial-gradient(circle, rgba(25, 25, 112, 0.065) 0%, rgba(25, 25, 112, 0.02) 44%, transparent 72%);
+                pointer-events: none;
+              }
+              .ba-perspective {
+                position: relative;
+                z-index: 20;
+                perspective: 1800px;
+                margin-bottom: -36px;
+                padding-top: 8px;
+              }
+              .ba-book-3d {
+                position: relative;
+                width: 282px;
+                height: 440px;
+                transform-style: preserve-3d;
+                transform-origin: center bottom;
+                transform: rotateX(5deg) rotateY(24deg);
+                transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
+                will-change: transform;
+              }
+              .ba-showcase:hover .ba-book-3d {
+                transform: rotateX(4deg) rotateY(16deg) translateY(-4px);
+              }
+              .ba-face {
+                position: absolute;
+                inset: 0;
+                backface-visibility: hidden;
+                -webkit-backface-visibility: hidden;
+              }
+              .ba-pedestal {
+                position: relative;
+                z-index: 10;
+                width: 408px;
+                max-width: 96%;
+                pointer-events: none;
+              }
+              .ba-pedestal-top {
+                position: relative;
+                height: 56px;
+                width: 100%;
+                clip-path: polygon(10% 0%, 90% 0%, 100% 100%, 0% 100%);
+                background: linear-gradient(180deg, #E2E8F2 0%, #F1F5FA 54%, #FFFFFF 100%);
+                box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+              }
+              .ba-pedestal-ao {
+                position: absolute;
+                left: 11%;
+                right: 20%;
+                top: 32px;
+                height: 11px;
+                border-radius: 9999px;
+                background: radial-gradient(ellipse at 44% center, rgba(15, 23, 42, 0.56) 0%, rgba(15, 23, 42, 0.24) 52%, rgba(15, 23, 42, 0) 84%);
+                filter: blur(3px);
+                transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1), opacity 460ms ease;
+              }
+              .ba-showcase:hover .ba-pedestal-ao {
+                opacity: 0.65;
+                transform: scaleX(0.94);
+              }
+              .ba-pedestal-cast {
+                position: absolute;
+                left: 28%;
+                right: 8%;
+                top: 18px;
+                height: 24px;
+                border-radius: 9999px;
+                background: radial-gradient(ellipse at 26% 72%, rgba(25, 25, 112, 0.24) 0%, rgba(15, 23, 42, 0.08) 48%, rgba(15, 23, 42, 0) 84%);
+                filter: blur(9px);
+                transform: skewX(-28deg);
+              }
+              .ba-pedestal-front {
+                height: 36px;
+                width: 100%;
+                border-radius: 2px 2px 6px 6px;
+                background: linear-gradient(180deg, #FFFFFF 0%, #F1F4F9 52%, #DFE6F0 100%);
+                border-top: 1px solid #FFFFFF;
+                border-bottom: 1.5px solid #CBD5E1;
+                box-shadow:
+                  inset 14px 0 18px -14px rgba(15, 23, 42, 0.1),
+                  inset -14px 0 18px -14px rgba(15, 23, 42, 0.14),
+                  0 24px 44px -18px rgba(15, 23, 42, 0.22),
+                  0 8px 18px -8px rgba(15, 23, 42, 0.1);
+              }
+              .ba-pedestal-floor {
+                height: 22px;
+                width: 96%;
+                margin: -4px auto 0;
+                border-radius: 9999px;
+                background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.18) 0%, rgba(15, 23, 42, 0.05) 55%, rgba(15, 23, 42, 0) 80%);
+                filter: blur(8px);
+              }
+              @media (prefers-reduced-motion: reduce) {
+                .ba-book-3d, .ba-pedestal-ao {
+                  transition: none !important;
+                }
+              }
+            `}</style>
+
+            <div className="ba-showcase">
+              <div className="ba-studio-glow" aria-hidden="true" />
+
+              <div className="ba-perspective">
+                <div className="ba-book-3d">
+                  {/* Face avant (couverture réelle du guide) */}
+                  <div
+                    className="ba-face overflow-hidden bg-[#191970]"
+                    style={{
+                      borderRadius: '2px 8px 8px 2px',
+                      transform: 'translateZ(18px)',
+                      boxShadow:
+                        'inset 6px 0 12px rgba(0, 0, 0, 0.22), 0 12px 30px rgba(15, 23, 42, 0.14)',
+                    }}
+                  >
+                    {book.cover_image ? (
+                      <AppleImage
+                        eager
+                        src={book.cover_image}
+                        alt={book.title}
+                        className="block h-full w-full object-cover select-none"
+                        offsetY={10}
+                      />
+                    ) : (
+                      <div className="flex h-full w-full flex-col justify-between bg-[#191970] p-7 text-white">
+                        <span className="text-xs font-bold uppercase tracking-widest text-[#FFD700]">
+                          {categoryLabel}
+                        </span>
+                        <p className="text-2xl font-extrabold leading-tight">{book.title}</p>
+                        <span className="text-xs text-white/75">{book.author || 'MIDEESSI Learn'}</span>
+                      </div>
+                    )}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0"
+                      style={{
+                        background:
+                          'linear-gradient(108deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0) 34%, rgba(0,0,0,0.06) 100%)',
+                      }}
+                    />
+                  </div>
+
+                  {/* Dos relié gauche */}
+                  <div
+                    className="ba-face flex items-center justify-center bg-[#141560]"
+                    style={{
+                      width: 36,
+                      left: -18,
+                      right: 'auto',
+                      transform: 'rotateY(-90deg)',
+                      boxShadow: 'inset 0 0 12px rgba(0, 0, 0, 0.35)',
+                      borderRadius: '3px 0 0 3px',
+                    }}
+                  >
+                    <span
+                      className="whitespace-nowrap text-[11px] font-bold tracking-[0.06em] text-[#FFD700]"
+                      style={{
+                        writingMode: 'vertical-rl',
+                        transform: 'rotate(180deg)',
+                      }}
+                    >
+                      {book.title.length > 32 ? `${book.title.slice(0, 30)}…` : book.title}
+                    </span>
+                  </div>
+
+                  {/* 4e de couverture */}
+                  <div
+                    className="ba-face overflow-hidden bg-[#191970]"
+                    style={{
+                      borderRadius: '8px 2px 2px 8px',
+                      transform: 'rotateY(180deg) translateZ(18px)',
+                    }}
+                  >
+                    {book.back_cover_image && (
+                      <img
+                        src={book.back_cover_image}
+                        alt=""
+                        className="block h-full w-full object-cover"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    )}
+                  </div>
+
+                  {/* Tranche droite des pages */}
+                  <div
+                    className="ba-face"
+                    style={{
+                      width: 32,
+                      top: 4,
+                      bottom: 4,
+                      left: 'auto',
+                      right: -13,
+                      transform: 'rotateY(90deg)',
+                      background:
+                        'repeating-linear-gradient(90deg, #F6F2E8 0px, #F6F2E8 2px, #E4DDCC 2px, #E4DDCC 3px)',
+                      borderTop: '1px solid #D5CFBF',
+                      borderBottom: '1px solid #D5CFBF',
+                    }}
+                  />
+
+                  {/* Tranche supérieure des pages */}
+                  <div
+                    className="ba-face"
+                    style={{
+                      height: 32,
+                      left: 2,
+                      right: 4,
+                      top: -13,
+                      bottom: 'auto',
+                      transform: 'rotateX(90deg)',
+                      backgroundColor: '#F3EFE4',
+                      border: '1px solid #D5CFBF',
+                    }}
+                  />
+
+                  {/* Tranche inférieure */}
+                  <div
+                    className="ba-face"
+                    style={{
+                      height: 32,
+                      left: 2,
+                      right: 4,
+                      top: 'auto',
+                      bottom: -13,
+                      transform: 'rotateX(-90deg)',
+                      backgroundColor: '#E5DFD0',
+                      border: '1px solid #D5CFBF',
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Socle blanc architectural */}
+              <div className="ba-pedestal" aria-hidden="true">
+                <div className="ba-pedestal-top">
+                  <div className="ba-pedestal-cast" />
+                  <div className="ba-pedestal-ao" />
+                </div>
+                <div className="ba-pedestal-front" />
+                <div className="ba-pedestal-floor" />
+              </div>
             </div>
           </div>
         </div>

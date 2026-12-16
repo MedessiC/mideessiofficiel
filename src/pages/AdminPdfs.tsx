@@ -12,6 +12,7 @@ import { isCloudinaryUrl } from '../utils/cloudinaryImage';
 import QuizImportModal from '../components/QuizImportModal';
 import { type QuizImportFormat } from '../utils/quizImport';
 import { DEFAULT_BOOK_PRICE, getBookSlug, slugifyBookTitle } from '../utils/bookMeta';
+import PageLoader from '../components/PageLoader';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 type Book = {
@@ -510,14 +511,7 @@ export default function AdminPdfs() {
 
   // ═══════════════════════════════════════════════════════════════════════════
   if (isAuthenticating) {
-    return (
-      <div className="min-h-screen bg-[#0f1117] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4 text-white">
-          <Loader className="w-10 h-10 text-[var(--brand-gold)] animate-spin" />
-          <p className="text-sm text-gray-400">Vérification admin...</p>
-        </div>
-      </div>
-    );
+    return <PageLoader />;
   }
 
   return (

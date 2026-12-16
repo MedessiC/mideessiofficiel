@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
+import PageLoader from '../components/PageLoader';
 import PdfReader from '../components/PdfReader';
 import { supabase } from '../lib/supabase';
 import { getBookSlug, isBookUuid, slugifyBookTitle } from '../utils/bookMeta';
@@ -88,12 +88,7 @@ export default function PdfReaderPage() {
   }, [routeParam, navigate, pdfUrl]);
 
   if (resolving) {
-    return (
-      <div className="min-h-screen bg-slate-950 text-white flex flex-col items-center justify-center gap-3">
-        <Loader2 className="w-8 h-8 animate-spin text-[#FFD700]" />
-        <p className="text-sm font-medium text-slate-300">Chargement du livre...</p>
-      </div>
-    );
+    return <PageLoader />;
   }
 
   if (!pdfUrl) {
