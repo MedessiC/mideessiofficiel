@@ -621,6 +621,122 @@ function Calendar3D({
   );
 }
 
+function Calendar2DMobile({
+  activeIndex,
+  onSelect,
+}: {
+  activeIndex: number;
+  onSelect: (idx: number) => void;
+}) {
+  const touchStartX = useRef<number | null>(null);
+  const active = CHAPTERS[activeIndex];
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    touchStartX.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (touchStartX.current === null) return;
+    const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+    const dx = endX - touchStartX.current;
+    touchStartX.current = null;
+    if (dx < -40 && activeIndex < LAST_INDEX) onSelect(activeIndex + 1);
+    if (dx > 40 && activeIndex > 0) onSelect(activeIndex - 1);
+  };
+
+  return (
+    <div
+      className="m2d-wrap"
+      onClick={() => onSelect((activeIndex + 1) % CHAPTERS.length)}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onSelect((activeIndex + 1) % CHAPTERS.length);
+        }
+      }}
+      aria-label={`Calendrier ${active.badge} — toucher pour voir la suite`}
+    >
+      {/* Tactile stacked sheet edges underneath (pure flat 2D, zero 3D!) */}
+      <div className="m2d-stack-2" aria-hidden="true" />
+      <div className="m2d-stack-1" aria-hidden="true" />
+
+      <div className="m2d-card">
+        {/* Crisp 2D silver wire loops */}
+        <div className="m2d-rings" aria-hidden="true">
+          {COIL_XS.map((_, idx) => (
+            <span key={idx} className="m2d-ring" />
+          ))}
+        </div>
+
+        {/* Fixed header band with smooth color transition */}
+        <div
+          className="m2d-header"
+          style={{ backgroundColor: active.headerBg }}
+        >
+          <div className="m2d-holes" aria-hidden="true">
+            {COIL_XS.map((_, idx) => (
+              <span key={idx} className="m2d-hole" />
+            ))}
+          </div>
+          <div className="m2d-head-meta" style={{ color: active.headerText }}>
+            <span>{active.badge} · {active.subLabel}</span>
+            <span>{active.tagRight}</span>
+          </div>
+        </div>
+
+        {/* Lightweight 2D stacked sheets switching with pure opacity + translate3d */}
+        <div className="m2d-body-stage">
+          {CHAPTERS.map((ch, i) => {
+            const state =
+              i === activeIndex ? 'is-active' : i < activeIndex ? 'is-prev' : 'is-next';
+            return (
+              <div
+                key={ch.id}
+                className={`m2d-sheet ${state}`}
+                style={{ backgroundColor: ch.sheetBg }}
+                aria-hidden={i !== activeIndex}
+              >
+                <div className="m2d-top-row">
+                  <span className="m2d-bignum">{ch.bigNum}</span>
+                  <div className="m2d-title-wrap">
+                    <p className="m2d-short">{ch.shortTitle}</p>
+                    <p className="m2d-org">MIDEESSI · MICODE 2026</p>
+                  </div>
+                </div>
+
+                <div className="m2d-week-labels" aria-hidden="true">
+                  <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+                </div>
+
+                <div className="m2d-grid">
+                  {MINI_DAYS.map((d) => (
+                    <div
+                      key={d}
+                      className={`m2d-day ${
+                        ch.liveDays.includes(d)
+                          ? ch.badge === 'STAGE'
+                            ? 'is-gold'
+                            : 'is-live'
+                          : ''
+                      }`}
+                    >
+                      {d}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function MicodeProgramme() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [progress, setProgress] = useState(0);
@@ -717,6 +833,15 @@ export default function MicodeProgramme() {
 
     const onScroll = () => {
       targetP = computeTarget();
+      if (isMobileRef.current) {
+        // Mobile: zero continuous rAF / setProgress re-renders — update only when the month changes!
+        const rounded = clamp(Math.round(targetP), 0, LAST_INDEX);
+        if (rounded !== lastActive) {
+          lastActive = rounded;
+          setActiveIndex(rounded);
+        }
+        return;
+      }
       if (!rafId) rafId = requestAnimationFrame(tick);
     };
 
@@ -1218,12 +1343,215 @@ export default function MicodeProgramme() {
           pointer-events: none;
         }
 
+        /* ── LIGHTWEIGHT 2D MOBILE CALENDAR (zero 3D, zero SVG noise, pure GPU opacity + translate3d) ── */
+        .m2d-wrap {
+          position: relative;
+          width: 100%;
+          max-width: 316px;
+          margin: 0 auto;
+          padding-top: 8px;
+          padding-bottom: 10px;
+          cursor: pointer;
+          user-select: none;
+          -webkit-tap-highlight-color: transparent;
+        }
+        .m2d-stack-1,
+        .m2d-stack-2 {
+          position: absolute;
+          border-radius: 12px;
+          pointer-events: none;
+        }
+        .m2d-stack-1 {
+          left: 6px;
+          right: 6px;
+          bottom: 5px;
+          height: 22px;
+          background: #F1EEE8;
+          border: 1px solid rgba(15, 23, 42, 0.06);
+        }
+        .m2d-stack-2 {
+          left: 12px;
+          right: 12px;
+          bottom: 0;
+          height: 22px;
+          background: #E6E1D7;
+          border: 1px solid rgba(15, 23, 42, 0.05);
+        }
+        .m2d-card {
+          position: relative;
+          z-index: 2;
+          border-radius: 12px;
+          background: #FCFBF8;
+          border: 1px solid rgba(15, 23, 42, 0.08);
+          box-shadow: 0 10px 26px rgba(15, 23, 42, 0.09);
+        }
+        .m2d-rings {
+          position: absolute;
+          top: -8px;
+          left: 18px;
+          right: 18px;
+          display: flex;
+          justify-content: space-between;
+          pointer-events: none;
+          z-index: 4;
+        }
+        .m2d-ring {
+          width: 6px;
+          height: 18px;
+          border-radius: 999px;
+          background: linear-gradient(90deg, #64748B 0%, #E2E8F0 40%, #FFFFFF 60%, #94A3B8 100%);
+          box-shadow: 0 2px 4px rgba(15, 23, 42, 0.2);
+        }
+        .m2d-header {
+          position: relative;
+          height: 48px;
+          border-radius: 11px 11px 0 0;
+          display: flex;
+          flex-direction: column;
+          justify-content: flex-end;
+          padding: 0 16px 8px;
+          transition: background-color 280ms ease;
+        }
+        .m2d-holes {
+          position: absolute;
+          top: 7px;
+          left: 16px;
+          right: 16px;
+          display: flex;
+          justify-content: space-between;
+          pointer-events: none;
+        }
+        .m2d-hole {
+          width: 9px;
+          height: 9px;
+          border-radius: 999px;
+          background: rgba(255, 255, 255, 0.78);
+        }
+        .m2d-head-meta {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+          white-space: nowrap;
+          font-size: 9px;
+          font-weight: 700;
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
+        }
+        .m2d-body-stage {
+          position: relative;
+          height: 196px;
+          overflow: hidden;
+          border-radius: 0 0 11px 11px;
+        }
+        .m2d-sheet {
+          position: absolute;
+          inset: 0;
+          padding: 12px 16px 13px;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1), transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+          will-change: opacity, transform;
+        }
+        .m2d-sheet.is-active {
+          opacity: 1;
+          transform: translate3d(0, 0, 0);
+          pointer-events: auto;
+        }
+        .m2d-sheet.is-prev {
+          opacity: 0;
+          transform: translate3d(0, -10px, 0);
+          pointer-events: none;
+        }
+        .m2d-sheet.is-next {
+          opacity: 0;
+          transform: translate3d(0, 10px, 0);
+          pointer-events: none;
+        }
+        .m2d-top-row {
+          display: flex;
+          align-items: baseline;
+          justify-content: space-between;
+          gap: 10px;
+        }
+        .m2d-bignum {
+          font-size: 42px;
+          font-weight: 800;
+          line-height: 0.9;
+          letter-spacing: -0.055em;
+          color: #191970;
+        }
+        .m2d-title-wrap {
+          text-align: right;
+        }
+        .m2d-short {
+          margin: 0;
+          font-size: 13px;
+          font-weight: 700;
+          color: #0F172A;
+          line-height: 1.2;
+        }
+        .m2d-org {
+          margin: 2px 0 0;
+          font-size: 8.5px;
+          font-weight: 600;
+          letter-spacing: 0.14em;
+          color: #94A3B8;
+        }
+        .m2d-week-labels {
+          display: grid;
+          grid-template-columns: repeat(7, 1fr);
+          gap: 4px;
+          margin-top: 6px;
+          text-align: center;
+          font-size: 8.5px;
+          font-weight: 700;
+          color: #94A3B8;
+        }
+        .m2d-grid {
+          display: grid;
+          grid-template-columns: repeat(7, 1fr);
+          gap: 4px;
+        }
+        .m2d-day {
+          height: 20px;
+          border-radius: 5px;
+          background: rgba(15, 23, 42, 0.045);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 9.5px;
+          font-weight: 600;
+          color: #64748B;
+        }
+        .m2d-day.is-live {
+          background: #191970;
+          color: #FFFFFF;
+        }
+        .m2d-day.is-gold {
+          background: #EFE2C0;
+          color: #7A4E0B;
+        }
+        @keyframes m2d-text-in {
+          from { opacity: 0; transform: translate3d(0, 6px, 0); }
+          to { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+        .m2d-fade-swap {
+          animation: m2d-text-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
         @media (prefers-reduced-motion: reduce) {
           .prog-title-m,
           .prog-title-i,
-          .prog-title-code {
+          .prog-title-code,
+          .m2d-fade-swap {
             animation: none;
             transform: none;
+          }
+          .m2d-sheet,
+          .m2d-header {
+            transition: none;
           }
         }
       `}</style>
@@ -1314,13 +1642,13 @@ export default function MicodeProgramme() {
             2. PARCOURS SCROLL-DRIVEN (PRINCIPE ESSOR)
             ═══════════════════════════════════════════════ */}
         {isMobile ? (
-          <div ref={trackRef} className="relative" style={{ height: '380svh' }}>
+          <div ref={trackRef} className="relative" style={{ height: '280svh' }}>
             <div
-              className="sticky top-[64px] h-[calc(100svh-64px)] overflow-hidden transition-colors duration-500 flex flex-col justify-start px-5 pt-5 pb-6"
+              className="sticky top-[64px] h-[calc(100svh-64px)] overflow-hidden transition-colors duration-300 flex flex-col justify-start px-5 pt-5 pb-6"
               style={{ background: activeChapter.sectionBg }}
             >
               {/* En-tête mobile sans carte : eyebrow + titre directement en haut */}
-              <div className="text-center shrink-0">
+              <div key={`h-${activeChapter.id}`} className="text-center shrink-0 m2d-fade-swap">
                 <p
                   className="text-[10.5px] font-bold uppercase tracking-[0.14em]"
                   style={{ color: activeChapter.accentColor }}
@@ -1332,27 +1660,25 @@ export default function MicodeProgramme() {
                 </h2>
               </div>
 
-              {/* Calendrier 3D compact au milieu */}
-              <div className="mt-2 shrink-0">
-                <Calendar3D
-                  progress={progress}
+              {/* Calendrier 2D ultra-léger (zéro 3D, transition opacity + translate3d fluide) */}
+              <div className="mt-4 shrink-0">
+                <Calendar2DMobile
                   activeIndex={activeIndex}
-                  onNext={() => scrollToChapter((activeIndex + 1) % CHAPTERS.length)}
-                  scale={0.76}
+                  onSelect={(idx) => scrollToChapter(idx)}
                 />
               </div>
 
               {/* Sélecteur d’onglets discret sous le calendrier */}
-              <div className="mt-1 flex items-center justify-center gap-1.5 shrink-0">
+              <div className="mt-4 flex items-center justify-center gap-1.5 shrink-0">
                 {CHAPTERS.map((ch, idx) => (
                   <button
                     key={ch.id}
                     type="button"
                     onClick={() => scrollToChapter(idx)}
-                    className={`rounded-full px-3 py-1.5 text-[11px] font-semibold transition-all ${
+                    className={`rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors ${
                       activeIndex === idx
                         ? 'bg-[#191970] text-white'
-                        : 'border border-[#191970]/15 bg-white/70 text-[#475569]'
+                        : 'border border-[#191970]/15 bg-white/75 text-[#475569]'
                     }`}
                   >
                     {ch.badge === 'STAGE' ? 'Stage' : `Mois ${idx + 1}`}
@@ -1362,29 +1688,31 @@ export default function MicodeProgramme() {
 
               {/* Liste épurée SANS carte derrière, remontée pour une lecture naturelle */}
               <div className="mt-4 mx-auto w-full max-w-[380px]">
-                <ul className="divide-y divide-[#191970]/10 border-y border-[#191970]/10 text-[12.5px] text-[#334155]">
-                  {activeChapter.points.map((pt) => (
-                    <li key={pt.code} className="flex items-baseline gap-3 py-2">
-                      <span className="w-6 shrink-0 text-[11px] font-extrabold text-[#191970]">
-                        {pt.code}
-                      </span>
-                      <span className="font-medium text-[#0F172A]">{pt.title}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-3 flex items-start gap-2 text-[12px] leading-snug text-[#475569]">
-                  <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#191970] text-white">
-                    <Check size={10} strokeWidth={3} />
-                  </span>
-                  <span>
-                    <strong className="font-semibold text-[#191970]">Livrable :</strong>{' '}
-                    {activeChapter.deliverable}
-                  </span>
-                </p>
+                <div key={`b-${activeChapter.id}`} className="m2d-fade-swap">
+                  <ul className="divide-y divide-[#191970]/10 border-y border-[#191970]/10 text-[12.5px] text-[#334155]">
+                    {activeChapter.points.map((pt) => (
+                      <li key={pt.code} className="flex items-baseline gap-3 py-2">
+                        <span className="w-6 shrink-0 text-[11px] font-extrabold text-[#191970]">
+                          {pt.code}
+                        </span>
+                        <span className="font-medium text-[#0F172A]">{pt.title}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-3 flex items-start gap-2 text-[12px] leading-snug text-[#475569]">
+                    <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#191970] text-white">
+                      <Check size={10} strokeWidth={3} />
+                    </span>
+                    <span>
+                      <strong className="font-semibold text-[#191970]">Livrable :</strong>{' '}
+                      {activeChapter.deliverable}
+                    </span>
+                  </p>
+                </div>
                 <div className="mt-4">
                   <Link
                     to={ROUTES.MICODE_INSCRIPTION}
-                    className="inline-flex w-full items-center justify-center rounded-full bg-[#191970] px-6 py-3 text-[13px] font-semibold text-white shadow-[0_10px_22px_rgba(25,25,112,0.18)] active:scale-[0.99] transition-all"
+                    className="inline-flex w-full items-center justify-center rounded-full bg-[#191970] px-6 py-3 text-[13px] font-semibold text-white shadow-[0_10px_22px_rgba(25,25,112,0.18)] active:scale-[0.99] transition-transform"
                   >
                     S’inscrire
                   </Link>
