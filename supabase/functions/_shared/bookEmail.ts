@@ -65,12 +65,12 @@ export function resolveEmailVisuals(
   ) {
     return {
       logoUrl,
-      mockupUrl: `${base}/storage/v1/object/public/pdfs/mockups/${slugClean}-3d.png`,
+      mockupUrl: `${base}/storage/v1/object/public/pdfs/mockups/${slugClean}-3d.png?v=2`,
     };
   }
   return {
     logoUrl,
-    mockupUrl: (coverImage || "").trim() || `${base}/storage/v1/object/public/pdfs/mockups/cybersecurite-les-bases-pour-pratiquer-3d.png`,
+    mockupUrl: (coverImage || "").trim() || `${base}/storage/v1/object/public/pdfs/mockups/cybersecurite-les-bases-pour-pratiquer-3d.png?v=2`,
   };
 }
 
@@ -109,7 +109,7 @@ export function buildBuyerBookEmailHtml(params: {
           </tr>
           <tr>
             <td align="center" style="padding:4px 0 24px;">
-              <img src="${escapeHtml(params.mockupUrl)}" alt="${safeTitle}" width="210" style="display:block;width:210px;max-width:100%;height:auto;border:0;outline:none;" />
+              <img src="${escapeHtml(params.mockupUrl)}" alt="${safeTitle}" width="210" style="display:block;width:210px;max-width:100%;height:auto;border:0;outline:none;background:transparent;" />
             </td>
           </tr>
           <tr>
@@ -198,7 +198,7 @@ export function buildAdminBookSaleEmailHtml(params: {
           </tr>
           <tr>
             <td align="left" style="padding:0 0 20px;">
-              <img src="${escapeHtml(params.mockupUrl)}" alt="${safeTitle}" width="140" style="display:block;width:140px;height:auto;border:0;outline:none;" />
+              <img src="${escapeHtml(params.mockupUrl)}" alt="${safeTitle}" width="140" style="display:block;width:140px;height:auto;border:0;outline:none;background:transparent;" />
             </td>
           </tr>
           <tr>
