@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, Clock, Download, ExternalLink, RefreshCw, XCircle } from 'lucide-react';
 import SEO from '../components/SEO';
 import { getRoute, ROUTES } from '../utils/routes';
+import { trackMetaPurchaseOnce } from '../utils/metaPixel';
 
 const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\/$/, '');
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
@@ -86,6 +87,19 @@ const BookConfirmation = () => {
   }, [status, attempts, reference]);
 
   const resolvedSlug = record?.bookSlug || routeSlug || '';
+
+  useEffect(() => {
+    if (status !== 'paid' || !record) return;
+    const paidRef = record.reference || reference;
+    if (!paidRef) return;
+    trackMetaPurchaseOnce({
+      reference: paidRef,
+      contentId: resolvedSlug || 'guide-mideessi',
+      contentName: record.bookTitle || 'Guide MIDEESSI Learn',
+      value: Number(record.amount) > 0 ? Number(record.amount) : 2000,
+      currency: 'XOF',
+    });
+  }, [status, record, reference, resolvedSlug]);
   const whatsappConfirmUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
     `Bonjour MIDEESSI, voici ma référence d'achat (${record?.bookTitle || resolvedSlug || 'guide PDF'}) : ${reference || 'N/A'}`,
   )}`;

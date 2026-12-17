@@ -1,5 +1,5 @@
 import { BrowserRouter as Router, Routes, Route, useLocation, useParams, Navigate } from 'react-router-dom';
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { NavigationProvider } from './contexts/NavigationContext';
@@ -16,6 +16,7 @@ import ScrollToTop from './components/ScrollToTop';
 import PageLoader from './components/PageLoader';
 import NewHome from './pages/NewHome';
 import { ProjectProvider } from './contexts/ProjectContext';
+import { trackMetaPageView } from './utils/metaPixel';
 
 const About = lazy(() => import('./pages/About'));
 const Learn = lazy(() => import('./pages/Learn'));
@@ -94,8 +95,17 @@ function LegacyLibraryRedirect({ mode }: { mode: 'list' | 'detail' | 'read' }) {
 
 function AppContent() {
   const location = useLocation();
+  const isFirstRouteRef = useRef(true);
   const { loading: authLoading } = useAuth();
   const { loading: clientLoading } = useClientAuth();
+
+  useEffect(() => {
+    if (isFirstRouteRef.current) {
+      isFirstRouteRef.current = false;
+      return;
+    }
+    trackMetaPageView();
+  }, [location.pathname, location.search]);
 
   const isAdminRoute = location.pathname.startsWith('/admin');
   // Keep global header/footer visible for admin pages to match site styling.

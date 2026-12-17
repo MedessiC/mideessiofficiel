@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, BookOpen, Check, Loader2 } from 'lucide-react';
 import { isValidPhoneNumber, type CountryCode } from 'libphonenumber-js';
 import SEO from '../components/SEO';
+import { trackMetaInitiateCheckout } from '../utils/metaPixel';
 import AppleImage from '../components/AppleImage';
 import PageLoader from '../components/PageLoader';
 import InternationalPhoneInput, { type PhoneChangePayload } from '../components/InternationalPhoneInput';
@@ -311,6 +312,12 @@ const BookAchat = () => {
     }
 
     const slug = getBookSlug(book);
+    trackMetaInitiateCheckout({
+      contentId: slug,
+      contentName: book.title || 'Guide MIDEESSI',
+      value: effectivePrice,
+      currency: 'XOF',
+    });
     setSubmitting(true);
     try {
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };

@@ -17,6 +17,7 @@ import {
   slugifyBookTitle,
 } from '../utils/bookMeta';
 import { getRoute } from '../utils/routes';
+import { trackMetaViewContent } from '../utils/metaPixel';
 
 interface TopReader {
   username: string;
@@ -63,6 +64,13 @@ export default function BookDetail() {
     };
 
     incrementViews();
+    const numericPrice = Number(book.price);
+    trackMetaViewContent({
+      contentId: getBookSlug(book),
+      contentName: book.title || 'Guide MIDEESSI',
+      value: !Number.isNaN(numericPrice) && numericPrice >= 2000 ? numericPrice : 2000,
+      currency: 'XOF',
+    });
   }, [book?.id]);
 
   const fetchBook = async () => {
