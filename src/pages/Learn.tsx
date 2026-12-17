@@ -66,8 +66,9 @@ const Learn = () => {
       `}</style>
 
       <SEO
-        title="MICODE — MIDEESSI Learn | Coder avec l'IA"
-        description="Apprends à coder avec l'IA, même avec juste un smartphone. 3 mois de formation pratique en télétravail suivis de 3 mois de stage chez MIDEESSI. 45 000 FCFA (15 000 FCFA / mois). Inscription : 5 000 FCFA."
+        title="MICODE — MIDEESSI Learn | Crée des sites web pros en 3 mois"
+        description="Apprends à créer des sites web professionnels avec l'IA, même depuis ton smartphone. 3 mois de formation en direct + 3 mois de stage. 45 000 FCFA (inscription 5 000 F)."
+        image="/og/apprendre.jpg"
       />
 
       <div style={{ backgroundColor: '#FFFFFF' }}>

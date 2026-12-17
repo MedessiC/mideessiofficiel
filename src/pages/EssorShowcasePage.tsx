@@ -211,6 +211,7 @@ export default function EssorShowcasePage() {
       <SEO
         title="essor.bj — De l’affiche aux billets | MIDEESSI"
         description="Découvrez essor.bj par MIDEESSI : création d’événements par affiche avec Bléhoun, billetterie Mobile Money par QR Code et jeux autour de vos sorties."
+        image="/og/essor.jpg"
       />
 
       {/* Scène WebGL 3D persistante (iPhone 17 Pro Max Bleu Intense) */}

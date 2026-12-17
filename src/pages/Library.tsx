@@ -49,6 +49,7 @@ const Library = () => {
       <SEO
         title="Bibliothèque MIDEESSI Learn : Guides et livres numériques"
         description="Parcourez nos guides pratiques et livres PDF conçus depuis Cotonou pour maîtriser la cybersécurité, le développement et l'entrepreneuriat numérique."
+        image="/og/librairies.jpg"
       />
 
       <div className="min-h-screen bg-white pb-24 sm:pb-16 font-poppins">

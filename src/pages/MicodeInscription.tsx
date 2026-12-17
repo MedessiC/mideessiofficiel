@@ -299,6 +299,7 @@ const MicodeInscription = () => {
       <SEO
         title="Inscription MICODE — MIDEESSI"
         description="Formation MICODE : 45 000 FCFA (15 000 FCFA / mois). Inscription : 5 000 FCFA."
+        image="/og/apprendre.jpg"
       />
 
       <div className="min-h-screen bg-white text-[#0F172A] pt-[84px] pb-24 px-5 lg:px-10">

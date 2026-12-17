@@ -13,7 +13,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "generate-sitemap": "node scripts/generate-sitemap.js",
-    "prebuild": "npm run generate-sitemap"
+    "generate-og-manifest": "node scripts/generate-og-manifest.js",
+    "prebuild": "npm run generate-sitemap && npm run generate-og-manifest"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.75.0",

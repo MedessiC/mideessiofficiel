@@ -94,7 +94,14 @@ const SEO = ({
       // IMAGES OPEN GRAPH - CRITIQUES pour Facebook, LinkedIn, WhatsApp
       { property: 'og:image', content: fullImage },
       { property: 'og:image:secure_url', content: fullImage },
-      { property: 'og:image:type', content: 'image/jpeg' },
+      {
+        property: 'og:image:type',
+        content: fullImage.split('?')[0].toLowerCase().endsWith('.png')
+          ? 'image/png'
+          : fullImage.split('?')[0].toLowerCase().endsWith('.webp')
+            ? 'image/webp'
+            : 'image/jpeg',
+      },
       { property: 'og:image:alt', content: title },
       { property: 'og:image:width', content: '1200' },
       { property: 'og:image:height', content: '630' },

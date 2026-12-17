@@ -410,13 +410,20 @@ const BookAchat = () => {
 
   const bookSlug = getBookSlug(book);
   const categoryLabel = normalizeBookCategory(book.category);
+  const lowerBookSlug = bookSlug.toLowerCase();
+  const bookOgImage =
+    lowerBookSlug === 'cybersecurite-les-bases-pour-comprendre'
+      ? '/og/ebook-comprendre.jpg'
+      : lowerBookSlug === 'cybersecurite-les-bases-pour-pratiquer'
+        ? '/og/ebook-pratiquer.jpg'
+        : book.cover_image;
 
   return (
     <>
       <SEO
         title={`Achat · ${book.title} — MIDEESSI`}
         description={`Achète le guide PDF ${book.title} (${effectivePrice.toLocaleString('fr-FR')} FCFA) par Mobile Money.`}
-        image={book.cover_image}
+        image={bookOgImage}
       />
 
       <div className="min-h-screen bg-white text-[#0F172A] pt-[84px] pb-24 px-5 lg:px-10">

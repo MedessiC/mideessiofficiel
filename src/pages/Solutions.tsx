@@ -318,6 +318,7 @@ const Solutions = () => {
         <SEO
           title="Nos Solutions — MIDEESSI"
           description="Des solutions digitales pensées pour être visibles, crédibles et performantes dès le premier contact."
+          image="/og/solutions.jpg"
         />
 
         <section style={{ paddingTop: 'clamp(88px, 14vh, 132px)', paddingBottom: '20px' }}>

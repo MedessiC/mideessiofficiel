@@ -1,0 +1,69 @@
+{
+  "generatedAt": "2026-12-17T16:11:03.164Z",
+  "books": [
+    {
+      "id": "3a98ea5d-d203-40ae-bd95-bd50bf918cb6",
+      "slug": "cybersecurite-les-bases-pour-pratiquer",
+      "title": "Cybersécurité : Les bases pour pratiquer",
+      "description": "Manipule, teste, protège-toi vraiment… Un guide pratique Android et Termux sans ordinateur ni prérequis : les systèmes d’exploitation et Linux, la prise en main de Termux, le système de fichiers, la manipulation de fichiers, l’installation d’outils avec pkg, l’enchaînement de commandes, les permissions Android et Linux, et les bases du réseau.",
+      "cover_image": "https://beaqfyatkondgbmwnvvx.supabase.co/storage/v1/object/public/pdfs/covers/cybersecurite-les-bases-pour-pratiquer-2026.webp?v=20261217c",
+      "price": 2000,
+      "pages": 82,
+      "category": "Cybersécurité",
+      "level": "Débutant"
+    },
+    {
+      "id": "638d763a-e79e-433e-9907-9059601b17e4",
+      "slug": "cybersecurite-les-bases-pour-comprendre",
+      "title": "Cybersécurité : Les bases pour comprendre",
+      "description": "Comprendre, se protéger, avancer… Un guide accessible et sans jargon inutile pour maîtriser les bases de la cybersécurité depuis zéro : la règle des 3 piliers (Confidentialité, Intégrité, Disponibilité), qui attaque et pourquoi, le déroulement concret des attaques, les bons réflexes de défense, la gestion des risques, les métiers du secteur et un plan clair pour débuter.",
+      "cover_image": "https://beaqfyatkondgbmwnvvx.supabase.co/storage/v1/object/public/pdfs/covers/cybersecurite-les-bases-pour-comprendre-2026.webp?v=20261217c",
+      "price": 2000,
+      "pages": 66,
+      "category": "Cybersécurité",
+      "level": "Débutant"
+    }
+  ],
+  "posts": [
+    {
+      "slug": "avenir-ia-afrique",
+      "title": "L'avenir de l'Intelligence Artificielle en Afrique",
+      "excerpt": "Découvrez comment l'IA transforme le continent africain et crée de nouvelles opportunités pour les startups technologiques.",
+      "image_url": "https://images.pexels.com/photos/8386440/pexels-photo-8386440.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "category": "Intelligence Artificielle",
+      "author": "Medessi Coovi",
+      "published_at": "2026-12-14T10:29:19.559055+00:00",
+      "updated_at": "2026-12-14T10:29:19.559055+00:00"
+    },
+    {
+      "slug": "automatisation-processus-pme",
+      "title": "Automatisation des processus : Guide complet pour les PME",
+      "excerpt": "Un guide pratique pour les PME qui souhaitent automatiser leurs processus et améliorer leur productivité.",
+      "image_url": "https://images.pexels.com/photos/3861969/pexels-photo-3861969.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "category": "Automatisation",
+      "author": "MIDEESSI Team",
+      "published_at": "2026-12-12T10:29:19.559055+00:00",
+      "updated_at": "2026-12-14T10:29:19.559055+00:00"
+    },
+    {
+      "slug": "technologies-emergentes-2025",
+      "title": "Les technologies émergentes qui façonnent 2025",
+      "excerpt": "Un aperçu des technologies qui domineront le paysage technologique en 2025 et comment vous pouvez vous y préparer.",
+      "image_url": "https://images.pexels.com/photos/2599244/pexels-photo-2599244.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "category": "Technologie",
+      "author": "MIDEESSI Team",
+      "published_at": "2026-12-09T10:29:19.559055+00:00",
+      "updated_at": "2026-12-14T10:29:19.559055+00:00"
+    },
+    {
+      "slug": "construction-tito-parcours",
+      "title": "Comment nous avons construit TITO : Notre parcours",
+      "excerpt": "L'histoire de la création de TITO, notre outil d'organisation automatique de fichiers, et les leçons apprises.",
+      "image_url": "https://images.pexels.com/photos/1181244/pexels-photo-1181244.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "category": "Innovation",
+      "author": "Medessi Coovi",
+      "published_at": "2026-12-07T10:29:19.559055+00:00",
+      "updated_at": "2026-12-14T10:29:19.559055+00:00"
+    }
+  ]
+}

@@ -202,13 +202,20 @@ export default function BookDetail() {
 
   const chapters = parseBookChapters(book.chapters);
   const hasSidebar = topReaders.length > 0 || relatedBooks.length > 0;
+  const resolvedBookSlug = getBookSlug(book).toLowerCase();
+  const bookOgImage =
+    resolvedBookSlug === 'cybersecurite-les-bases-pour-comprendre'
+      ? '/og/ebook-comprendre.jpg'
+      : resolvedBookSlug === 'cybersecurite-les-bases-pour-pratiquer'
+        ? '/og/ebook-pratiquer.jpg'
+        : book.cover_image;
 
   return (
     <>
       <SEO
         title={`${book.title} | MIDEESSI Learn`}
         description={book.description}
-        image={book.cover_image}
+        image={bookOgImage}
         type="article"
         keywords={['ebook', 'PDF', book.category || '', book.level || '', 'MIDEESSI']}
       />

@@ -59,87 +59,17 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
 
 # ============================================================
-# 📱 REDIRECTIONS RESEAUX SOCIAUX & CRAWLERS
+# 🌐 OPENGRAPH & SEO DYNAMIQUE PAR PAGE (Netlify Edge Function)
+# ============================================================
 
-# Facebook
-[[redirects]]
-  from = "/blog/*"
-  to = "https://mideessi-seo.onrender.com/blog/:splat"
-  status = 200
-  force = true
-  conditions = {User-Agent = ["facebookexternalhit*", "Facebot*"]}
+[[edge_functions]]
+  function = "og-meta"
+  path = "/*"
 
-# Twitter
-[[redirects]]
-  from = "/blog/*"
-  to = "https://mideessi-seo.onrender.com/blog/:splat"
-  status = 200
-  force = true
-  conditions = {User-Agent = ["Twitterbot*"]}
-
-# LinkedIn
-[[redirects]]
-  from = "/blog/*"
-  to = "https://mideessi-seo.onrender.com/blog/:splat"
-  status = 200
-  force = true
-  conditions = {User-Agent = ["LinkedInBot*"]}
-
-# WhatsApp
-[[redirects]]
-  from = "/blog/*"
-  to = "https://mideessi-seo.onrender.com/blog/:splat"
-  status = 200
-  force = true
-  conditions = {User-Agent = ["WhatsApp*"]}
-
-# Slack
-[[redirects]]
-  from = "/blog/*"
-  to = "https://mideessi-seo.onrender.com/blog/:splat"
-  status = 200
-  force = true
-  conditions = {User-Agent = ["Slackbot*"]}
-
-# Discord
-[[redirects]]
-  from = "/blog/*"
-  to = "https://mideessi-seo.onrender.com/blog/:splat"
-  status = 200
-  force = true
-  conditions = {User-Agent = ["Discordbot*"]}
-
-# Pinterest
-[[redirects]]
-  from = "/blog/*"
-  to = "https://mideessi-seo.onrender.com/blog/:splat"
-  status = 200
-  force = true
-  conditions = {User-Agent = ["Pinterest*"]}
-
-# Google
-[[redirects]]
-  from = "/blog/*"
-  to = "https://mideessi-seo.onrender.com/blog/:splat"
-  status = 200
-  force = true
-  conditions = {User-Agent = ["Googlebot*"]}
-
-# Bing
-[[redirects]]
-  from = "/blog/*"
-  to = "https://mideessi-seo.onrender.com/blog/:splat"
-  status = 200
-  force = true
-  conditions = {User-Agent = ["bingbot*"]}
-
-# Telegram
-[[redirects]]
-  from = "/blog/*"
-  to = "https://mideessi-seo.onrender.com/blog/:splat"
-  status = 200
-  force = true
-  conditions = {User-Agent = ["TelegramBot*"]}
+[[headers]]
+  for = "/og/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, must-revalidate"
 
 # Pour TOUS les autres visiteurs (navigateurs normaux)
 # NOTE: Les redirects SPA sont gérées par public/_redirects

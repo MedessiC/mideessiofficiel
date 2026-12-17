@@ -473,8 +473,9 @@ export default function MicodeProgramme() {
   return (
     <>
       <SEO
-        title="Programme MICODE — MIDEESSI Learn"
-        description="Découvre le programme MICODE : 3 mois de formation pratique en télétravail (2 séances de 3 h par semaine, 72 h en direct) suivis de 3 mois de stage chez MIDEESSI."
+        title="Programme MICODE — 72 h en direct · 3 mois + 3 mois de stage | MIDEESSI"
+        description="Découvre le programme MICODE : 72 h de cours en direct (2 séances de 3 h/semaine) suivis de 3 mois de stage chez MIDEESSI."
+        image="/og/programme.jpg"
       />
 
       <style>{`
