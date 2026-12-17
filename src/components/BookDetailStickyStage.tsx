@@ -77,13 +77,13 @@ export default function BookDetailStickyStage({
       <style>{`
         .bds-root {
           font-family: Poppins, sans-serif;
-          padding-top: 64px;
         }
 
-        /* ── Section 1 : Hero Verre glacé ── */
+        /* ── Section 1 : Hero Verre glacé (commence sous le header fixe 64px sans bande vide) ── */
         .bds-hero {
           position: relative;
           overflow: hidden;
+          padding-top: 64px;
           background:
             radial-gradient(62% 72% at 26% 50%, rgba(99, 102, 241, 0.14) 0%, transparent 72%),
             radial-gradient(54% 60% at 84% 24%, rgba(14, 165, 233, 0.14) 0%, transparent 70%),
@@ -118,7 +118,7 @@ export default function BookDetailStickyStage({
           z-index: 10;
           max-width: 1152px;
           margin: 0 auto;
-          padding: 28px 24px 56px;
+          padding: 18px 20px 44px;
         }
 
         @media (min-width: 768px) {
@@ -138,7 +138,7 @@ export default function BookDetailStickyStage({
           font-weight: 600;
           color: rgba(25, 25, 112, 0.78);
           transition: color 180ms ease;
-          margin-bottom: 24px;
+          margin-bottom: 14px;
         }
         .bds-back-link:hover {
           color: #191970;
@@ -149,10 +149,13 @@ export default function BookDetailStickyStage({
           display: grid;
           grid-template-columns: 1fr;
           align-items: center;
-          gap: 28px;
+          gap: 18px;
         }
 
         @media (min-width: 768px) {
+          .bds-back-link {
+            margin-bottom: 24px;
+          }
           .bds-hero-grid {
             grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
             gap: 48px;
@@ -223,7 +226,7 @@ export default function BookDetailStickyStage({
           display: flex;
           justify-content: center;
           width: 100%;
-          margin-top: 14px;
+          margin-top: 10px;
         }
         .bds-cta-row {
           display: none;
@@ -277,19 +280,22 @@ export default function BookDetailStickyStage({
           align-items: center;
           justify-content: center;
           perspective: 1500px;
-          padding: 12px 0 18px;
+          padding: 4px 0 6px;
         }
 
         .bds-book-3d {
           position: relative;
-          width: 196px;
-          height: 306px;
+          width: 184px;
+          height: 288px;
           transform-style: preserve-3d;
           transform: rotateX(6deg) rotateY(23deg) rotateZ(2.6deg);
           animation: bdsIntroSpinOnce 1250ms cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
         }
 
         @media (min-width: 768px) {
+          .bds-book-stage {
+            padding: 12px 0 18px;
+          }
           .bds-book-3d {
             width: 244px;
             height: 381px;
@@ -304,9 +310,9 @@ export default function BookDetailStickyStage({
         }
 
         .bds-book-shadow {
-          width: 170px;
-          height: 18px;
-          margin-top: 16px;
+          width: 162px;
+          height: 16px;
+          margin-top: 10px;
           border-radius: 9999px;
           background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.22) 0%, rgba(15, 23, 42, 0) 76%);
           filter: blur(7px);
@@ -316,6 +322,7 @@ export default function BookDetailStickyStage({
           .bds-book-shadow {
             width: 218px;
             height: 22px;
+            margin-top: 16px;
           }
         }
 
