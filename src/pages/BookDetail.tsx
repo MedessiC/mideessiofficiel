@@ -1,7 +1,7 @@
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useState, useEffect, useRef } from 'react';
 import {
-  ArrowLeft, BookOpen, Award, ChevronRight,
+  ArrowLeft, BookOpen, Award, ChevronRight, Zap,
 } from 'lucide-react';
 import PageLoader from '../components/PageLoader';
 import SEO from '../components/SEO';
