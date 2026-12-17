@@ -415,7 +415,7 @@ const MicodeInscription = () => {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Ex. Jean Codjo"
-                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-4 py-3 text-sm text-[#0F172A] placeholder:text-[#94A3B8] outline-none focus:border-[#191970] focus:ring-2 focus:ring-[#191970]/15 transition-all"
+                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-4 py-3 text-base sm:text-sm text-[#0F172A] placeholder:text-[#94A3B8] outline-none focus:border-[#191970] focus:ring-2 focus:ring-[#191970]/15 transition-all"
                 />
               </div>
 
@@ -447,7 +447,7 @@ const MicodeInscription = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="toi@email.com"
-                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-4 py-3 text-sm text-[#0F172A] placeholder:text-[#94A3B8] outline-none focus:border-[#191970] focus:ring-2 focus:ring-[#191970]/15 transition-all"
+                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-4 py-3 text-base sm:text-sm text-[#0F172A] placeholder:text-[#94A3B8] outline-none focus:border-[#191970] focus:ring-2 focus:ring-[#191970]/15 transition-all"
                 />
               </div>
 

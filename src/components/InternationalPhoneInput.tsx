@@ -208,7 +208,7 @@ export default function InternationalPhoneInput({
         value={value}
         onChange={(e) => handleInputChange(e.target.value)}
         placeholder={placeholder}
-        className="min-w-0 flex-1 rounded-r-xl bg-transparent px-3.5 py-3 text-sm text-[#0F172A] placeholder:text-[#94A3B8] outline-none"
+        className="min-w-0 flex-1 rounded-r-xl bg-transparent px-3.5 py-3 text-base sm:text-sm text-[#0F172A] placeholder:text-[#94A3B8] outline-none"
       />
 
       {open && (
@@ -222,11 +222,10 @@ export default function InternationalPhoneInput({
                 <Search size={14} className="shrink-0 text-[#94A3B8]" />
                 <input
                   type="text"
-                  autoFocus
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Rechercher un pays…"
-                  className="w-full bg-transparent text-xs text-[#0F172A] placeholder:text-[#94A3B8] outline-none"
+                  className="w-full bg-transparent text-base sm:text-xs text-[#0F172A] placeholder:text-[#94A3B8] outline-none"
                 />
               </div>
             </div>
