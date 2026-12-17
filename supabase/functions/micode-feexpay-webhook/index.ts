@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { deliverBookPurchaseEmails } from "../_shared/bookEmail.ts";
 import {
   fetchFeexPayStatus,
   finalizeMicodePaid,
@@ -129,6 +130,11 @@ Deno.serve(async (req) => {
           console.error("[micode-feexpay-webhook] book paid update error:", updErr.message);
           return jsonResponse({ error: "db_error" }, 500);
         }
+        await deliverBookPurchaseEmails(supabase, {
+          reference: String(order.reference),
+          supabaseUrl,
+          siteUrl: feexConfig.siteUrl,
+        });
         return jsonResponse({ received: true, status: "SUCCESSFUL", product: "book" }, 200);
       }
       await supabase

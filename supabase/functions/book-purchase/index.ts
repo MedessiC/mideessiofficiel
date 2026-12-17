@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { deliverBookPurchaseEmails } from "../_shared/bookEmail.ts";
 import {
   buildCorsHeaders,
   detectNetworkFromPhone,
@@ -281,7 +282,14 @@ Deno.serve(async (req) => {
         verifiedAmount: amount,
         expectedAmount: amount,
       });
-      if (done.ok) finalStatus = "paid";
+      if (done.ok) {
+        finalStatus = "paid";
+        await deliverBookPurchaseEmails(supabase, {
+          reference,
+          supabaseUrl,
+          siteUrl: feexConfig.siteUrl,
+        });
+      }
     }
 
     return jsonResponse(

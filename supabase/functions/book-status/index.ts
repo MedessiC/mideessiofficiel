@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { deliverBookPurchaseEmails } from "../_shared/bookEmail.ts";
 import {
   buildCorsHeaders,
   fetchFeexPayStatus,
@@ -92,6 +93,13 @@ Deno.serve(async (req) => {
     let viewUrl: string | null = null;
 
     if (currentStatus === "paid") {
+      const siteUrl = (Deno.env.get("SITE_URL") ?? "https://mideessi.com").replace(/\/+$/, "");
+      await deliverBookPurchaseEmails(supabase, {
+        reference: String(data.reference),
+        supabaseUrl,
+        siteUrl,
+      });
+
       const { data: privFile } = await supabase
         .from("book_private_files")
         .select("storage_bucket, storage_path")
