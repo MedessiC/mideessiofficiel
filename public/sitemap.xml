@@ -2,37 +2,37 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://mideessi.com/</loc>
-    <lastmod>2026-12-15T08:48:45.410Z</lastmod>
+    <lastmod>2026-12-17T05:36:47.673Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.00</priority>
   </url>
   <url>
     <loc>https://mideessi.com/article</loc>
-    <lastmod>2026-12-15T08:48:45.410Z</lastmod>
+    <lastmod>2026-12-17T05:36:47.673Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.70</priority>
   </url>
   <url>
     <loc>https://mideessi.com/apprendre</loc>
-    <lastmod>2026-12-15T08:48:45.410Z</lastmod>
+    <lastmod>2026-12-17T05:36:47.673Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.70</priority>
   </url>
   <url>
     <loc>https://mideessi.com/librairies</loc>
-    <lastmod>2026-12-15T08:48:45.410Z</lastmod>
+    <lastmod>2026-12-17T05:36:47.673Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://mideessi.com/projects</loc>
-    <lastmod>2026-12-15T08:48:45.410Z</lastmod>
+    <lastmod>2026-12-17T05:36:47.673Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
   <url>
     <loc>https://mideessi.com/contact</loc>
-    <lastmod>2026-12-15T08:48:45.410Z</lastmod>
+    <lastmod>2026-12-17T05:36:47.673Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
@@ -51,8 +51,8 @@
   <url>
     <loc>https://mideessi.com/article/technologies-emergentes-2025</loc>
     <lastmod>2026-12-14T10:29:19.559Z</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.90</priority>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://mideessi.com/article/construction-tito-parcours</loc>
@@ -61,8 +61,14 @@
     <priority>0.90</priority>
   </url>
   <url>
+    <loc>https://mideessi.com/librairies/cybersecurite-les-bases-pour-pratiquer</loc>
+    <lastmod>2026-12-17T05:33:22.407Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.80</priority>
+  </url>
+  <url>
     <loc>https://mideessi.com/librairies/cybersecurite-les-bases-pour-comprendre</loc>
-    <lastmod>2026-12-14T11:32:14.187Z</lastmod>
+    <lastmod>2026-12-17T05:33:22.407Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.80</priority>
   </url>

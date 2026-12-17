@@ -213,7 +213,7 @@ const LibraryBannerSection = ({ featuredBook }: LibraryBannerSectionProps) => {
           <div className="library-banner-pedestal-wrap">
             <AppleImage
               className="library-banner-pedestal-img"
-              src="/library-books-pedestal.webp"
+              src="/library-books-pedestal.webp?v=2"
               alt="Trois livres MIDEESSI posés sur un socle dont le guide Cybersécurité"
               width={960}
               height={720}
