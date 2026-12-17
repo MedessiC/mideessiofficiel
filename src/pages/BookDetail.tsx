@@ -1,8 +1,7 @@
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { lazy, Suspense, useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
-  ArrowLeft, BookOpen, Award, Eye, ChevronRight,
-  Zap, X
+  ArrowLeft, BookOpen, Award, ChevronRight,
 } from 'lucide-react';
 import PageLoader from '../components/PageLoader';
 import SEO from '../components/SEO';
@@ -18,10 +17,6 @@ import {
   slugifyBookTitle,
 } from '../utils/bookMeta';
 import { getRoute } from '../utils/routes';
-
-const LazyPdfReader = lazy(() => import('../components/PdfReader'));
-
-const PdfReaderFallback = () => <PageLoader />;
 
 interface TopReader {
   username: string;
@@ -42,16 +37,12 @@ export default function BookDetail() {
   const [error, setError] = useState('');
 
   const [topReaders, setTopReaders] = useState<TopReader[]>([]);
-  const [showInlineReader, setShowInlineReader] = useState(false);
-
-  const readerRef = useRef<HTMLDivElement | null>(null);
   const viewedBookIdRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (book && routeParam && getBookSlug(book) === routeParam) {
       return;
     }
-    setShowInlineReader(false);
     setError('');
     fetchBook();
     window.scrollTo({ top: 0 });
@@ -172,24 +163,6 @@ export default function BookDetail() {
     }
   };
 
-  const handleReadClick = (_startPage?: number) => {
-    if (!book?.pdf_url) {
-      if (book) navigate(getRoute.libraryAchat(getBookSlug(book)));
-      return;
-    }
-    setShowInlineReader(true);
-    setTimeout(() => {
-      readerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 80);
-  };
-
-  const handleFullscreenRead = () => {
-    if (!book?.pdf_url) return;
-    navigate(getRoute.libraryRead(getBookSlug(book)), {
-      state: { bookTitle: book.title, pdfUrl: book.pdf_url },
-    });
-  };
-
   const handleBuyOrDownload = () => {
     if (!book) return;
     navigate(getRoute.libraryAchat(getBookSlug(book)));
@@ -240,51 +213,18 @@ export default function BookDetail() {
           isDownloading={false}
           downloadProgress={0}
           downloadSuccess={false}
-          onRead={handleReadClick}
           onBuyOrDownload={handleBuyOrDownload}
         />
 
-        {/* ── Section 3 : Commentaires & Avis notés + Lecteur intégré au clic sur Lire ── */}
+        {/* ── Section 3 : Commentaires & Avis notés ── */}
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
           <div className={`grid grid-cols-1 gap-8 ${hasSidebar ? 'lg:grid-cols-3' : ''}`}>
 
-            {/* ── Colonne principale : Avis notés & Commentaires, puis Lecteur intégré uniquement après clic sur Lire ── */}
+            {/* ── Colonne principale : Avis notés & Commentaires ── */}
             <div className={hasSidebar ? 'lg:col-span-2 space-y-8' : 'max-w-4xl mx-auto w-full space-y-8'}>
               <div className="bg-white dark:bg-slate-800/70 rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-100 dark:border-slate-700/50">
                 <BookLikesComments bookId={book.id} bookTitle={book.title} />
               </div>
-
-              {book.pdf_url && showInlineReader && (
-                <div ref={readerRef} id="lecteur-integre" style={{ scrollMarginTop: 84 }}>
-                  <div className="flex items-center justify-between mb-3">
-                    <h2
-                      className="font-bold text-gray-900 dark:text-white font-poppins flex items-center gap-2"
-                      style={{ fontSize: 'clamp(20px, 2.5vw, 26px)', lineHeight: 1.2, letterSpacing: '-0.015em' }}
-                    >
-                      <Eye className="w-5 h-5 text-[var(--brand-gold)]" /> Lecteur intégré
-                    </h2>
-                    <div className="flex items-center gap-4">
-                      <button
-                        type="button"
-                        onClick={handleFullscreenRead}
-                        className="text-xs font-semibold text-[var(--brand-midnight)] dark:text-[var(--brand-gold)] hover:underline flex items-center gap-1"
-                      >
-                        Plein écran <Zap className="w-3 h-3" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setShowInlineReader(false)}
-                        className="text-xs font-semibold text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white flex items-center gap-1"
-                      >
-                        Fermer <X className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                  <Suspense fallback={<PdfReaderFallback />}>
-                    <LazyPdfReader pdfUrl={book.pdf_url} title={book.title} />
-                  </Suspense>
-                </div>
-              )}
             </div>
 
             {/* ── Sidebar conditionnelle (Top Lecteurs & Livres similaires uniquement) ── */}

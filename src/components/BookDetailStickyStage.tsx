@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Download, Play } from 'lucide-react';
+import { ArrowLeft, Download } from 'lucide-react';
 import {
   type BookChapter,
   type BookRecord,
@@ -15,13 +15,12 @@ interface BookDetailStickyStageProps {
   isDownloading: boolean;
   downloadProgress: number;
   downloadSuccess: boolean;
-  onRead: (startPage?: number) => void;
   onBuyOrDownload: () => void;
 }
 
 /**
  * Présentation fluide en défilement normal (sans sticky ni déplacement 3D au scroll) :
- * - Section 1 (Verre glacé) : livre fermé avec une seule rotation d'entrée 360° puis arrêt net + Lire & Acheter
+ * - Section 1 (Verre glacé) : livre fermé avec une seule rotation d'entrée 360° puis arrêt net + CTA unique Acheter
  * - Section 2 (Crème dorée) : aperçu fixe du livre ouvert (Avant-propos / Sommaire) + liste des chapitres
  */
 export default function BookDetailStickyStage({
@@ -30,7 +29,6 @@ export default function BookDetailStickyStage({
   isDownloading,
   downloadProgress,
   downloadSuccess,
-  onRead,
   onBuyOrDownload,
 }: BookDetailStickyStageProps) {
   const narrative = useMemo(() => buildBookNarrative(book, chapters), [book, chapters]);
@@ -54,6 +52,25 @@ export default function BookDetailStickyStage({
   ]
     .filter(Boolean)
     .join(' · ');
+
+  const renderBuyButton = (btnId: string) => (
+    <button
+      type="button"
+      id={btnId}
+      onClick={onBuyOrDownload}
+      disabled={isDownloading}
+      className="bds-btn-buy"
+    >
+      <Download className="w-4 h-4" />
+      <span>
+        {isDownloading
+          ? `${downloadProgress}%`
+          : downloadSuccess
+          ? 'Téléchargé ✓'
+          : `Acheter · ${priceLabel}`}
+      </span>
+    </button>
+  );
 
   return (
     <div className="bds-root">
@@ -202,39 +219,25 @@ export default function BookDetailStickyStage({
           }
         }
 
-        .bds-cta-row {
+        .bds-mobile-cta {
           display: flex;
-          flex-wrap: wrap;
-          align-items: center;
           justify-content: center;
-          gap: 12px;
+          width: 100%;
+          margin-top: 14px;
+        }
+        .bds-cta-row {
+          display: none;
+          align-items: center;
+          justify-content: flex-start;
           padding-top: 6px;
         }
         @media (min-width: 768px) {
-          .bds-cta-row {
-            justify-content: flex-start;
+          .bds-mobile-cta {
+            display: none;
           }
-        }
-
-        .bds-btn-read {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          gap: 8px;
-          padding: 11px 24px;
-          border-radius: 9999px;
-          background-color: #191970;
-          color: #FFD700;
-          font-size: 14px;
-          font-weight: 800;
-          box-shadow: 0 10px 24px -10px rgba(25, 25, 112, 0.45);
-          transition: background-color 180ms ease, transform 160ms ease;
-        }
-        .bds-btn-read:hover {
-          background-color: #141560;
-        }
-        .bds-btn-read:active {
-          transform: scale(0.98);
+          .bds-cta-row {
+            display: flex;
+          }
         }
 
         .bds-btn-buy {
@@ -242,19 +245,20 @@ export default function BookDetailStickyStage({
           align-items: center;
           justify-content: center;
           gap: 8px;
-          padding: 11px 22px;
+          padding: 12px 28px;
           border-radius: 9999px;
-          background-color: rgba(255, 255, 255, 0.78);
-          border: 1.5px solid rgba(25, 25, 112, 0.28);
-          color: #191970;
+          background-color: #191970;
+          color: #FFD700;
           font-size: 14px;
-          font-weight: 700;
-          backdrop-filter: blur(8px);
-          transition: background-color 180ms ease, border-color 180ms ease;
+          font-weight: 800;
+          box-shadow: 0 12px 28px -10px rgba(25, 25, 112, 0.48);
+          transition: background-color 180ms ease, transform 160ms ease;
         }
         .bds-btn-buy:hover {
-          background-color: #FFFFFF;
-          border-color: #191970;
+          background-color: #141560;
+        }
+        .bds-btn-buy:active {
+          transform: scale(0.98);
         }
 
         /* ── Livre 3D Hero : rotation unique à l'arrivée (1.25s), aucun suivi scroll ── */
@@ -364,16 +368,8 @@ export default function BookDetailStickyStage({
           overflow: hidden;
           text-align: left;
           padding: 2px 0;
-          background: transparent;
-          border: none;
           font-size: 13px;
           color: #191970;
-          cursor: pointer;
-          transition: opacity 150ms ease;
-        }
-        .bds-chapter-link:hover {
-          text-decoration: underline;
-          text-underline-offset: 3px;
         }
 
         .bds-spread-wrap {
@@ -576,9 +572,10 @@ export default function BookDetailStickyStage({
               </div>
 
               <div className="bds-book-shadow" aria-hidden="true" />
+              <div className="bds-mobile-cta">{renderBuyButton('btn-buy-book-mobile')}</div>
             </div>
 
-            {/* Colonne texte + CTAs */}
+            {/* Colonne texte + CTA unique */}
             <div className="flex flex-col gap-4">
               <div className="bds-desktop-head">
                 <p className="bds-kicker">{metaLine}</p>
@@ -596,34 +593,7 @@ export default function BookDetailStickyStage({
                 </p>
               </div>
 
-              <div className="bds-cta-row">
-                <button
-                  type="button"
-                  id="btn-read-pdf"
-                  onClick={() => onRead()}
-                  className="bds-btn-read"
-                >
-                  <Play className="w-4 h-4 fill-current" />
-                  <span>Lire</span>
-                </button>
-
-                <button
-                  type="button"
-                  id="btn-buy-book"
-                  onClick={onBuyOrDownload}
-                  disabled={isDownloading}
-                  className="bds-btn-buy"
-                >
-                  <Download className="w-4 h-4" />
-                  <span>
-                    {isDownloading
-                      ? `${downloadProgress}%`
-                      : downloadSuccess
-                      ? 'Téléchargé ✓'
-                      : `Acheter · ${priceLabel}`}
-                  </span>
-                </button>
-              </div>
+              <div className="bds-cta-row">{renderBuyButton('btn-buy-book')}</div>
             </div>
           </div>
         </div>
@@ -655,12 +625,7 @@ export default function BookDetailStickyStage({
               {listChapters.length > 0 && (
                 <div className="bds-chapters-list">
                   {listChapters.map((ch) => (
-                    <button
-                      key={ch.num}
-                      type="button"
-                      onClick={() => onRead(ch.page)}
-                      className="bds-chapter-link"
-                    >
+                    <div key={ch.num} className="bds-chapter-link">
                       <span
                         style={{
                           fontWeight: 600,
@@ -685,7 +650,7 @@ export default function BookDetailStickyStage({
                           p. {ch.page}
                         </span>
                       )}
-                    </button>
+                    </div>
                   ))}
                 </div>
               )}

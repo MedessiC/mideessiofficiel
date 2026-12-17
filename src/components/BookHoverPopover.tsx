@@ -848,7 +848,7 @@ export default function BookHoverPopover({
               onClick={onActionNavigate}
               className="bcpv-sober-link"
             >
-              Cliquer pour lire →
+              Découvrir →
             </Link>
           )}
         </div>

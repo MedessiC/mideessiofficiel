@@ -5,10 +5,9 @@ import { supabase } from '../lib/supabase';
 import { 
   BookOpen, LogOut, Heart, Search, BookOpenCheck, Clock, Bookmark, 
   Download, ChevronRight, BookOpen as BookIcon, Star, Users, 
-  FileText, Sparkles, Plus, Share2, Eye, X, BookMarked, Play
+  FileText, Sparkles, Plus, Share2, Eye, X, BookMarked
 } from 'lucide-react';
 import SEO from '../components/SEO';
-import PdfReader from '../components/PdfReader';
 import { getBookSlug } from '../utils/bookMeta';
 
 interface Book {
@@ -54,8 +53,6 @@ export default function MyLibrary() {
   const [isMobileDetailOpen, setIsMobileDetailOpen] = useState(false);
   const [noteText, setNoteText] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [readingPdfUrl, setReadingPdfUrl] = useState<string | null>(null);
-  const [readingPdfTitle, setReadingPdfTitle] = useState('');
   const [progressions, setProgressions] = useState<Record<string, number>>({});
   const [notes, setNotes] = useState<Record<string, string>>({});
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -673,24 +670,12 @@ export default function MyLibrary() {
                       >
                         <Eye size={13} /> Fiche
                       </Link>
-                      {selectedBook.pdf_url ? (
-                        <button
-                          onClick={() => {
-                            setReadingPdfUrl(selectedBook.pdf_url!);
-                            setReadingPdfTitle(selectedBook.title);
-                          }}
-                          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--brand-midnight)] text-[var(--brand-gold)] hover:opacity-90 text-xs font-black py-2.5 transition-opacity shadow-sm"
-                        >
-                          <Play size={12} className="fill-current" /> Lire PDF
-                        </button>
-                      ) : (
-                        <button
-                          disabled
-                          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-400 text-xs font-bold py-2.5 cursor-not-allowed"
-                        >
-                          Bientôt
-                        </button>
-                      )}
+                      <Link
+                        to={`/librairies/${getBookSlug(selectedBook)}/achat`}
+                        className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--brand-midnight)] text-[var(--brand-gold)] hover:opacity-90 text-xs font-black py-2.5 transition-opacity shadow-sm"
+                      >
+                        <Download size={12} /> Acheter
+                      </Link>
                     </div>
                   </div>
                 </div>
@@ -702,7 +687,7 @@ export default function MyLibrary() {
                 </div>
                 <h3 className="text-sm font-bold text-[var(--brand-midnight)] dark:text-white">Sélectionnez un document</h3>
                 <p className="text-[10px] text-gray-400 max-w-xs mt-2 leading-relaxed">
-                  Cliquez sur un livre pour voir ses détails, lire le PDF et ajouter vos notes.
+                  Cliquez sur un livre pour voir ses détails, l’acheter et ajouter vos notes.
                 </p>
               </div>
             )}
@@ -829,43 +814,19 @@ export default function MyLibrary() {
                 >
                   <Eye size={12} /> Fiche
                 </Link>
-                {selectedBook.pdf_url ? (
-                  <button
-                    onClick={() => {
-                      setReadingPdfUrl(selectedBook.pdf_url!);
-                      setReadingPdfTitle(selectedBook.title);
-                      setIsMobileDetailOpen(false);
-                    }}
-                    className="inline-flex items-center justify-center gap-1 rounded-xl bg-[var(--brand-midnight)] text-[var(--brand-gold)] text-xs font-black py-2.5 transition-opacity hover:opacity-90 shadow-sm"
-                  >
-                    <Play size={11} className="fill-current" /> PDF
-                  </button>
-                ) : (
-                  <button
-                    disabled
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-400 text-xs font-bold py-2.5 cursor-not-allowed"
-                  >
-                    Bientôt
-                  </button>
-                )}
+                <Link
+                  to={`/librairies/${getBookSlug(selectedBook)}/achat`}
+                  onClick={() => setIsMobileDetailOpen(false)}
+                  className="inline-flex items-center justify-center gap-1 rounded-xl bg-[var(--brand-midnight)] text-[var(--brand-gold)] text-xs font-black py-2.5 transition-opacity hover:opacity-90 shadow-sm"
+                >
+                  <Download size={11} /> Acheter
+                </Link>
               </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* PDF Reader Modal */}
-      {readingPdfUrl && (
-        <PdfReader
-          pdfUrl={readingPdfUrl}
-          title={readingPdfTitle}
-          modal
-          onClose={() => {
-            setReadingPdfUrl(null);
-            fetchLibrary(); // Recharger pour afficher la progression mise à jour
-          }}
-        />
-      )}
     </div>
   );
 }

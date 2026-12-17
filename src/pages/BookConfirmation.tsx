@@ -144,7 +144,7 @@ const BookConfirmation = () => {
                     className="inline-flex items-center justify-center gap-2 rounded-full border border-[#CBD5E1] px-6 py-2.5 text-sm font-semibold text-[#191970] hover:bg-[#F8FAFC]"
                   >
                     <ExternalLink size={14} />
-                    Lire dans le navigateur
+                    Ouvrir dans le navigateur
                   </a>
                 )}
 
