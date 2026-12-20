@@ -790,8 +790,18 @@ const BookAchat = () => {
               <div className="space-y-2 border-t border-[#EEF1F5] pt-4">
                 <div className="flex items-baseline justify-between text-xs text-[#64748B]">
                   <span>Format</span>
-                  <span className="font-semibold text-[#334155]">PDF numérique complet</span>
+                  <span className="font-semibold text-[#334155]">
+                    {!isFreePromo && book && getBookSlug(book) === 'cybersecurite-les-bases-pour-pratiquer'
+                      ? '2 ebooks PDF complets'
+                      : 'PDF numérique complet'}
+                  </span>
                 </div>
+                {!isFreePromo && book && getBookSlug(book) === 'cybersecurite-les-bases-pour-pratiquer' && (
+                  <div className="flex items-baseline justify-between text-xs text-emerald-700">
+                    <span className="font-medium">Bonus offert · Tome 1 « Les bases pour comprendre »</span>
+                    <span className="font-bold">0 FCFA</span>
+                  </div>
+                )}
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-medium text-[#0F172A]">
                     {isFreePromo ? 'Offert avec code promo' : 'Achat (à payer maintenant)'}

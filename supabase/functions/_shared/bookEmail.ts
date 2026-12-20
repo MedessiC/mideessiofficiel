@@ -84,6 +84,11 @@ export function buildBuyerBookEmailHtml(params: {
   logoUrl: string;
   mockupUrl: string;
   hasAttachment: boolean;
+  bonusBook?: {
+    title: string;
+    downloadUrl: string;
+    hasAttachment: boolean;
+  } | null;
 }): string {
   const safeName = escapeHtml(params.fullName || "Lecteur");
   const safeTitle = escapeHtml(params.bookTitle);
@@ -143,6 +148,21 @@ export function buildBuyerBookEmailHtml(params: {
                   Télécharger mon ebook (PDF)
                 </a>
               </p>
+              ${
+                params.bonusBook
+                  ? `<div style="margin:0 0 24px;padding:16px 18px;border-radius:12px;background-color:#F8FAFC;border:1px solid #E2E8F0;">
+                      <p style="margin:0 0 4px;font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#059669;">
+                        Bonus offert inclus avec ton achat
+                      </p>
+                      <p style="margin:0 0 12px;font-size:15px;font-weight:700;color:#191970;">
+                        ${escapeHtml(params.bonusBook.title)}
+                      </p>
+                      <a href="${escapeHtml(params.bonusBook.downloadUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background-color:#0F172A;color:#FFFFFF;text-decoration:none;font-size:13px;font-weight:700;padding:10px 20px;border-radius:999px;">
+                        Télécharger le Tome 1 offert (PDF)
+                      </a>
+                    </div>`
+                  : ""
+              }
               <p style="margin:0 0 26px;font-size:13px;line-height:1.55;color:#64748B;">
                 Le lien direct est valable 1 heure. Conserve ta référence <strong style="color:#334155;">${safeRef}</strong> : tu pourras régénérer le téléchargement à tout moment depuis
                 <a href="${escapeHtml(params.confirmationUrl)}" style="color:#191970;text-decoration:underline;">ta page de confirmation</a>.
@@ -305,6 +325,7 @@ export async function deliverBookPurchaseEmails(
     let downloadUrl = confirmationUrl;
     let attachmentBytes: Uint8Array | null = null;
 
+    const attachmentsList: EmailAttachment[] = [];
     if (privFile?.storage_bucket && privFile?.storage_path) {
       const bucket = String(privFile.storage_bucket);
       const storagePath = String(privFile.storage_path);
@@ -320,6 +341,61 @@ export async function deliverBookPurchaseEmails(
         .download(storagePath);
       if (!dlErr && blobData && blobData.size <= MAX_ATTACHMENT_BYTES) {
         attachmentBytes = new Uint8Array(await blobData.arrayBuffer());
+        attachmentsList.push({
+          filename: fileName,
+          contentType: "application/pdf",
+          bytes: attachmentBytes,
+        });
+      }
+    }
+
+    const parsedOrderAmount = Number(order.amount);
+    const effectiveOrderAmount = Number.isFinite(parsedOrderAmount) && parsedOrderAmount >= 0 ? parsedOrderAmount : 2000;
+    const isFreeOrder = effectiveOrderAmount === 0;
+
+    let bonusBookInfo: { title: string; downloadUrl: string; hasAttachment: boolean } | null = null;
+    if (!isFreeOrder && effectiveOrderAmount >= 2000 && safeSlug === "cybersecurite-les-bases-pour-pratiquer") {
+      const { data: bonusBookRow } = await supabase
+        .from("books")
+        .select("id, slug, title")
+        .eq("slug", "cybersecurite-les-bases-pour-comprendre")
+        .maybeSingle();
+
+      if (bonusBookRow?.id) {
+        const { data: bonusPriv } = await supabase
+          .from("book_private_files")
+          .select("storage_bucket, storage_path")
+          .eq("book_id", bonusBookRow.id)
+          .maybeSingle();
+
+        if (bonusPriv?.storage_bucket && bonusPriv?.storage_path) {
+          const bBucket = String(bonusPriv.storage_bucket);
+          const bPath = String(bonusPriv.storage_path);
+          const bFileName = "cybersecurite-les-bases-pour-comprendre.pdf";
+          const { data: bonusSigned } = await supabase.storage
+            .from(bBucket)
+            .createSignedUrl(bPath, 3600, { download: bFileName });
+
+          let bonusAttached = false;
+          const { data: bonusBlob, error: bDlErr } = await supabase.storage
+            .from(bBucket)
+            .download(bPath);
+          const currentTotal = attachmentsList.reduce((acc, item) => acc + item.bytes.byteLength, 0);
+          if (!bDlErr && bonusBlob && currentTotal + bonusBlob.size <= MAX_ATTACHMENT_BYTES) {
+            attachmentsList.push({
+              filename: bFileName,
+              contentType: "application/pdf",
+              bytes: new Uint8Array(await bonusBlob.arrayBuffer()),
+            });
+            bonusAttached = true;
+          }
+
+          bonusBookInfo = {
+            title: String(bonusBookRow.title || "Cybersécurité : Les bases pour comprendre"),
+            downloadUrl: bonusSigned?.signedUrl || confirmationUrl,
+            hasAttachment: bonusAttached,
+          };
+        }
       }
     }
 
@@ -329,7 +405,7 @@ export async function deliverBookPurchaseEmails(
       bookMeta?.cover_image ?? null,
     );
 
-    const hasAttachment = Boolean(attachmentBytes);
+    const hasAttachment = attachmentsList.length > 0;
     const buyerHtml = buildBuyerBookEmailHtml({
       fullName: order.full_name,
       bookTitle: order.book_title,
@@ -340,11 +416,8 @@ export async function deliverBookPurchaseEmails(
       logoUrl,
       mockupUrl,
       hasAttachment,
+      bonusBook: bonusBookInfo,
     });
-
-    const parsedOrderAmount = Number(order.amount);
-    const effectiveOrderAmount = Number.isFinite(parsedOrderAmount) && parsedOrderAmount >= 0 ? parsedOrderAmount : 2000;
-    const isFreeOrder = effectiveOrderAmount === 0;
 
     const buyerText = [
       `Bonjour ${order.full_name || "Lecteur"},`,
@@ -353,9 +426,12 @@ export async function deliverBookPurchaseEmails(
         ? `Ton accès offert pour « ${order.book_title} » a bien été validé (référence ${order.reference}).`
         : `Merci pour ton achat. Ton paiement de ${effectiveOrderAmount.toLocaleString("fr-FR")} FCFA pour « ${order.book_title} » a bien été confirmé (référence ${order.reference}).`,
       hasAttachment
-        ? "Tu trouveras ton ebook complet en pièce jointe de cet e-mail au format PDF."
+        ? "Tu trouveras ton guide complet au format PDF en pièce jointe de cet e-mail."
         : "",
       `Téléchargement direct (valable 1 h) : ${downloadUrl}`,
+      bonusBookInfo
+        ? `Bonus offert inclus (« ${bonusBookInfo.title} ») : ${bonusBookInfo.downloadUrl}`
+        : "",
       `Page de confirmation (pour régénérer un lien si besoin) : ${confirmationUrl}`,
       "",
       "Bonne lecture,",
@@ -382,7 +458,7 @@ export async function deliverBookPurchaseEmails(
       isFreeOrder
         ? "Exemplaire offert réclamé via code promo (0 FCFA)"
         : `Nouvelle vente confirmée (+${effectiveOrderAmount.toLocaleString("fr-FR")} FCFA)`,
-      `Guide : ${order.book_title}`,
+      `Guide : ${order.book_title}${bonusBookInfo ? ` + Bonus Tome 1` : ""}`,
       `Client : ${order.full_name}`,
       `Email : ${order.email}`,
       `WhatsApp : ${order.phone}`,
@@ -397,19 +473,12 @@ export async function deliverBookPurchaseEmails(
       subject: `Ton ebook « ${order.book_title} » — MIDEESSI Learn (${order.reference})`,
       text: buyerText,
       html: buyerHtml,
-      ...(attachmentBytes
-        ? {
-            attachment: {
-              filename: fileName,
-              contentType: "application/pdf",
-              bytes: attachmentBytes,
-            },
-          }
-        : {}),
+      ...(attachmentsList.length > 0 ? { attachments: attachmentsList } : {}),
     });
 
-    // Release large PDF buffer before second message
+    // Release large PDF buffers before second message
     attachmentBytes = null;
+    attachmentsList.length = 0;
 
     let adminNotified = false;
     try {
@@ -456,6 +525,12 @@ export async function deliverBookPurchaseEmails(
   }
 }
 
+interface EmailAttachment {
+  filename: string;
+  contentType: string;
+  bytes: Uint8Array;
+}
+
 interface SmtpMessageInput {
   from: string;
   to: string;
@@ -463,11 +538,8 @@ interface SmtpMessageInput {
   subject: string;
   text: string;
   html: string;
-  attachment?: {
-    filename: string;
-    contentType: string;
-    bytes: Uint8Array;
-  };
+  attachment?: EmailAttachment;
+  attachments?: EmailAttachment[];
 }
 
 function sanitizeHeader(value: string): string {
@@ -610,6 +682,11 @@ async function sendSmtpMessage(
     const mixedBoundary = `----=_MIDEESSI_MIXED_${uid}`;
     const altBoundary = `----=_MIDEESSI_ALT_${uid}`;
     const domain = fromAddr.split("@")[1] || "mideessi.com";
+    const allAttachments: EmailAttachment[] = [
+      ...(msg.attachments ?? []),
+      ...(msg.attachment ? [msg.attachment] : []),
+    ];
+    const hasAttachments = allAttachments.length > 0;
     const headers: string[] = [
       `From: ${sanitizeHeader(msg.from)}`,
       `To: ${sanitizeHeader(msg.to)}`,
@@ -618,14 +695,14 @@ async function sendSmtpMessage(
       `Date: ${new Date().toUTCString()}`,
       `Message-ID: <${uid}@${domain}>`,
       "MIME-Version: 1.0",
-      ...(msg.attachment
+      ...(hasAttachments
         ? [`Content-Type: multipart/mixed; boundary="${mixedBoundary}"`]
         : [`Content-Type: multipart/alternative; boundary="${altBoundary}"`]),
       "",
     ];
     await writeAll(conn, textEncoder.encode(`${headers.join("\r\n")}\r\n`));
 
-    if (msg.attachment) {
+    if (hasAttachments) {
       await writeAll(
         conn,
         textEncoder.encode(
@@ -651,15 +728,17 @@ async function sendSmtpMessage(
     await writeBase64Wrapped(conn, textEncoder.encode(msg.html));
     await writeAll(conn, textEncoder.encode(`\r\n--${altBoundary}--\r\n`));
 
-    if (msg.attachment) {
-      const safeFile = msg.attachment.filename.replace(/["\\\r\n]/g, "");
-      await writeAll(
-        conn,
-        textEncoder.encode(
-          `\r\n--${mixedBoundary}\r\nContent-Type: ${msg.attachment.contentType}; name="${safeFile}"\r\nContent-Disposition: attachment; filename="${safeFile}"\r\nContent-Transfer-Encoding: base64\r\n\r\n`,
-        ),
-      );
-      await writeBase64Wrapped(conn, msg.attachment.bytes);
+    if (hasAttachments) {
+      for (const att of allAttachments) {
+        const safeFile = att.filename.replace(/["\\\r\n]/g, "");
+        await writeAll(
+          conn,
+          textEncoder.encode(
+            `\r\n--${mixedBoundary}\r\nContent-Type: ${att.contentType}; name="${safeFile}"\r\nContent-Disposition: attachment; filename="${safeFile}"\r\nContent-Transfer-Encoding: base64\r\n\r\n`,
+          ),
+        );
+        await writeBase64Wrapped(conn, att.bytes);
+      }
       await writeAll(conn, textEncoder.encode(`\r\n--${mixedBoundary}--\r\n`));
     }
 

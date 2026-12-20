@@ -21,6 +21,12 @@ interface StatusResponse {
   failureReason?: string | null;
   downloadUrl?: string | null;
   viewUrl?: string | null;
+  bonusBook?: {
+    slug: string;
+    title: string;
+    downloadUrl?: string | null;
+    viewUrl?: string | null;
+  } | null;
 }
 
 function getFailureGuidance(reason?: string | null): string {
@@ -179,6 +185,24 @@ const BookConfirmation = () => {
                     <ExternalLink size={14} />
                     Ouvrir dans le navigateur
                   </a>
+                )}
+
+                {record?.bonusBook?.downloadUrl && (
+                  <div className="mt-2 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 text-left">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+                      Bonus inclus offert (0 FCFA)
+                    </p>
+                    <p className="mt-0.5 text-sm font-bold text-[#191970]">
+                      {record.bonusBook.title}
+                    </p>
+                    <a
+                      href={record.bonusBook.downloadUrl}
+                      className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0F172A] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#1E293B] transition-colors"
+                    >
+                      <Download size={14} />
+                      Télécharger le Tome 1 offert (PDF)
+                    </a>
+                  </div>
                 )}
 
                 <p className="mt-1 text-xs text-[#64748B]">

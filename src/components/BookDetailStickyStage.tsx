@@ -76,6 +76,7 @@ export default function BookDetailStickyStage({
     ? `Débloquer avec ${promoCodeHint}`
     : `Acheter · ${priceLabel}`;
 
+  const isPracticePack = book.slug === 'cybersecurite-les-bases-pour-pratiquer';
   const reassuranceLabel =
     isActiveFreePromo && promoStatus
       ? `Code ${promoStatus.code} actif · Repasse à ${priceLabel} après les ${promoStatus.maxUses} premiers`
@@ -83,6 +84,8 @@ export default function BookDetailStickyStage({
       ? `Les ${promoStatus.maxUses} exemplaires offerts (${promoStatus.code}) ont été pris · Tarif : ${priceLabel}`
       : promoCodeHint
       ? `Code ${promoCodeHint} prêt à être utilisé à l’étape suivante`
+      : isPracticePack
+      ? 'Pack 2 en 1 : Tome 1 « Comprendre » offert · PDF immédiat'
       : 'PDF immédiat · Mobile Money ou code promo';
 
   const renderBuyButton = (btnId: string) => (

@@ -96,31 +96,42 @@ Deno.serve(async (req) => {
 
     let downloadUrl: string | null = null;
     let viewUrl: string | null = null;
+    let bonusBook: {
+      slug: string;
+      title: string;
+      downloadUrl: string | null;
+      viewUrl: string | null;
+    } | null = null;
 
     if (currentStatus === "paid") {
       const siteUrl = (Deno.env.get("SITE_URL") ?? "https://mideessi.com").replace(/\/+$/, "");
+      const paidAmount = Number(data.amount ?? 0);
       await Promise.all([
         deliverBookPurchaseEmails(supabase, {
           reference: String(data.reference),
           supabaseUrl,
           siteUrl,
         }),
-        sendMetaCapiBookEvent({
-          supabase,
-          eventName: "Purchase",
-          reference: String(data.reference),
-          bookSlug: String(data.book_slug ?? ""),
-          bookTitle: String(data.book_title ?? "Guide MIDEESSI"),
-          amount: Number(data.amount ?? 2000),
-          email: data.email ? String(data.email) : null,
-          phone: data.phone ? String(data.phone) : null,
-          fullName: data.full_name ? String(data.full_name) : null,
-          fbp: data.meta_fbp ? String(data.meta_fbp) : null,
-          fbc: data.meta_fbc ? String(data.meta_fbc) : null,
-          sourceUrl: data.meta_source_url ? String(data.meta_source_url) : null,
-          clientIp: data.meta_client_ip ? String(data.meta_client_ip) : null,
-          userAgent: data.meta_user_agent ? String(data.meta_user_agent) : null,
-        }),
+        ...(paidAmount > 0
+          ? [
+              sendMetaCapiBookEvent({
+                supabase,
+                eventName: "Purchase",
+                reference: String(data.reference),
+                bookSlug: String(data.book_slug ?? ""),
+                bookTitle: String(data.book_title ?? "Guide MIDEESSI"),
+                amount: paidAmount,
+                email: data.email ? String(data.email) : null,
+                phone: data.phone ? String(data.phone) : null,
+                fullName: data.full_name ? String(data.full_name) : null,
+                fbp: data.meta_fbp ? String(data.meta_fbp) : null,
+                fbc: data.meta_fbc ? String(data.meta_fbc) : null,
+                sourceUrl: data.meta_source_url ? String(data.meta_source_url) : null,
+                clientIp: data.meta_client_ip ? String(data.meta_client_ip) : null,
+                userAgent: data.meta_user_agent ? String(data.meta_user_agent) : null,
+              }),
+            ]
+          : []),
       ]);
 
       const { data: privFile } = await supabase
@@ -140,6 +151,38 @@ Deno.serve(async (req) => {
         downloadUrl = dlSigned?.signedUrl ?? null;
         viewUrl = viewSigned?.signedUrl ?? null;
       }
+
+      if (paidAmount >= 2000 && String(data.book_slug || "") === "cybersecurite-les-bases-pour-pratiquer") {
+        const { data: bonusBookRow } = await supabase
+          .from("books")
+          .select("id, slug, title")
+          .eq("slug", "cybersecurite-les-bases-pour-comprendre")
+          .maybeSingle();
+
+        if (bonusBookRow?.id) {
+          const { data: bonusPriv } = await supabase
+            .from("book_private_files")
+            .select("storage_bucket, storage_path")
+            .eq("book_id", bonusBookRow.id)
+            .maybeSingle();
+
+          if (bonusPriv?.storage_bucket && bonusPriv?.storage_path) {
+            const bFileName = "cybersecurite-les-bases-pour-comprendre.pdf";
+            const { data: bDlSigned } = await supabase.storage
+              .from(String(bonusPriv.storage_bucket))
+              .createSignedUrl(String(bonusPriv.storage_path), 3600, { download: bFileName });
+            const { data: bViewSigned } = await supabase.storage
+              .from(String(bonusPriv.storage_bucket))
+              .createSignedUrl(String(bonusPriv.storage_path), 3600);
+            bonusBook = {
+              slug: String(bonusBookRow.slug),
+              title: String(bonusBookRow.title || "Cybersécurité : Les bases pour comprendre"),
+              downloadUrl: bDlSigned?.signedUrl ?? null,
+              viewUrl: bViewSigned?.signedUrl ?? null,
+            };
+          }
+        }
+      }
     }
 
     return jsonResponse(
@@ -153,6 +196,7 @@ Deno.serve(async (req) => {
         failureReason: currentStatus === "failed" ? (failureReason || null) : null,
         downloadUrl,
         viewUrl,
+        bonusBook,
       },
       200,
       cors,
