@@ -165,7 +165,7 @@ export function BookConfirmationWebinaireStage({
           <ArrowLeft size={15} />
           Mes PDFs
         </button>
-        <span className="text-xs sm:text-sm font-bold text-[#64748B]">Sam. 26 déc. · 19h00</span>
+        <span className="text-xs sm:text-sm font-bold text-[#64748B]">Sam. 26 déc. · 15h00 · En ligne</span>
       </div>
 
       {/* Main content */}
