@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { deliverBookPurchaseEmails } from "../_shared/bookEmail.ts";
+import { extractMetaClientContext, sendMetaCapiBookEvent } from "../_shared/metaCapi.ts";
 import {
   buildCorsHeaders,
   detectNetworkFromPhone,
@@ -109,6 +110,8 @@ Deno.serve(async (req) => {
     const rawPaymentPhone = sanitizeText(body.paymentPhone || body.phone, 32);
     const email = String(body.email ?? "").trim().toLowerCase();
     const requestedNetwork = String(body.network ?? "").trim().toLowerCase();
+    const checkoutEventId = sanitizeText(body.checkoutEventId, 80);
+    const metaCtx = extractMetaClientContext(req, body.metaTracking);
 
     if (!bookSlug) {
       return jsonResponse({ error: "Livre non précisé." }, 400, cors);
@@ -182,6 +185,11 @@ Deno.serve(async (req) => {
       status: "pending_payment",
       provider: "feexpay",
       provider_network: network,
+      meta_fbp: metaCtx.fbp,
+      meta_fbc: metaCtx.fbc,
+      meta_source_url: metaCtx.sourceUrl,
+      meta_client_ip: metaCtx.clientIp,
+      meta_user_agent: metaCtx.userAgent,
     });
 
     if (insertErr) {
@@ -284,13 +292,49 @@ Deno.serve(async (req) => {
       });
       if (done.ok) {
         finalStatus = "paid";
-        await deliverBookPurchaseEmails(supabase, {
-          reference,
-          supabaseUrl,
-          siteUrl: feexConfig.siteUrl,
-        });
+        await Promise.all([
+          deliverBookPurchaseEmails(supabase, {
+            reference,
+            supabaseUrl,
+            siteUrl: feexConfig.siteUrl,
+          }),
+          sendMetaCapiBookEvent({
+            supabase,
+            eventName: "Purchase",
+            reference,
+            bookSlug: String(book.slug || bookSlug),
+            bookTitle: String(book.title),
+            amount,
+            email,
+            phone: whatsappPhone,
+            fullName,
+            fbp: metaCtx.fbp,
+            fbc: metaCtx.fbc,
+            sourceUrl: metaCtx.sourceUrl,
+            clientIp: metaCtx.clientIp,
+            userAgent: metaCtx.userAgent,
+          }),
+        ]);
       }
     }
+
+    await sendMetaCapiBookEvent({
+      supabase,
+      eventName: "InitiateCheckout",
+      reference,
+      eventId: checkoutEventId || reference,
+      bookSlug: String(book.slug || bookSlug),
+      bookTitle: String(book.title),
+      amount,
+      email,
+      phone: whatsappPhone,
+      fullName,
+      fbp: metaCtx.fbp,
+      fbc: metaCtx.fbc,
+      sourceUrl: metaCtx.sourceUrl,
+      clientIp: metaCtx.clientIp,
+      userAgent: metaCtx.userAgent,
+    });
 
     return jsonResponse(
       {

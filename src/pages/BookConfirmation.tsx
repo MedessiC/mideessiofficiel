@@ -18,8 +18,23 @@ interface StatusResponse {
   bookTitle?: string;
   fullName?: string;
   amount?: number;
+  failureReason?: string | null;
   downloadUrl?: string | null;
   viewUrl?: string | null;
+}
+
+function getFailureGuidance(reason?: string | null): string {
+  const norm = (reason || '').toUpperCase();
+  if (norm.includes('LOW_BALANCE') || norm.includes('INSUFFICIENT') || norm.includes('LIMIT_REACHED')) {
+    return 'Solde Mobile Money insuffisant ou plafond atteint. Recharge ton compte ou réessaie avec un autre numéro.';
+  }
+  if (norm.includes('TIMEOUT') || norm.includes('EXPIRED')) {
+    return 'La validation USSD a expiré avant confirmation. Relance le paiement et valide directement sur ton téléphone.';
+  }
+  if (norm.includes('CANCEL') || norm.includes('REJECT')) {
+    return 'La demande de paiement a été annulée sur le téléphone. Aucun montant n’a été débité.';
+  }
+  return 'Aucun montant n’a été débité définitivement. Tu peux réessayer ou nous écrire sur WhatsApp.';
 }
 
 const BookConfirmation = () => {
@@ -206,7 +221,9 @@ const BookConfirmation = () => {
                 {status === 'failed' ? 'Paiement non abouti' : 'Référence introuvable'}
               </h1>
               <p className="mt-2 text-sm text-[#475569]">
-                Aucun montant n’a été débité définitivement. Tu peux réessayer ou nous écrire sur WhatsApp.
+                {status === 'failed'
+                  ? getFailureGuidance(record?.failureReason)
+                  : 'Aucun montant n’a été débité définitivement. Tu peux réessayer ou nous écrire sur WhatsApp.'}
               </p>
               <div className="mt-6 flex flex-col gap-3">
                 <Link

@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { deliverBookPurchaseEmails } from "../_shared/bookEmail.ts";
+import { sendMetaCapiBookEvent } from "../_shared/metaCapi.ts";
 import {
   fetchFeexPayStatus,
   finalizeMicodePaid,
@@ -102,7 +103,11 @@ Deno.serve(async (req) => {
     }
 
     if (product === "book") {
-      let lookup = supabase.from("book_purchases").select("reference, amount");
+      let lookup = supabase
+        .from("book_purchases")
+        .select(
+          "reference, book_slug, book_title, full_name, phone, email, amount, meta_fbp, meta_fbc, meta_source_url, meta_client_ip, meta_user_agent",
+        );
       lookup = internalRef
         ? lookup.eq("reference", internalRef)
         : lookup.eq("provider_ref", providerRef);
@@ -130,11 +135,29 @@ Deno.serve(async (req) => {
           console.error("[micode-feexpay-webhook] book paid update error:", updErr.message);
           return jsonResponse({ error: "db_error" }, 500);
         }
-        await deliverBookPurchaseEmails(supabase, {
-          reference: String(order.reference),
-          supabaseUrl,
-          siteUrl: feexConfig.siteUrl,
-        });
+        await Promise.all([
+          deliverBookPurchaseEmails(supabase, {
+            reference: String(order.reference),
+            supabaseUrl,
+            siteUrl: feexConfig.siteUrl,
+          }),
+          sendMetaCapiBookEvent({
+            supabase,
+            eventName: "Purchase",
+            reference: String(order.reference),
+            bookSlug: String(order.book_slug ?? ""),
+            bookTitle: String(order.book_title ?? "Guide MIDEESSI"),
+            amount: Number(order.amount ?? 2000),
+            email: order.email ? String(order.email) : null,
+            phone: order.phone ? String(order.phone) : null,
+            fullName: order.full_name ? String(order.full_name) : null,
+            fbp: order.meta_fbp ? String(order.meta_fbp) : null,
+            fbc: order.meta_fbc ? String(order.meta_fbc) : null,
+            sourceUrl: order.meta_source_url ? String(order.meta_source_url) : null,
+            clientIp: order.meta_client_ip ? String(order.meta_client_ip) : null,
+            userAgent: order.meta_user_agent ? String(order.meta_user_agent) : null,
+          }),
+        ]);
         return jsonResponse({ received: true, status: "SUCCESSFUL", product: "book" }, 200);
       }
       await supabase

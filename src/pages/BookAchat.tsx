@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, BookOpen, Check, Loader2 } from 'lucide-react';
 import { isValidPhoneNumber, type CountryCode } from 'libphonenumber-js';
 import SEO from '../components/SEO';
-import { trackMetaInitiateCheckout } from '../utils/metaPixel';
+import { createMetaCheckoutEventId, getMetaBrowserIds, trackMetaInitiateCheckout } from '../utils/metaPixel';
 import AppleImage from '../components/AppleImage';
 import PageLoader from '../components/PageLoader';
 import InternationalPhoneInput, { type PhoneChangePayload } from '../components/InternationalPhoneInput';
@@ -138,6 +138,7 @@ const BookAchat = () => {
   const [fullName, setFullName] = useState('');
   const [waCountry, setWaCountry] = useState<CountryCode>('BJ');
   const [waNational, setWaNational] = useState('');
+  const [payPhoneTouched, setPayPhoneTouched] = useState(false);
   const [waE164, setWaE164] = useState('');
 
   const [payCountry, setPayCountry] = useState<PaymentCountry>('BJ');
@@ -237,12 +238,29 @@ const BookAchat = () => {
     setWaCountry(payload.country);
     setWaNational(payload.national);
     setWaE164(payload.e164);
+
+    if (!payPhoneTouched && PAYMENT_COUNTRY_SET.has(payload.country)) {
+      const nextCountry = payload.country as PaymentCountry;
+      setPayCountry(nextCountry);
+      setPayNational(payload.national);
+      setPayE164(payload.e164);
+      if (!networkLockedByUser) {
+        const detected = detectNetwork(nextCountry, payload.e164);
+        setNetwork(detected || OPERATORS_BY_COUNTRY[nextCountry][0].id);
+      }
+    }
   };
 
   const handlePaymentPhoneChange = (payload: PhoneChangePayload) => {
     const nextCountry = PAYMENT_COUNTRY_SET.has(payload.country)
       ? (payload.country as PaymentCountry)
       : payCountry;
+
+    if (payload.national && (payload.national !== waNational || payload.country !== waCountry)) {
+      setPayPhoneTouched(true);
+    } else if (!payload.national) {
+      setPayPhoneTouched(false);
+    }
 
     const countryChanged = nextCountry !== payCountry;
     setPayCountry(nextCountry);
@@ -264,6 +282,7 @@ const BookAchat = () => {
 
   const handleCopyWhatsappToPayment = () => {
     if (!canCopyFromWhatsapp) return;
+    setPayPhoneTouched(false);
     const nextCountry = waCountry as PaymentCountry;
     setPayCountry(nextCountry);
     setPayNational(waNational);
@@ -312,11 +331,14 @@ const BookAchat = () => {
     }
 
     const slug = getBookSlug(book);
+    const checkoutEventId = createMetaCheckoutEventId();
+    const metaTracking = getMetaBrowserIds();
     trackMetaInitiateCheckout({
       contentId: slug,
       contentName: book.title || 'Guide MIDEESSI',
       value: effectivePrice,
       currency: 'XOF',
+      eventID: checkoutEventId,
     });
     setSubmitting(true);
     try {
@@ -336,6 +358,8 @@ const BookAchat = () => {
           paymentPhone: payE164,
           network,
           email: cleanEmail,
+          checkoutEventId,
+          metaTracking,
         }),
       });
 

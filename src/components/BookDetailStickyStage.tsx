@@ -224,15 +224,27 @@ export default function BookDetailStickyStage({
 
         .bds-mobile-cta {
           display: flex;
+          flex-direction: column;
+          align-items: center;
           justify-content: center;
+          gap: 6px;
           width: 100%;
           margin-top: 10px;
         }
         .bds-cta-row {
           display: none;
-          align-items: center;
-          justify-content: flex-start;
+          flex-direction: column;
+          align-items: flex-start;
+          justify-content: center;
+          gap: 6px;
           padding-top: 6px;
+        }
+        .bds-cta-reassurance {
+          margin: 0;
+          font-size: 11.5px;
+          font-weight: 500;
+          color: rgba(25, 25, 112, 0.7);
+          letter-spacing: 0.01em;
         }
         @media (min-width: 768px) {
           .bds-mobile-cta {
@@ -579,7 +591,10 @@ export default function BookDetailStickyStage({
               </div>
 
               <div className="bds-book-shadow" aria-hidden="true" />
-              <div className="bds-mobile-cta">{renderBuyButton('btn-buy-book-mobile')}</div>
+              <div className="bds-mobile-cta">
+                {renderBuyButton('btn-buy-book-mobile')}
+                <p className="bds-cta-reassurance">PDF immédiat par e-mail · Mobile Money</p>
+              </div>
             </div>
 
             {/* Colonne texte + CTA unique */}
@@ -600,7 +615,10 @@ export default function BookDetailStickyStage({
                 </p>
               </div>
 
-              <div className="bds-cta-row">{renderBuyButton('btn-buy-book')}</div>
+              <div className="bds-cta-row">
+                {renderBuyButton('btn-buy-book')}
+                <p className="bds-cta-reassurance">PDF immédiat par e-mail · Mobile Money</p>
+              </div>
             </div>
           </div>
         </div>

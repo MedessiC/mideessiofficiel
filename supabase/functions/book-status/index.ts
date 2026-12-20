@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { deliverBookPurchaseEmails } from "../_shared/bookEmail.ts";
+import { sendMetaCapiBookEvent } from "../_shared/metaCapi.ts";
 import {
   buildCorsHeaders,
   fetchFeexPayStatus,
@@ -40,7 +41,9 @@ Deno.serve(async (req) => {
     const supabase = createClient(supabaseUrl, serviceRoleKey);
     const { data, error } = await supabase
       .from("book_purchases")
-      .select("reference, status, book_id, book_slug, book_title, full_name, amount, provider_ref")
+      .select(
+        "reference, status, book_id, book_slug, book_title, full_name, phone, email, amount, provider_ref, failure_reason, meta_fbp, meta_fbc, meta_source_url, meta_client_ip, meta_user_agent",
+      )
       .eq("reference", reference)
       .maybeSingle();
 
@@ -49,6 +52,7 @@ Deno.serve(async (req) => {
     }
 
     let currentStatus = String(data.status ?? "pending_payment");
+    let failureReason = String(data.failure_reason ?? "");
     const expectedAmount = Number(data.amount || 2000);
 
     if (currentStatus === "pending_payment" && data.provider_ref) {
@@ -74,11 +78,12 @@ Deno.serve(async (req) => {
               if (!updErr) currentStatus = "paid";
             }
           } else if (check.status === "FAILED") {
+            failureReason = check.reason || "FAILED";
             await supabase
               .from("book_purchases")
               .update({
                 status: "failed",
-                failure_reason: check.reason || "FAILED",
+                failure_reason: failureReason,
                 updated_at: new Date().toISOString(),
               })
               .eq("reference", data.reference)
@@ -94,11 +99,29 @@ Deno.serve(async (req) => {
 
     if (currentStatus === "paid") {
       const siteUrl = (Deno.env.get("SITE_URL") ?? "https://mideessi.com").replace(/\/+$/, "");
-      await deliverBookPurchaseEmails(supabase, {
-        reference: String(data.reference),
-        supabaseUrl,
-        siteUrl,
-      });
+      await Promise.all([
+        deliverBookPurchaseEmails(supabase, {
+          reference: String(data.reference),
+          supabaseUrl,
+          siteUrl,
+        }),
+        sendMetaCapiBookEvent({
+          supabase,
+          eventName: "Purchase",
+          reference: String(data.reference),
+          bookSlug: String(data.book_slug ?? ""),
+          bookTitle: String(data.book_title ?? "Guide MIDEESSI"),
+          amount: Number(data.amount ?? 2000),
+          email: data.email ? String(data.email) : null,
+          phone: data.phone ? String(data.phone) : null,
+          fullName: data.full_name ? String(data.full_name) : null,
+          fbp: data.meta_fbp ? String(data.meta_fbp) : null,
+          fbc: data.meta_fbc ? String(data.meta_fbc) : null,
+          sourceUrl: data.meta_source_url ? String(data.meta_source_url) : null,
+          clientIp: data.meta_client_ip ? String(data.meta_client_ip) : null,
+          userAgent: data.meta_user_agent ? String(data.meta_user_agent) : null,
+        }),
+      ]);
 
       const { data: privFile } = await supabase
         .from("book_private_files")
@@ -127,6 +150,7 @@ Deno.serve(async (req) => {
         bookTitle: data.book_title,
         fullName: data.full_name,
         amount: data.amount,
+        failureReason: currentStatus === "failed" ? (failureReason || null) : null,
         downloadUrl,
         viewUrl,
       },
