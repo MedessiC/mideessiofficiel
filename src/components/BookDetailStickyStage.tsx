@@ -16,6 +16,13 @@ interface BookDetailStickyStageProps {
   downloadProgress: number;
   downloadSuccess: boolean;
   promoCodeHint?: string;
+  promoStatus?: {
+    code: string;
+    remaining: number;
+    maxUses: number;
+    isFree: boolean;
+    exhausted: boolean;
+  } | null;
   onBuyOrDownload: () => void;
 }
 
@@ -31,6 +38,7 @@ export default function BookDetailStickyStage({
   downloadProgress,
   downloadSuccess,
   promoCodeHint,
+  promoStatus,
   onBuyOrDownload,
 }: BookDetailStickyStageProps) {
   const narrative = useMemo(() => buildBookNarrative(book, chapters), [book, chapters]);
@@ -55,6 +63,28 @@ export default function BookDetailStickyStage({
     .filter(Boolean)
     .join(' · ');
 
+  const isActiveFreePromo = Boolean(
+    promoStatus && promoStatus.isFree && !promoStatus.exhausted && promoStatus.remaining > 0,
+  );
+  const ctaLabel = isDownloading
+    ? `${downloadProgress}%`
+    : downloadSuccess
+    ? 'Téléchargé ✓'
+    : isActiveFreePromo && promoStatus
+    ? `Gratuit · ${promoStatus.remaining} ${promoStatus.remaining > 1 ? 'restants' : 'restant'}`
+    : promoCodeHint && !promoStatus?.exhausted
+    ? `Débloquer avec ${promoCodeHint}`
+    : `Acheter · ${priceLabel}`;
+
+  const reassuranceLabel =
+    isActiveFreePromo && promoStatus
+      ? `Code ${promoStatus.code} actif · Repasse à ${priceLabel} après les ${promoStatus.maxUses} premiers`
+      : promoStatus?.exhausted
+      ? `Les ${promoStatus.maxUses} exemplaires offerts (${promoStatus.code}) ont été pris · Tarif : ${priceLabel}`
+      : promoCodeHint
+      ? `Code ${promoCodeHint} prêt à être utilisé à l’étape suivante`
+      : 'PDF immédiat · Mobile Money ou code promo';
+
   const renderBuyButton = (btnId: string) => (
     <button
       type="button"
@@ -64,15 +94,7 @@ export default function BookDetailStickyStage({
       className="bds-btn-buy"
     >
       <Download className="w-4 h-4" />
-      <span>
-        {isDownloading
-          ? `${downloadProgress}%`
-          : downloadSuccess
-          ? 'Téléchargé ✓'
-          : promoCodeHint
-          ? `Appliquer le code ${promoCodeHint}`
-          : `Acheter · ${priceLabel}`}
-      </span>
+      <span>{ctaLabel}</span>
     </button>
   );
 
@@ -597,11 +619,7 @@ export default function BookDetailStickyStage({
               <div className="bds-book-shadow" aria-hidden="true" />
               <div className="bds-mobile-cta">
                 {renderBuyButton('btn-buy-book-mobile')}
-                <p className="bds-cta-reassurance">
-                  {promoCodeHint
-                    ? `Code ${promoCodeHint} prêt à être utilisé à l’étape suivante`
-                    : 'PDF immédiat · Mobile Money ou code promo'}
-                </p>
+                <p className="bds-cta-reassurance">{reassuranceLabel}</p>
               </div>
             </div>
 
@@ -625,11 +643,7 @@ export default function BookDetailStickyStage({
 
               <div className="bds-cta-row">
                 {renderBuyButton('btn-buy-book')}
-                <p className="bds-cta-reassurance">
-                  {promoCodeHint
-                    ? `Code ${promoCodeHint} prêt à être utilisé à l’étape suivante`
-                    : 'PDF immédiat · Mobile Money ou code promo'}
-                </p>
+                <p className="bds-cta-reassurance">{reassuranceLabel}</p>
               </div>
             </div>
           </div>

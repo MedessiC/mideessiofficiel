@@ -28,17 +28,87 @@ interface TopReader {
 
 type Book = BookRecord;
 
+const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\/$/, '');
+const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+const PURCHASE_ENDPOINT = SUPABASE_URL
+  ? `${SUPABASE_URL}/functions/v1/book-purchase`
+  : '/api/books/purchase';
+
 export default function BookDetail() {
   const { slug: routeParam } = useParams<{ slug: string }>();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
   const [book, setBook] = useState<Book | null>(null);
   const [relatedBooks, setRelatedBooks] = useState<Book[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [promoStatus, setPromoStatus] = useState<{
+    code: string;
+    remaining: number;
+    maxUses: number;
+    isFree: boolean;
+    exhausted: boolean;
+  } | null>(null);
+
+  const promoCodeHint = (searchParams.get('promo') || searchParams.get('code') || '')
+    .trim()
+    .toUpperCase();
 
   const [topReaders, setTopReaders] = useState<TopReader[]>([]);
   const viewedBookIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!book || !promoCodeHint) {
+      setPromoStatus(null);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+        if (SUPABASE_ANON_KEY) {
+          headers.apikey = SUPABASE_ANON_KEY;
+          headers.Authorization = `Bearer ${SUPABASE_ANON_KEY}`;
+        }
+        const res = await fetch(PURCHASE_ENDPOINT, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            action: 'check_promo',
+            bookSlug: getBookSlug(book),
+            promoCode: promoCodeHint,
+          }),
+        });
+        const data = await res.json().catch(() => ({} as Record<string, unknown>));
+        if (cancelled) return;
+        if (res.ok && data.ok) {
+          setPromoStatus({
+            code: String(data.code || promoCodeHint),
+            remaining: Number(data.remaining ?? 0),
+            maxUses: Number(data.maxUses ?? 3),
+            isFree: Number(data.finalAmount ?? 2000) === 0,
+            exhausted: false,
+          });
+        } else if (data.promoExhausted === true || data.reason === 'EXHAUSTED') {
+          setPromoStatus({
+            code: promoCodeHint,
+            remaining: 0,
+            maxUses: Number(data.maxUses ?? 3),
+            isFree: false,
+            exhausted: true,
+          });
+        } else {
+          setPromoStatus(null);
+        }
+      } catch {
+        // Fallback cue remains visible if network check fails
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [book, promoCodeHint]);
 
   useEffect(() => {
     if (book && routeParam && getBookSlug(book) === routeParam) {
@@ -201,10 +271,6 @@ export default function BookDetail() {
     );
   }
 
-  const [searchParams] = useSearchParams();
-  const promoCodeHint = (searchParams.get('promo') || searchParams.get('code') || '')
-    .trim()
-    .toUpperCase();
   const chapters = parseBookChapters(book.chapters);
   const hasSidebar = topReaders.length > 0 || relatedBooks.length > 0;
   const resolvedBookSlug = getBookSlug(book).toLowerCase();
@@ -234,6 +300,7 @@ export default function BookDetail() {
           downloadProgress={0}
           downloadSuccess={false}
           promoCodeHint={promoCodeHint || undefined}
+          promoStatus={promoStatus}
           onBuyOrDownload={handleBuyOrDownload}
         />
 
