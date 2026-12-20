@@ -87,6 +87,7 @@ export function buildBuyerBookEmailHtml(params: {
   bonusBook?: {
     title: string;
     downloadUrl: string;
+    mockupUrl: string;
     hasAttachment: boolean;
   } | null;
 }): string {
@@ -116,17 +117,30 @@ export function buildBuyerBookEmailHtml(params: {
             </td>
           </tr>
           <tr>
-            <td align="center" style="padding:4px 0 24px;">
-              <img src="${escapeHtml(params.mockupUrl)}" alt="${safeTitle}" width="210" style="display:block;width:210px;max-width:100%;height:auto;border:0;outline:none;background:transparent;" />
+            <td align="center" style="padding:4px 0 26px;">
+              ${
+                params.bonusBook
+                  ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
+                      <tr>
+                        <td align="center" valign="bottom" style="padding:0 10px;">
+                          <img src="${escapeHtml(params.mockupUrl)}" alt="${safeTitle}" width="168" style="display:block;width:168px;max-width:100%;height:auto;border:0;outline:none;background:transparent;" />
+                        </td>
+                        <td align="center" valign="bottom" style="padding:0 10px;">
+                          <img src="${escapeHtml(params.bonusBook.mockupUrl)}" alt="${escapeHtml(params.bonusBook.title)}" width="168" style="display:block;width:168px;max-width:100%;height:auto;border:0;outline:none;background:transparent;" />
+                        </td>
+                      </tr>
+                    </table>`
+                  : `<img src="${escapeHtml(params.mockupUrl)}" alt="${safeTitle}" width="210" style="display:block;width:210px;max-width:100%;height:auto;border:0;outline:none;background:transparent;" />`
+              }
             </td>
           </tr>
           <tr>
             <td align="left" style="padding:0;font-size:15px;line-height:1.68;color:#1E293B;">
               <p style="margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:0.09em;text-transform:uppercase;color:#B45309;">
-                MIDEESSI Learn · Confirmation d’achat
+                ${params.bonusBook ? "MIDEESSI Learn · Pack 2 ebooks" : "MIDEESSI Learn · Confirmation d’achat"}
               </p>
               <h1 style="margin:0 0 18px;font-size:23px;line-height:1.25;font-weight:800;color:#191970;letter-spacing:-0.02em;">
-                Ton ebook « ${safeTitle} » est prêt.
+                ${params.bonusBook ? "Tes 2 ebooks Cybersécurité sont prêts." : `Ton ebook « ${safeTitle} » est prêt.`}
               </h1>
               <p style="margin:0 0 14px;color:#1E293B;">
                 Bonjour ${safeName},
@@ -139,28 +153,28 @@ export function buildBuyerBookEmailHtml(params: {
                 }
               </p>
               <p style="margin:0 0 22px;color:#334155;">
-                ${params.hasAttachment
-                  ? "Ton guide complet au format PDF est joint directement à cet e-mail. Tu peux aussi le télécharger en un clic ci-dessous :"
-                  : "Tu peux télécharger ton guide complet au format PDF directement via le bouton ci-dessous :"}
+                ${
+                  params.bonusBook
+                    ? params.hasAttachment
+                      ? `Tes deux guides complets au format PDF sont joints directement à cet e-mail (<strong style="color:#0F172A;">${safeTitle}</strong> + en bonus offert <strong style="color:#059669;">${escapeHtml(params.bonusBook.title)}</strong>). Tu peux aussi les télécharger en un clic ci-dessous :`
+                      : `Retrouve tes deux guides complets au format PDF (<strong style="color:#0F172A;">${safeTitle}</strong> + bonus offert <strong style="color:#059669;">${escapeHtml(params.bonusBook.title)}</strong>) via les boutons ci-dessous :`
+                    : params.hasAttachment
+                      ? "Ton guide complet au format PDF est joint directement à cet e-mail. Tu peux aussi le télécharger en un clic ci-dessous :"
+                      : "Tu peux télécharger ton guide complet au format PDF directement via le bouton ci-dessous :"
+                }
               </p>
-              <p style="margin:0 0 22px;">
+              <p style="margin:0 0 ${params.bonusBook ? "12px" : "22px"};">
                 <a href="${escapeHtml(params.downloadUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background-color:#191970;color:#FFD700;text-decoration:none;font-size:14px;font-weight:700;padding:13px 26px;border-radius:999px;">
-                  Télécharger mon ebook (PDF)
+                  ${params.bonusBook ? "Télécharger Tome 2 · Pratiquer (PDF)" : "Télécharger mon ebook (PDF)"}
                 </a>
               </p>
               ${
                 params.bonusBook
-                  ? `<div style="margin:0 0 24px;padding:16px 18px;border-radius:12px;background-color:#F8FAFC;border:1px solid #E2E8F0;">
-                      <p style="margin:0 0 4px;font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#059669;">
-                        Bonus offert inclus avec ton achat
-                      </p>
-                      <p style="margin:0 0 12px;font-size:15px;font-weight:700;color:#191970;">
-                        ${escapeHtml(params.bonusBook.title)}
-                      </p>
-                      <a href="${escapeHtml(params.bonusBook.downloadUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background-color:#0F172A;color:#FFFFFF;text-decoration:none;font-size:13px;font-weight:700;padding:10px 20px;border-radius:999px;">
-                        Télécharger le Tome 1 offert (PDF)
+                  ? `<p style="margin:0 0 26px;">
+                      <a href="${escapeHtml(params.bonusBook.downloadUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background-color:#FFFFFF;color:#191970;border:1.5px solid #191970;text-decoration:none;font-size:13.5px;font-weight:700;padding:11px 24px;border-radius:999px;">
+                        Télécharger Tome 1 offert · Comprendre (PDF)
                       </a>
-                    </div>`
+                    </p>`
                   : ""
               }
               <p style="margin:0 0 26px;font-size:13px;line-height:1.55;color:#64748B;">
@@ -353,11 +367,11 @@ export async function deliverBookPurchaseEmails(
     const effectiveOrderAmount = Number.isFinite(parsedOrderAmount) && parsedOrderAmount >= 0 ? parsedOrderAmount : 2000;
     const isFreeOrder = effectiveOrderAmount === 0;
 
-    let bonusBookInfo: { title: string; downloadUrl: string; hasAttachment: boolean } | null = null;
+    let bonusBookInfo: { title: string; downloadUrl: string; mockupUrl: string; hasAttachment: boolean } | null = null;
     if (!isFreeOrder && effectiveOrderAmount >= 2000 && safeSlug === "cybersecurite-les-bases-pour-pratiquer") {
       const { data: bonusBookRow } = await supabase
         .from("books")
-        .select("id, slug, title")
+        .select("id, slug, title, cover_image")
         .eq("slug", "cybersecurite-les-bases-pour-comprendre")
         .maybeSingle();
 
@@ -390,9 +404,16 @@ export async function deliverBookPurchaseEmails(
             bonusAttached = true;
           }
 
+          const bonusVisuals = resolveEmailVisuals(
+            params.supabaseUrl,
+            "cybersecurite-les-bases-pour-comprendre",
+            bonusBookRow.cover_image ?? null,
+          );
+
           bonusBookInfo = {
             title: String(bonusBookRow.title || "Cybersécurité : Les bases pour comprendre"),
             downloadUrl: bonusSigned?.signedUrl || confirmationUrl,
+            mockupUrl: bonusVisuals.mockupUrl,
             hasAttachment: bonusAttached,
           };
         }
@@ -470,7 +491,9 @@ export async function deliverBookPurchaseEmails(
       from: smtp.from,
       to: order.email,
       replyTo: smtp.user,
-      subject: `Ton ebook « ${order.book_title} » — MIDEESSI Learn (${order.reference})`,
+      subject: bonusBookInfo
+        ? `Tes 2 ebooks Cybersécurité — MIDEESSI Learn (${order.reference})`
+        : `Ton ebook « ${order.book_title} » — MIDEESSI Learn (${order.reference})`,
       text: buyerText,
       html: buyerHtml,
       ...(attachmentsList.length > 0 ? { attachments: attachmentsList } : {}),
