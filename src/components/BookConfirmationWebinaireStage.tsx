@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 
-const WEBINAIRE_INSCRIPTION_URL = 'https://essor.bj';
+const WEBINAIRE_INSCRIPTION_URL = 'https://essor.bj/apprends-a-creer-et-publier-un-site-web-sur-mobi';
 
 interface CodeToken {
   txt: string;
