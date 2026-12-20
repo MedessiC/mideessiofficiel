@@ -15,6 +15,7 @@ interface BookDetailStickyStageProps {
   isDownloading: boolean;
   downloadProgress: number;
   downloadSuccess: boolean;
+  promoCodeHint?: string;
   onBuyOrDownload: () => void;
 }
 
@@ -29,6 +30,7 @@ export default function BookDetailStickyStage({
   isDownloading,
   downloadProgress,
   downloadSuccess,
+  promoCodeHint,
   onBuyOrDownload,
 }: BookDetailStickyStageProps) {
   const narrative = useMemo(() => buildBookNarrative(book, chapters), [book, chapters]);
@@ -67,6 +69,8 @@ export default function BookDetailStickyStage({
           ? `${downloadProgress}%`
           : downloadSuccess
           ? 'Téléchargé ✓'
+          : promoCodeHint
+          ? `Appliquer le code ${promoCodeHint}`
           : `Acheter · ${priceLabel}`}
       </span>
     </button>
@@ -593,7 +597,11 @@ export default function BookDetailStickyStage({
               <div className="bds-book-shadow" aria-hidden="true" />
               <div className="bds-mobile-cta">
                 {renderBuyButton('btn-buy-book-mobile')}
-                <p className="bds-cta-reassurance">PDF immédiat par e-mail · Mobile Money</p>
+                <p className="bds-cta-reassurance">
+                  {promoCodeHint
+                    ? `Code ${promoCodeHint} prêt à être utilisé à l’étape suivante`
+                    : 'PDF immédiat · Mobile Money ou code promo'}
+                </p>
               </div>
             </div>
 
@@ -617,7 +625,11 @@ export default function BookDetailStickyStage({
 
               <div className="bds-cta-row">
                 {renderBuyButton('btn-buy-book')}
-                <p className="bds-cta-reassurance">PDF immédiat par e-mail · Mobile Money</p>
+                <p className="bds-cta-reassurance">
+                  {promoCodeHint
+                    ? `Code ${promoCodeHint} prêt à être utilisé à l’étape suivante`
+                    : 'PDF immédiat · Mobile Money ou code promo'}
+                </p>
               </div>
             </div>
           </div>

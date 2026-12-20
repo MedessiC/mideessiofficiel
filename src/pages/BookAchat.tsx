@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, BookOpen, Check, Loader2 } from 'lucide-react';
 import { isValidPhoneNumber, type CountryCode } from 'libphonenumber-js';
 import SEO from '../components/SEO';
@@ -129,6 +129,7 @@ const WHATSAPP_NUMBER = '2290164409691';
 
 const BookAchat = () => {
   const { slug: routeParam } = useParams<{ slug: string }>();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
   const [book, setBook] = useState<BookRecord | null>(null);
@@ -149,6 +150,7 @@ const BookAchat = () => {
     remaining: number;
     maxUses: number;
   } | null>(null);
+  const [autoPromoChecked, setAutoPromoChecked] = useState(false);
   const [waE164, setWaE164] = useState('');
 
   const [payCountry, setPayCountry] = useState<PaymentCountry>('BJ');
@@ -317,9 +319,8 @@ const BookAchat = () => {
     return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(parts.join('\n'))}`;
   };
 
-  const handleApplyPromo = async () => {
-    if (!book || promoLoading) return;
-    const cleanCode = promoInput.trim().toUpperCase();
+  const verifyPromoCode = async (targetBook: BookRecord, rawCode: string) => {
+    const cleanCode = rawCode.trim().toUpperCase();
     if (!cleanCode) {
       setPromoError('Entre un code promo.');
       return;
@@ -338,7 +339,7 @@ const BookAchat = () => {
         headers,
         body: JSON.stringify({
           action: 'check_promo',
-          bookSlug: getBookSlug(book),
+          bookSlug: getBookSlug(targetBook),
           promoCode: cleanCode,
         }),
       });
@@ -362,6 +363,23 @@ const BookAchat = () => {
     } finally {
       setPromoLoading(false);
     }
+  };
+
+  useEffect(() => {
+    if (!book || autoPromoChecked) return;
+    const urlPromo = (searchParams.get('promo') || searchParams.get('code') || '')
+      .trim()
+      .toUpperCase();
+    if (!urlPromo) return;
+    setAutoPromoChecked(true);
+    setPromoOpen(true);
+    setPromoInput(urlPromo);
+    void verifyPromoCode(book, urlPromo);
+  }, [book, autoPromoChecked, searchParams]);
+
+  const handleApplyPromo = async () => {
+    if (!book || promoLoading) return;
+    await verifyPromoCode(book, promoInput);
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {

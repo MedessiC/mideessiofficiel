@@ -1,4 +1,4 @@
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useState, useEffect, useRef } from 'react';
 import {
   ArrowLeft, BookOpen, Award, ChevronRight, Zap,
@@ -173,7 +173,8 @@ export default function BookDetail() {
 
   const handleBuyOrDownload = () => {
     if (!book) return;
-    navigate(getRoute.libraryAchat(getBookSlug(book)));
+    const baseAchat = getRoute.libraryAchat(getBookSlug(book));
+    navigate(promoCodeHint ? `${baseAchat}?promo=${encodeURIComponent(promoCodeHint)}` : baseAchat);
   };
 
   // ── Loading ───────────────────────────────────────────────────────────────
@@ -200,6 +201,10 @@ export default function BookDetail() {
     );
   }
 
+  const [searchParams] = useSearchParams();
+  const promoCodeHint = (searchParams.get('promo') || searchParams.get('code') || '')
+    .trim()
+    .toUpperCase();
   const chapters = parseBookChapters(book.chapters);
   const hasSidebar = topReaders.length > 0 || relatedBooks.length > 0;
   const resolvedBookSlug = getBookSlug(book).toLowerCase();
@@ -228,6 +233,7 @@ export default function BookDetail() {
           isDownloading={false}
           downloadProgress={0}
           downloadSuccess={false}
+          promoCodeHint={promoCodeHint || undefined}
           onBuyOrDownload={handleBuyOrDownload}
         />
 
