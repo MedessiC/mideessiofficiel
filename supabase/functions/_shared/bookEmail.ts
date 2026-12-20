@@ -88,7 +88,10 @@ export function buildBuyerBookEmailHtml(params: {
   const safeName = escapeHtml(params.fullName || "Lecteur");
   const safeTitle = escapeHtml(params.bookTitle);
   const safeRef = escapeHtml(params.reference);
-  const amountText = `${Number(params.amount || 2000).toLocaleString("fr-FR")} FCFA`;
+  const parsedAmount = Number(params.amount);
+  const effectiveAmount = Number.isFinite(parsedAmount) && parsedAmount >= 0 ? parsedAmount : 2000;
+  const isFree = effectiveAmount === 0;
+  const amountText = `${effectiveAmount.toLocaleString("fr-FR")} FCFA`;
 
   return `<!DOCTYPE html>
 <html lang="fr">
@@ -124,7 +127,11 @@ export function buildBuyerBookEmailHtml(params: {
                 Bonjour ${safeName},
               </p>
               <p style="margin:0 0 14px;color:#334155;">
-                Merci pour ta confiance. Ton paiement Mobile Money de <strong style="color:#0F172A;">${escapeHtml(amountText)}</strong> a bien été validé (référence <strong style="color:#0F172A;">${safeRef}</strong>).
+                ${
+                  isFree
+                    ? `Ton accès gratuit via code promo a bien été validé (référence <strong style="color:#0F172A;">${safeRef}</strong>).`
+                    : `Merci pour ta confiance. Ton paiement Mobile Money de <strong style="color:#0F172A;">${escapeHtml(amountText)}</strong> a bien été validé (référence <strong style="color:#0F172A;">${safeRef}</strong>).`
+                }
               </p>
               <p style="margin:0 0 22px;color:#334155;">
                 ${params.hasAttachment
@@ -172,9 +179,12 @@ export function buildAdminBookSaleEmailHtml(params: {
   const safeEmail = escapeHtml(params.email);
   const safePhone = escapeHtml(params.phone);
   const waDigits = params.phone.replace(/\D/g, "");
-  const safeNetwork = escapeHtml(params.network || "Mobile Money");
+  const safeNetwork = escapeHtml(params.network === "promo" ? "Code promo" : params.network || "Mobile Money");
   const safeRef = escapeHtml(params.reference);
-  const amountText = `${Number(params.amount || 2000).toLocaleString("fr-FR")} FCFA`;
+  const parsedAmount = Number(params.amount);
+  const effectiveAmount = Number.isFinite(parsedAmount) && parsedAmount >= 0 ? parsedAmount : 2000;
+  const isFree = effectiveAmount === 0;
+  const amountText = isFree ? "0 FCFA (Offert · Code promo)" : `${effectiveAmount.toLocaleString("fr-FR")} FCFA`;
   const paidDate = params.paidAt
     ? new Date(params.paidAt).toLocaleString("fr-FR", { timeZone: "Africa/Porto-Novo" })
     : new Date().toLocaleString("fr-FR", { timeZone: "Africa/Porto-Novo" });
@@ -204,7 +214,7 @@ export function buildAdminBookSaleEmailHtml(params: {
           <tr>
             <td align="left" style="padding:0;font-size:15px;line-height:1.68;color:#1E293B;">
               <p style="margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:0.09em;text-transform:uppercase;color:#059669;">
-                Nouvelle vente confirmée · +${escapeHtml(amountText)}
+                ${isFree ? "Exemplaire offert réclamé · 0 FCFA" : `Nouvelle vente confirmée · +${escapeHtml(amountText)}`}
               </p>
               <h1 style="margin:0 0 18px;font-size:21px;line-height:1.3;font-weight:800;color:#191970;">
                 ${safeTitle}
@@ -332,10 +342,16 @@ export async function deliverBookPurchaseEmails(
       hasAttachment,
     });
 
+    const parsedOrderAmount = Number(order.amount);
+    const effectiveOrderAmount = Number.isFinite(parsedOrderAmount) && parsedOrderAmount >= 0 ? parsedOrderAmount : 2000;
+    const isFreeOrder = effectiveOrderAmount === 0;
+
     const buyerText = [
       `Bonjour ${order.full_name || "Lecteur"},`,
       "",
-      `Merci pour ton achat. Ton paiement de ${Number(order.amount || 2000).toLocaleString("fr-FR")} FCFA pour « ${order.book_title} » a bien été confirmé (référence ${order.reference}).`,
+      isFreeOrder
+        ? `Ton accès offert pour « ${order.book_title} » a bien été validé (référence ${order.reference}).`
+        : `Merci pour ton achat. Ton paiement de ${effectiveOrderAmount.toLocaleString("fr-FR")} FCFA pour « ${order.book_title} » a bien été confirmé (référence ${order.reference}).`,
       hasAttachment
         ? "Tu trouveras ton ebook complet en pièce jointe de cet e-mail au format PDF."
         : "",
@@ -363,12 +379,14 @@ export async function deliverBookPurchaseEmails(
     });
 
     const adminText = [
-      `Nouvelle vente confirmée (+${Number(order.amount || 2000).toLocaleString("fr-FR")} FCFA)`,
+      isFreeOrder
+        ? "Exemplaire offert réclamé via code promo (0 FCFA)"
+        : `Nouvelle vente confirmée (+${effectiveOrderAmount.toLocaleString("fr-FR")} FCFA)`,
       `Guide : ${order.book_title}`,
       `Client : ${order.full_name}`,
       `Email : ${order.email}`,
       `WhatsApp : ${order.phone}`,
-      `Opérateur : ${order.provider_network || "Mobile Money"}`,
+      `Canal : ${order.provider_network === "promo" ? "Code promo" : order.provider_network || "Mobile Money"}`,
       `Référence : ${order.reference}`,
     ].join("\n");
 
@@ -399,7 +417,9 @@ export async function deliverBookPurchaseEmails(
         from: smtp.from,
         to: smtp.adminTo,
         replyTo: order.email,
-        subject: `Nouvelle vente ebook (+${Number(order.amount || 2000).toLocaleString("fr-FR")} F) — ${order.book_title}`,
+        subject: isFreeOrder
+          ? `Exemplaire offert (0 F) — ${order.book_title}`
+          : `Nouvelle vente ebook (+${effectiveOrderAmount.toLocaleString("fr-FR")} F) — ${order.book_title}`,
         text: adminText,
         html: adminHtml,
       });

@@ -82,6 +82,224 @@ Deno.serve(async (req) => {
       );
     }
 
+    const body = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
+    const action = sanitizeText(body.action, 40).toLowerCase();
+    const bookSlug = sanitizeText(body.bookSlug ?? body.slug, 140).toLowerCase();
+    const promoCode = sanitizeText(body.promoCode, 40).toUpperCase();
+
+    const supabase = createClient(supabaseUrl, serviceRoleKey);
+
+    if (action === "check_promo") {
+      if (!bookSlug || !promoCode) {
+        return jsonResponse({ ok: false, error: "Saisis un code promo." }, 400, cors);
+      }
+      const { data: bookRow } = await supabase
+        .from("books")
+        .select("id, slug, price")
+        .eq("slug", bookSlug)
+        .maybeSingle();
+      if (!bookRow) {
+        return jsonResponse({ ok: false, error: "Guide introuvable." }, 404, cors);
+      }
+      const baseAmount = Math.max(MIN_BOOK_PRICE, Number(bookRow.price) || MIN_BOOK_PRICE);
+
+      const { data: promo } = await supabase
+        .from("book_promo_codes")
+        .select("code, book_slug, discount_type, discount_value, max_uses, used_count, is_active")
+        .eq("code", promoCode)
+        .maybeSingle();
+
+      if (!promo || !promo.is_active) {
+        return jsonResponse({ ok: false, reason: "INVALID_CODE", error: "Code promo invalide ou expiré." }, 404, cors);
+      }
+      if (promo.book_slug && String(promo.book_slug).toLowerCase() !== String(bookRow.slug || bookSlug).toLowerCase()) {
+        return jsonResponse({ ok: false, reason: "WRONG_BOOK", error: "Ce code n’est pas valable pour ce guide." }, 400, cors);
+      }
+      const usedCount = Number(promo.used_count || 0);
+      const maxUses = Number(promo.max_uses || 0);
+      if (usedCount >= maxUses) {
+        return jsonResponse(
+          {
+            ok: false,
+            reason: "EXHAUSTED",
+            promoExhausted: true,
+            usedCount,
+            maxUses,
+            error: `Les ${maxUses} exemplaires offerts avec le code ${promo.code} ont déjà été réclamés. Tarif actuel : ${baseAmount.toLocaleString("fr-FR")} FCFA.`,
+          },
+          409,
+          cors,
+        );
+      }
+
+      const finalAmount =
+        promo.discount_type === "free"
+          ? 0
+          : promo.discount_type === "percent"
+            ? Math.max(0, Math.round(baseAmount * (1 - Number(promo.discount_value || 0) / 100)))
+            : Math.max(0, baseAmount - Number(promo.discount_value || 0));
+
+      return jsonResponse(
+        {
+          ok: true,
+          valid: true,
+          code: promo.code,
+          finalAmount,
+          baseAmount,
+          usedCount,
+          maxUses,
+          remaining: Math.max(maxUses - usedCount, 0),
+        },
+        200,
+        cors,
+      );
+    }
+
+    const fullName = sanitizeText(body.fullName, 120);
+    const whatsappPhone = sanitizeText(body.phone, 32);
+    const rawPaymentPhone = sanitizeText(body.paymentPhone || body.phone, 32);
+    const email = String(body.email ?? "").trim().toLowerCase();
+    const requestedNetwork = String(body.network ?? "").trim().toLowerCase();
+    const checkoutEventId = sanitizeText(body.checkoutEventId, 80);
+    const metaCtx = extractMetaClientContext(req, body.metaTracking);
+
+    if (!bookSlug) {
+      return jsonResponse({ error: "Livre non précisé." }, 400, cors);
+    }
+    if (fullName.length < 2) {
+      return jsonResponse({ error: "Indique ton nom complet." }, 400, cors);
+    }
+    if (whatsappPhone.replace(/\D/g, "").length < 8) {
+      return jsonResponse({ error: "Indique un numéro WhatsApp valide." }, 400, cors);
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return jsonResponse({ error: "Indique une adresse email valide." }, 400, cors);
+    }
+
+    const { data: book, error: bookErr } = await supabase
+      .from("books")
+      .select("id, slug, title, price")
+      .eq("slug", bookSlug)
+      .maybeSingle();
+
+    if (bookErr || !book) {
+      return jsonResponse({ error: "Guide introuvable dans la bibliothèque." }, 404, cors);
+    }
+
+    const baseAmount = Math.max(MIN_BOOK_PRICE, Number(book.price) || MIN_BOOK_PRICE);
+
+    if (promoCode) {
+      const reference = generateBookReference();
+      const { data: claimRes, error: claimErr } = await supabase.rpc("claim_book_promo_code", {
+        p_code: promoCode,
+        p_book_slug: String(book.slug || bookSlug),
+        p_email: email,
+        p_phone: whatsappPhone,
+        p_reference: reference,
+      });
+
+      if (claimErr) {
+        console.error("[book-purchase] promo claim rpc error:", claimErr.message);
+        return jsonResponse({ error: "Erreur lors de la vérification du code promo." }, 500, cors);
+      }
+
+      const claim = (claimRes || {}) as Record<string, unknown>;
+      if (!claim.ok) {
+        const reason = String(claim.reason ?? "INVALID_CODE");
+        if (reason === "EXHAUSTED") {
+          const maxUses = Number(claim.max_uses ?? 3);
+          return jsonResponse(
+            {
+              code: "EXHAUSTED",
+              promoExhausted: true,
+              error: `Les ${maxUses} exemplaires offerts avec le code ${promoCode} ont déjà été réclamés. Tarif actuel : ${baseAmount.toLocaleString("fr-FR")} FCFA.`,
+            },
+            409,
+            cors,
+          );
+        }
+        if (reason === "ALREADY_REDEEMED") {
+          return jsonResponse(
+            {
+              code: "ALREADY_REDEEMED",
+              error: `Tu as déjà utilisé le code ${promoCode} avec cet e-mail ou ce numéro WhatsApp.`,
+            },
+            409,
+            cors,
+          );
+        }
+        if (reason === "WRONG_BOOK") {
+          return jsonResponse(
+            { code: "WRONG_BOOK", error: "Ce code promo n’est pas valable pour ce guide." },
+            400,
+            cors,
+          );
+        }
+        return jsonResponse({ code: "INVALID_CODE", error: "Code promo invalide." }, 400, cors);
+      }
+
+      const discountType = String(claim.discount_type ?? "free");
+      const discountValue = Number(claim.discount_value ?? 0);
+      const promoAmount =
+        discountType === "free"
+          ? 0
+          : discountType === "percent"
+            ? Math.max(0, Math.round(baseAmount * (1 - discountValue / 100)))
+            : Math.max(0, baseAmount - discountValue);
+
+      if (promoAmount === 0) {
+        const paidAt = new Date().toISOString();
+        const { error: promoInsertErr } = await supabase.from("book_purchases").insert({
+          reference,
+          book_id: book.id,
+          book_slug: String(book.slug || bookSlug),
+          book_title: String(book.title),
+          full_name: fullName,
+          phone: whatsappPhone,
+          email,
+          amount: 0,
+          currency: "XOF",
+          status: "paid",
+          provider: "promo",
+          provider_network: "promo",
+          promo_code: promoCode,
+          paid_at: paidAt,
+          meta_fbp: metaCtx.fbp,
+          meta_fbc: metaCtx.fbc,
+          meta_source_url: metaCtx.sourceUrl,
+          meta_client_ip: metaCtx.clientIp,
+          meta_user_agent: metaCtx.userAgent,
+        });
+
+        if (promoInsertErr) {
+          console.error("[book-purchase] promo order insert error:", promoInsertErr.message);
+          return jsonResponse({ error: "Impossible d'enregistrer ta demande." }, 500, cors);
+        }
+
+        const siteUrl = (Deno.env.get("SITE_URL") ?? "https://mideessi.com").replace(/\/+$/, "");
+        await deliverBookPurchaseEmails(supabase, {
+          reference,
+          supabaseUrl,
+          siteUrl,
+        });
+
+        return jsonResponse(
+          {
+            ok: true,
+            reference,
+            bookSlug: String(book.slug || bookSlug),
+            bookTitle: String(book.title),
+            amount: 0,
+            status: "paid",
+            flow: "promo_free",
+            promoCode,
+          },
+          200,
+          cors,
+        );
+      }
+    }
+
     let feexConfig;
     try {
       feexConfig = resolveFeexPayConfig();
@@ -103,30 +321,8 @@ Deno.serve(async (req) => {
       );
     }
 
-    const body = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
-    const bookSlug = sanitizeText(body.bookSlug ?? body.slug, 140).toLowerCase();
-    const fullName = sanitizeText(body.fullName, 120);
-    const whatsappPhone = sanitizeText(body.phone, 32);
-    const rawPaymentPhone = sanitizeText(body.paymentPhone || body.phone, 32);
-    const email = String(body.email ?? "").trim().toLowerCase();
-    const requestedNetwork = String(body.network ?? "").trim().toLowerCase();
-    const checkoutEventId = sanitizeText(body.checkoutEventId, 80);
-    const metaCtx = extractMetaClientContext(req, body.metaTracking);
-
-    if (!bookSlug) {
-      return jsonResponse({ error: "Livre non précisé." }, 400, cors);
-    }
-    if (fullName.length < 2) {
-      return jsonResponse({ error: "Indique ton nom complet." }, 400, cors);
-    }
-    if (whatsappPhone.replace(/\D/g, "").length < 8) {
-      return jsonResponse({ error: "Indique un numéro WhatsApp valide." }, 400, cors);
-    }
     if (rawPaymentPhone.replace(/\D/g, "").length < 8) {
       return jsonResponse({ error: "Indique un numéro Mobile Money valide." }, 400, cors);
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return jsonResponse({ error: "Indique une adresse email valide." }, 400, cors);
     }
 
     const requestedSpec =
@@ -156,19 +352,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    const supabase = createClient(supabaseUrl, serviceRoleKey);
-
-    const { data: book, error: bookErr } = await supabase
-      .from("books")
-      .select("id, slug, title, price")
-      .eq("slug", bookSlug)
-      .maybeSingle();
-
-    if (bookErr || !book) {
-      return jsonResponse({ error: "Guide introuvable dans la bibliothèque." }, 404, cors);
-    }
-
-    const amount = Math.max(MIN_BOOK_PRICE, Number(book.price) || MIN_BOOK_PRICE);
+    const amount = baseAmount;
     const reference = generateBookReference();
     const { firstName, lastName } = splitFullName(fullName);
 

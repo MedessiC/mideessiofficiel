@@ -139,6 +139,16 @@ const BookAchat = () => {
   const [waCountry, setWaCountry] = useState<CountryCode>('BJ');
   const [waNational, setWaNational] = useState('');
   const [payPhoneTouched, setPayPhoneTouched] = useState(false);
+  const [promoOpen, setPromoOpen] = useState(false);
+  const [promoInput, setPromoInput] = useState('');
+  const [promoLoading, setPromoLoading] = useState(false);
+  const [promoError, setPromoError] = useState('');
+  const [appliedPromo, setAppliedPromo] = useState<{
+    code: string;
+    finalAmount: number;
+    remaining: number;
+    maxUses: number;
+  } | null>(null);
   const [waE164, setWaE164] = useState('');
 
   const [payCountry, setPayCountry] = useState<PaymentCountry>('BJ');
@@ -227,6 +237,9 @@ const BookAchat = () => {
     return !Number.isNaN(raw) && raw >= DEFAULT_BOOK_PRICE ? raw : DEFAULT_BOOK_PRICE;
   }, [book?.price]);
 
+  const displayPrice = appliedPromo ? appliedPromo.finalAmount : effectivePrice;
+  const isFreePromo = Boolean(appliedPromo && appliedPromo.finalAmount === 0);
+
   const availableOperators = useMemo(
     () => OPERATORS_BY_COUNTRY[payCountry] || OPERATORS_BY_COUNTRY.BJ,
     [payCountry],
@@ -304,6 +317,53 @@ const BookAchat = () => {
     return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(parts.join('\n'))}`;
   };
 
+  const handleApplyPromo = async () => {
+    if (!book || promoLoading) return;
+    const cleanCode = promoInput.trim().toUpperCase();
+    if (!cleanCode) {
+      setPromoError('Entre un code promo.');
+      return;
+    }
+
+    setPromoLoading(true);
+    setPromoError('');
+    try {
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (SUPABASE_ANON_KEY) {
+        headers.apikey = SUPABASE_ANON_KEY;
+        headers.Authorization = `Bearer ${SUPABASE_ANON_KEY}`;
+      }
+      const res = await fetch(PURCHASE_ENDPOINT, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          action: 'check_promo',
+          bookSlug: getBookSlug(book),
+          promoCode: cleanCode,
+        }),
+      });
+      const data = await res.json().catch(() => ({} as Record<string, unknown>));
+      if (!res.ok || !data.ok) {
+        setAppliedPromo(null);
+        setPromoError(
+          typeof data.error === 'string' ? data.error : 'Code promo invalide ou expiré.',
+        );
+        return;
+      }
+      setAppliedPromo({
+        code: String(data.code || cleanCode),
+        finalAmount: Number(data.finalAmount ?? effectivePrice),
+        remaining: Number(data.remaining ?? 0),
+        maxUses: Number(data.maxUses ?? 3),
+      });
+      setPromoError('');
+    } catch {
+      setPromoError('Impossible de vérifier le code pour le moment.');
+    } finally {
+      setPromoLoading(false);
+    }
+  };
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!book) return;
@@ -325,7 +385,7 @@ const BookAchat = () => {
       setError('Indique une adresse email valide.');
       return;
     }
-    if (!payE164 || !isValidPhoneNumber(payE164, payCountry)) {
+    if (!isFreePromo && (!payE164 || !isValidPhoneNumber(payE164, payCountry))) {
       setError('Indique un numéro Mobile Money valide pour le paiement.');
       return;
     }
@@ -333,13 +393,15 @@ const BookAchat = () => {
     const slug = getBookSlug(book);
     const checkoutEventId = createMetaCheckoutEventId();
     const metaTracking = getMetaBrowserIds();
-    trackMetaInitiateCheckout({
-      contentId: slug,
-      contentName: book.title || 'Guide MIDEESSI',
-      value: effectivePrice,
-      currency: 'XOF',
-      eventID: checkoutEventId,
-    });
+    if (!isFreePromo) {
+      trackMetaInitiateCheckout({
+        contentId: slug,
+        contentName: book.title || 'Guide MIDEESSI',
+        value: displayPrice,
+        currency: 'XOF',
+        eventID: checkoutEventId,
+      });
+    }
     setSubmitting(true);
     try {
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
@@ -355,8 +417,8 @@ const BookAchat = () => {
           bookSlug: slug,
           fullName: cleanName,
           phone: waE164,
-          paymentPhone: payE164,
-          network,
+          ...(isFreePromo ? {} : { paymentPhone: payE164, network }),
+          ...(appliedPromo ? { promoCode: appliedPromo.code } : {}),
           email: cleanEmail,
           checkoutEventId,
           metaTracking,
@@ -367,6 +429,14 @@ const BookAchat = () => {
 
       if (!response.ok) {
         const code = typeof payload.code === 'string' ? payload.code : '';
+        if (payload.promoExhausted === true || code === 'EXHAUSTED') {
+          setAppliedPromo(null);
+          setPromoError(
+            typeof payload.error === 'string'
+              ? payload.error
+              : 'Code promo épuisé — tarif normal rétabli.',
+          );
+        }
         if (response.status === 503 || code === 'FEEXPAY_NOT_CONFIGURED' || code === 'DB_NOT_CONFIGURED') {
           setError('Le paiement en ligne est momentanément indisponible. Tu peux finaliser sur WhatsApp.');
           setShowWhatsappFallback(true);
@@ -554,7 +624,66 @@ const BookAchat = () => {
                 />
               </div>
 
+              {/* Code promo discret (fermé par défaut) */}
+              <div className="pt-1">
+                {!promoOpen && !appliedPromo ? (
+                  <button
+                    type="button"
+                    onClick={() => setPromoOpen(true)}
+                    className="text-xs font-semibold text-[#191970] hover:underline"
+                  >
+                    Tu as un code promo ?
+                  </button>
+                ) : appliedPromo ? (
+                  <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-800">
+                    <span>
+                      Code <strong>{appliedPromo.code}</strong> appliqué ·{' '}
+                      <strong>
+                        {appliedPromo.remaining}/{appliedPromo.maxUses}
+                      </strong>{' '}
+                      {appliedPromo.remaining > 1 ? 'places restantes' : 'place restante'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAppliedPromo(null);
+                        setPromoInput('');
+                        setPromoError('');
+                      }}
+                      className="font-semibold text-emerald-900 underline shrink-0"
+                    >
+                      Retirer
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={promoInput}
+                        onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                        placeholder="Entre ton code promo"
+                        disabled={promoLoading || submitting}
+                        className="flex-1 rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm font-semibold uppercase tracking-wide text-[#0F172A] placeholder:normal-case placeholder:font-normal placeholder:text-[#94A3B8] outline-none focus:border-[#191970] focus:ring-2 focus:ring-[#191970]/15"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => void handleApplyPromo()}
+                        disabled={promoLoading || submitting}
+                        className="rounded-xl bg-[#0F172A] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#1E293B] disabled:opacity-60"
+                      >
+                        {promoLoading ? 'Vérif…' : 'Appliquer'}
+                      </button>
+                    </div>
+                    {promoError && (
+                      <p className="text-xs font-medium text-red-600">{promoError}</p>
+                    )}
+                  </div>
+                )}
+              </div>
+
               {/* Numéro de paiement Mobile Money séparé */}
+              {!isFreePromo && (
               <div className="border-t border-[#EEF1F5] pt-5">
                 <div className="mb-1.5 flex items-center justify-between gap-2">
                   <label htmlFor="book-payment-phone" className="text-sm font-medium text-[#0F172A]">
@@ -637,6 +766,7 @@ const BookAchat = () => {
                   })}
                 </div>
               </div>
+              )}
 
               {/* Résumé tarifaire minimal */}
               <div className="space-y-2 border-t border-[#EEF1F5] pt-4">
@@ -645,9 +775,16 @@ const BookAchat = () => {
                   <span className="font-semibold text-[#334155]">PDF numérique complet</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium text-[#0F172A]">Achat (à payer maintenant)</span>
+                  <span className="text-sm font-medium text-[#0F172A]">
+                    {isFreePromo ? 'Offert avec code promo' : 'Achat (à payer maintenant)'}
+                  </span>
                   <span className="text-lg font-extrabold text-[#191970]">
-                    {effectivePrice.toLocaleString('fr-FR')} FCFA
+                    {isFreePromo && (
+                      <span className="mr-2 text-xs font-semibold text-[#94A3B8] line-through">
+                        {effectivePrice.toLocaleString('fr-FR')} FCFA
+                      </span>
+                    )}
+                    {displayPrice.toLocaleString('fr-FR')} FCFA
                   </span>
                 </div>
               </div>
@@ -679,15 +816,19 @@ const BookAchat = () => {
                 {submitting ? (
                   <>
                     <Loader2 size={17} className="animate-spin" />
-                    Envoi de la demande…
+                    {isFreePromo ? 'Préparation de ton PDF…' : 'Envoi de la demande…'}
                   </>
+                ) : isFreePromo ? (
+                  'Télécharger gratuitement (0 FCFA)'
                 ) : (
-                  `Payer ${effectivePrice.toLocaleString('fr-FR')} FCFA`
+                  `Payer ${displayPrice.toLocaleString('fr-FR')} FCFA`
                 )}
               </button>
 
               <p className="text-center text-xs text-[#64748B]">
-                Mobile Money · Bénin, Togo, Côte d’Ivoire, Sénégal, Burkina, Congo
+                {isFreePromo
+                  ? 'Envoi immédiat du PDF par e-mail et téléchargement direct'
+                  : 'Mobile Money · Bénin, Togo, Côte d’Ivoire, Sénégal, Burkina, Congo'}
               </p>
             </form>
           </div>

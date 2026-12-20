@@ -107,11 +107,13 @@ const BookConfirmation = () => {
     if (status !== 'paid' || !record) return;
     const paidRef = record.reference || reference;
     if (!paidRef) return;
+    const amt = Number(record.amount);
+    if (!Number.isFinite(amt) || amt <= 0) return;
     trackMetaPurchaseOnce({
       reference: paidRef,
       contentId: resolvedSlug || 'guide-mideessi',
       contentName: record.bookTitle || 'Guide MIDEESSI Learn',
-      value: Number(record.amount) > 0 ? Number(record.amount) : 2000,
+      value: amt,
       currency: 'XOF',
     });
   }, [status, record, reference, resolvedSlug]);
@@ -136,7 +138,9 @@ const BookConfirmation = () => {
           {status === 'paid' && (
             <>
               <CheckCircle2 size={44} className="mx-auto text-emerald-600" />
-              <h1 className="mt-4 text-2xl font-extrabold text-[#191970]">Achat confirmé</h1>
+              <h1 className="mt-4 text-2xl font-extrabold text-[#191970]">
+                {Number(record?.amount) === 0 ? 'Accès confirmé' : 'Achat confirmé'}
+              </h1>
               <p className="mt-2 text-sm text-[#475569]">
                 Merci{record?.fullName ? ` ${record.fullName}` : ''}. Ton guide{' '}
                 <strong>{record?.bookTitle || 'MIDEESSI Learn'}</strong> est prêt.
