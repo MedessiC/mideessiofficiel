@@ -6,7 +6,7 @@ import { getRoute } from '../utils/routes';
 
 const About = () => {
   useEffect(() => {
-    document.title = 'Notre Histoire & Philosophie — MIDEESSI';
+    document.title = 'À propos de MIDEESSI — Notre histoire et vision';
   }, []);
 
   useEffect(() => {
@@ -76,8 +76,8 @@ const About = () => {
   return (
     <div style={{ backgroundColor: '#FAFAFA' }} className="text-[#111111] dark:text-gray-100 min-h-screen">
       <SEO
-        title="Notre Histoire & Philosophie — MIDEESSI"
-        description="L'histoire de MIDEESSI : créer des solutions numériques utiles, naturelles et concrètes, 100% pensées pour les réalités du Bénin."
+        title="À propos de MIDEESSI — Notre histoire et vision"
+        description="Découvrez MIDEESSI : notre parcours au Bénin et les sites web, plateformes (ESSOR) et formations (MICODE) que nous bâtissons."
       />
 
       <style>{`

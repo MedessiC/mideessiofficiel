@@ -157,7 +157,7 @@ const BookConfirmation = () => {
       <>
         <SEO title="Confirmation d’achat — MIDEESSI Learn" description="Statut de ton achat de guide PDF MIDEESSI." />
 
-        <div className="min-h-screen bg-white text-[#0F172A] pt-[64px] relative overflow-x-hidden">
+        <div className="min-h-[calc(100vh-64px)] bg-white text-[#0F172A] relative overflow-x-hidden">
           <style>{`
             @keyframes mideessiRingPulse {
               0% { transform: scale(0.75); opacity: 0.72; }
@@ -223,13 +223,11 @@ const BookConfirmation = () => {
               />
             </div>
 
-            {/* Barre logo + décompte discret */}
+            {/* Barre discrète de décompte (sans répéter le logo de la navbar) */}
             <div className="mx-auto w-full max-w-[680px] px-5 pt-4 flex items-center justify-between">
-              <img
-                src="/mideessi-light.png"
-                alt="MIDEESSI"
-                className="h-7 sm:h-8 w-auto object-contain"
-              />
+              <span className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.08em] text-[#64748B]">
+                MIDEESSI Learn
+              </span>
               <div className="flex items-center gap-3 text-xs sm:text-sm font-bold text-[#191970]">
                 {!countdownPaused ? (
                   <>
@@ -384,7 +382,7 @@ const BookConfirmation = () => {
     <>
       <SEO title="Confirmation d’achat — MIDEESSI Learn" description="Statut de ton achat de guide PDF MIDEESSI." />
 
-      <div className="min-h-screen bg-white text-[#0F172A] pt-[104px] pb-24 px-5">
+      <div className="min-h-[calc(100vh-64px)] bg-white text-[#0F172A] pt-10 pb-24 px-5">
         <div className="mx-auto w-full max-w-[460px] rounded-3xl border border-[#E2E8F0] p-8 text-center shadow-[0_12px_36px_rgba(15,23,42,0.05)]">
           {status === 'loading' && (
             <>

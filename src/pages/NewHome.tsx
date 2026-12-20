@@ -6,6 +6,7 @@ import { useProjects } from '../contexts/ProjectContext';
 import { getRoute } from '../utils/routes';
 import { EssorHandShowcase } from '../components/EssorHandShowcase';
 import { EssorRichText } from '../components/EssorText';
+import SEO from '../components/SEO';
 import { WebsiteTrioShowcase } from '../components/WebsiteTrioShowcase';
 import { HOME_SPOTLIGHTS, isSpotlightVisible, resolveSpotlight, type HomeSpotlightConfig } from '../data/homeSpotlight';
 
@@ -1298,6 +1299,10 @@ export default function NewHome() {
 
   return (
     <>
+      <SEO
+        title="MIDEESSI — Sites web, apps & formation tech (Bénin)"
+        description="MIDEESSI conçoit des sites web, plateformes (ESSOR) et formations tech (MICODE, guides PDF) pour créateurs et entreprises au Bénin."
+      />
       <style>{`
         [data-scroll-reveal] {
           opacity: 0;

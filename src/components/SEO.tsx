@@ -17,21 +17,19 @@ interface SEOProps {
 }
 
 const SEO = ({
-  title = 'MIDEESSI - Nous sommes indépendants',
-  description = 'MIDEESSI est une startup béninoise dédiée à l\'autonomie numérique. Nous créons des solutions d\'automatisation, d\'apprentissage et d\'intelligence artificielle accessibles à tous. Notre mission : rendre la technologie simple, utile et locale.',
+  title = 'MIDEESSI — Sites web, apps & formation tech (Bénin)',
+  description = 'MIDEESSI conçoit des sites web, plateformes (ESSOR) et formations tech (MICODE, guides PDF) pour créateurs et entreprises au Bénin.',
   image = '/og-image.jpg',
   type = 'website',
   keywords = [
     'MIDEESSI',
-    'startup tech bénin',
-    'innovation africaine',
-    'indépendance technologique',
-    'automatisation',
-    'intelligence artificielle',
-    'PDF éducatifs',
-    'apprentissage mobile',
-    'éducation numérique',
-    'jeunes créateurs africains'
+    'ESSOR',
+    'MICODE',
+    'création site web bénin',
+    'application web cotonou',
+    'formation développement web mobile',
+    'guides PDF cybersécurité',
+    'apprentissage pratique',
   ],
   article,
 }: SEOProps) => {

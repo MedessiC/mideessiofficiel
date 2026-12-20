@@ -39,8 +39,8 @@ const Contact = () => {
   return (
     <div style={{ backgroundColor: '#FAFAFA', minHeight: '100vh' }}>
       <SEO
-        title="Contact MIDEESSI — Parlons de votre projet"
-        description="Contactez MIDEESSI en moins de 5 secondes. WhatsApp, appel, email ou visite en personne à Cotonou."
+        title="Contact MIDEESSI — Cotonou (WhatsApp & E-mail)"
+        description="Contactez MIDEESSI à Cotonou pour votre site web, application ou formation : réponse rapide sur WhatsApp, par appel ou e-mail."
       />
 
       {/* ══════════════════════════════════════

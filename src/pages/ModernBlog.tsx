@@ -64,8 +64,8 @@ const ModernBlog = () => {
   return (
     <div style={{ backgroundColor: '#FAFAFA' }}>
       <SEO
-        title="Blog & Analyses — MIDEESSI"
-        description="Analyses, réflexions et récits de terrain sur la technologie, la souveraineté numérique et l'innovation en Afrique."
+        title="Blog MIDEESSI — Tech, web & terrain au Bénin"
+        description="Articles, analyses et retours d’expérience MIDEESSI sur le développement web, les logiciels et l’écosystème tech au Bénin."
       />
 
       {/* ── Section Hero / Header ── */}
