@@ -4,7 +4,10 @@
 const SITE_URL = "https://mideessi.com";
 
 const CRAWLER_UA_RE =
-  /facebookexternalhit|facebot|meta-externalagent|meta-externalfetcher|whatsapp|twitterbot|linkedinbot|slackbot|discordbot|telegrambot|pinterest|applebot|skypeuripreview|embedly|redditbot|snapchat|vkshare|signal|quora link preview|outbrain|w3c_validator|googlebot|bingbot|duckduckbot|yandex|baiduspider|petalbot|rogerbot|ahrefsbot|semrushbot|iframely|opengraph|microlink/i;
+  /facebookexternalhit|facebot|meta-externalagent|meta-externalfetcher|whatsapp|twitterbot|linkedinbot|slackbot|discordbot|telegrambot|pinterest|applebot|skypeuripreview|embedly|redditbot|snapchat|vkshare|signal|quora link preview|outbrain|w3c_validator|googlebot|bingbot|msnbot|adidxbot|bingpreview|duckduckbot|yandex|baiduspider|petalbot|rogerbot|ahrefsbot|semrushbot|iframely|opengraph|microlink/i;
+
+const SEARCH_ENGINE_BOT_RE =
+  /googlebot|bingbot|msnbot|adidxbot|bingpreview|duckduckbot|yandex|baiduspider|applebot|petalbot/i;
 
 const STATIC_ASSET_RE =
   /\.(?:js|mjs|css|map|png|jpe?g|webp|gif|svg|ico|woff2?|ttf|eot|pdf|mp4|webm|json|xml|txt)$/i;
@@ -49,9 +52,9 @@ const BOOK_OG_CARDS: Record<string, string> = {
 
 const STATIC_ROUTES: Record<string, Omit<OgMeta, "url">> = {
   "/": {
-    title: "MIDEESSI - Nous sommes indépendants | Innovation & Apprentissage",
+    title: "MIDEESSI — Sites web, apps & formation tech (Bénin)",
     description:
-      "Startup béninoise dédiée à l'autonomie numérique : automatisation, intelligence artificielle, solutions web sur mesure et formations tech.",
+      "MIDEESSI conçoit des sites web, plateformes (ESSOR) et formations tech (MICODE, guides PDF) pour créateurs et entreprises au Bénin.",
     image: `${SITE_URL}/og-image.jpg`,
     imageWidth: 1200,
     imageHeight: 630,
@@ -159,9 +162,9 @@ const STATIC_ROUTES: Record<string, Omit<OgMeta, "url">> = {
     type: "website",
   },
   "/article": {
-    title: "Blog & Analyses — Technologie & IA en Afrique | MIDEESSI",
+    title: "Blog MIDEESSI — Tech, web & terrain au Bénin",
     description:
-      "Analyses, réflexions et récits de terrain sur la technologie, l'intelligence artificielle et l'innovation en Afrique.",
+      "Articles, analyses et retours d’expérience MIDEESSI sur le développement web, les logiciels et l’écosystème tech au Bénin.",
     image: `${SITE_URL}/og-image.jpg`,
     imageWidth: 1200,
     imageHeight: 630,
@@ -169,9 +172,9 @@ const STATIC_ROUTES: Record<string, Omit<OgMeta, "url">> = {
     type: "website",
   },
   "/about": {
-    title: "Notre Histoire & Philosophie — MIDEESSI",
+    title: "À propos de MIDEESSI — Notre histoire et vision",
     description:
-      "L'histoire de MIDEESSI : créer des solutions numériques utiles, naturelles et concrètes, pensées pour les réalités du Bénin.",
+      "Découvrez MIDEESSI : notre parcours au Bénin et les sites web, plateformes (ESSOR) et formations (MICODE) que nous bâtissons.",
     image: `${SITE_URL}/og-image.jpg`,
     imageWidth: 1200,
     imageHeight: 630,
@@ -209,9 +212,9 @@ const STATIC_ROUTES: Record<string, Omit<OgMeta, "url">> = {
     type: "website",
   },
   "/contact": {
-    title: "Contact MIDEESSI — Parlons de votre projet",
+    title: "Contact MIDEESSI — Cotonou (WhatsApp & E-mail)",
     description:
-      "Contactez MIDEESSI rapidement par WhatsApp, téléphone, e-mail ou visitez notre équipe à Cotonou, Bénin.",
+      "Contactez MIDEESSI à Cotonou pour votre site web, application ou formation : réponse rapide sur WhatsApp, par appel ou e-mail.",
     image: `${SITE_URL}/og-image.jpg`,
     imageWidth: 1200,
     imageHeight: 630,
@@ -526,7 +529,31 @@ async function resolveOgForPath(pathname: string, origin: string): Promise<OgMet
   };
 }
 
-function injectOgIntoHtml(html: string, meta: OgMeta): string {
+function buildCrawlerBodyFallback(meta: OgMeta, pathname: string): string {
+  const safeTitle = escapeHtmlText(meta.title);
+  const safeDesc = escapeHtmlText(meta.description);
+  const navLinks = [
+    ["Accueil", "/"],
+    ["Services", "/solutions"],
+    ["Apprendre (MICODE)", "/apprendre"],
+    ["Bibliothèque PDF", "/librairies"],
+    ["ESSOR", "/laboratoire/essor"],
+    ["À propos", "/about"],
+    ["Blog", "/article"],
+    ["Contact", "/contact"],
+  ]
+    .map(([label, href]) => `<a href="${SITE_URL}${href}">${escapeHtmlText(label)}</a>`)
+    .join(" · ");
+
+  const homeExtra =
+    pathname === "/"
+      ? `<section><h2>essor.bj — Laboratoire MIDEESSI</h2><p>Créez votre événement à partir d’une affiche, encaissez par Mobile Money et diffusez des billets par QR Code.</p></section><section><h2>Offre ACCÈS — Sites web &amp; logiciels</h2><p>Sites vitrines, e-commerce et applications web sur mesure à Cotonou, Bénin, dès 75 000 FCFA avec paiement échelonné.</p></section><section><h2>MIDEESSI Learn &amp; MICODE</h2><p>Formations pratiques en développement web et mobile, automatisation et guides PDF en cybersécurité.</p></section>`
+      : "";
+
+  return `<main data-crawler-snapshot="true"><h1>${safeTitle}</h1><p>${safeDesc}</p>${homeExtra}<nav aria-label="Navigation principale">${navLinks}</nav><footer><p>MIDEESSI TECH SARL · Cotonou, Bénin · contact@mideessi.com · +229 01 64 40 96 91</p></footer></main>`;
+}
+
+function injectOgIntoHtml(html: string, meta: OgMeta, includeBodySnapshot = false, pathname = "/"): string {
   const safeTitle = escapeHtmlText(meta.title);
   const safeAttrTitle = escapeHtmlAttr(meta.title);
   const safeDesc = escapeHtmlAttr(meta.description);
@@ -542,6 +569,11 @@ function injectOgIntoHtml(html: string, meta: OgMeta): string {
     .replace(/<link\s+[^>]*rel=["']canonical["'][^>]*>/gi, "")
     .replace(/<meta\s+[^>]*property=["']og:[^"']+["'][^>]*>/gi, "")
     .replace(/<meta\s+[^>]*name=["']twitter:[^"']+["'][^>]*>/gi, "");
+
+  if (includeBodySnapshot) {
+    const snapshot = buildCrawlerBodyFallback(meta, pathname);
+    cleaned = cleaned.replace('<div id="root"></div>', `<div id="root">${snapshot}</div>`);
+  }
 
   const ogTags = [
     `<title>${safeTitle}</title>`,
@@ -613,10 +645,14 @@ export default async function handler(
     resolveOgForPath(pathname, url.origin),
   ]);
 
-  const updatedHtml = injectOgIntoHtml(html, meta);
+  const isSearchBot = SEARCH_ENGINE_BOT_RE.test(ua);
+  const updatedHtml = injectOgIntoHtml(html, meta, isSearchBot, pathname);
   const headers = new Headers(response.headers);
   headers.set("Content-Type", "text/html; charset=utf-8");
-  headers.set("Cache-Control", "no-store, max-age=0");
+  headers.set(
+    "Cache-Control",
+    isSearchBot ? "public, max-age=300, must-revalidate" : "no-store, max-age=0",
+  );
   headers.set("Vary", "User-Agent");
   headers.set("X-Mideessi-OG-Route", pathname);
 

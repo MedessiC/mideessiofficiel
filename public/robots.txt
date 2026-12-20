@@ -10,9 +10,18 @@ User-agent: *
 Allow: /
 Allow: /about
 Allow: /apprendre
+Allow: /micode/*
+Allow: /librairies
+Allow: /librairies/*
+Allow: /solutions
+Allow: /solutions/*
+Allow: /laboratoire
+Allow: /laboratoire/*
 Allow: /projects
 Allow: /blog
 Allow: /blog/*
+Allow: /article
+Allow: /article/*
 Allow: /contact
 
 # Interdire les pages d'administration
@@ -46,7 +55,7 @@ Disallow: /admin/
 User-agent: Bingbot
 Allow: /
 Disallow: /admin/
-Crawl-delay: 1
+Crawl-delay: 0
 
 # ========================================
 # BLOQUER LES MAUVAIS BOTS
