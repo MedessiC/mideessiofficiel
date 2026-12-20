@@ -163,19 +163,27 @@ export function buildBuyerBookEmailHtml(params: {
                       : "Tu peux télécharger ton guide complet au format PDF directement via le bouton ci-dessous :"
                 }
               </p>
-              <p style="margin:0 0 ${params.bonusBook ? "12px" : "22px"};">
-                <a href="${escapeHtml(params.downloadUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background-color:#191970;color:#FFD700;text-decoration:none;font-size:14px;font-weight:700;padding:13px 26px;border-radius:999px;">
-                  ${params.bonusBook ? "Télécharger Tome 2 · Pratiquer (PDF)" : "Télécharger mon ebook (PDF)"}
-                </a>
-              </p>
               ${
                 params.bonusBook
-                  ? `<p style="margin:0 0 26px;">
-                      <a href="${escapeHtml(params.bonusBook.downloadUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background-color:#FFFFFF;color:#191970;border:1.5px solid #191970;text-decoration:none;font-size:13.5px;font-weight:700;padding:11px 24px;border-radius:999px;">
-                        Télécharger Tome 1 offert · Comprendre (PDF)
+                  ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 26px;">
+                      <tr>
+                        <td align="left" valign="middle" style="padding:0 10px 8px 0;">
+                          <a href="${escapeHtml(params.downloadUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background-color:#191970;color:#FFD700;border:1.5px solid #191970;text-decoration:none;font-size:13px;font-weight:700;padding:11px 18px;border-radius:999px;white-space:nowrap;">
+                            Télécharger Tome 2 (PDF)
+                          </a>
+                        </td>
+                        <td align="left" valign="middle" style="padding:0 0 8px 0;">
+                          <a href="${escapeHtml(params.bonusBook.downloadUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background-color:#FFFFFF;color:#191970;border:1.5px solid #191970;text-decoration:none;font-size:13px;font-weight:700;padding:11px 18px;border-radius:999px;white-space:nowrap;">
+                            Télécharger Tome 1 offert (PDF)
+                          </a>
+                        </td>
+                      </tr>
+                    </table>`
+                  : `<p style="margin:0 0 22px;">
+                      <a href="${escapeHtml(params.downloadUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background-color:#191970;color:#FFD700;text-decoration:none;font-size:14px;font-weight:700;padding:13px 26px;border-radius:999px;">
+                        Télécharger mon ebook (PDF)
                       </a>
                     </p>`
-                  : ""
               }
               <p style="margin:0 0 26px;font-size:13px;line-height:1.55;color:#64748B;">
                 Le lien direct est valable 1 heure. Conserve ta référence <strong style="color:#334155;">${safeRef}</strong> : tu pourras régénérer le téléchargement à tout moment depuis
