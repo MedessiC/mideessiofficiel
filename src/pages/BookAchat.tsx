@@ -250,7 +250,8 @@ const BookAchat = () => {
     [payCountry],
   );
 
-  const canCopyFromWhatsapp = Boolean(waE164 && PAYMENT_COUNTRY_SET.has(waCountry));
+  const canUseSamePhoneCountry = PAYMENT_COUNTRY_SET.has(waCountry);
+  const canCopyFromWhatsapp = Boolean(waE164 && canUseSamePhoneCountry);
 
   const handleWhatsappChange = (payload: PhoneChangePayload) => {
     setWaCountry(payload.country);
@@ -723,7 +724,7 @@ const BookAchat = () => {
               {/* Paiement Mobile Money : même numéro par défaut pour alléger sur mobile */}
               {!isFreePromo && (
               <div className="border-t border-[#EEF1F5] pt-4 space-y-3">
-                {canCopyFromWhatsapp ? (
+                {canUseSamePhoneCountry ? (
                   <label className="flex items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 cursor-pointer">
                     <span className="text-xs sm:text-sm font-medium text-[#0F172A]">
                       Payer avec mon numéro WhatsApp{waNational ? ` (${waNational})` : ''}
@@ -738,12 +739,12 @@ const BookAchat = () => {
                           handleCopyWhatsappToPayment();
                         }
                       }}
-                      className="h-4 w-4 rounded border-[#CBD5E1] text-[#191970] focus:ring-[#191970]"
+                      className="h-4 w-4 shrink-0 rounded border-[#CBD5E1] text-[#191970] focus:ring-[#191970]"
                     />
                   </label>
                 ) : null}
 
-                {(!canCopyFromWhatsapp || useDifferentPaymentPhone) && (
+                {(!canUseSamePhoneCountry || useDifferentPaymentPhone) && (
                   <div>
                     <div className="mb-1.5 flex items-center justify-between gap-2">
                       <label htmlFor="book-payment-phone" className="text-sm font-medium text-[#0F172A]">
@@ -849,9 +850,9 @@ const BookAchat = () => {
                   </span>
                 </div>
                 {!isFreePromo && book && getBookSlug(book) === 'cybersecurite-les-bases-pour-pratiquer' && (
-                  <div className="flex items-baseline justify-between text-xs text-emerald-700">
+                  <div className="flex items-baseline justify-between gap-3 text-xs text-emerald-700">
                     <span className="font-medium">Bonus offert · Tome 1 « Les bases pour comprendre »</span>
-                    <span className="font-bold">0 FCFA</span>
+                    <span className="font-bold shrink-0 whitespace-nowrap">0 FCFA</span>
                   </div>
                 )}
                 <div className="flex items-center justify-between">
@@ -917,7 +918,7 @@ const BookAchat = () => {
                   href={buildWhatsappUrl()}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-semibold text-[#191970] underline hover:opacity-80"
+                  className="font-semibold text-[#191970] underline hover:opacity-80 whitespace-nowrap"
                 >
                   Finaliser sur WhatsApp →
                 </a>
