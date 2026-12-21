@@ -89,16 +89,23 @@ export default function BookDetailStickyStage({
       : 'PDF immédiat · Mobile Money ou code promo';
 
   const renderBuyButton = (btnId: string) => (
-    <button
-      type="button"
-      id={btnId}
-      onClick={onBuyOrDownload}
-      disabled={isDownloading}
-      className="bds-btn-buy"
-    >
-      <Download className="w-4 h-4" />
-      <span>{ctaLabel}</span>
-    </button>
+    <>
+      {isPracticePack && !isActiveFreePromo && !promoCodeHint && (
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-[11px] font-bold text-emerald-800">
+          Pack 2 en 1 · Tome 1 « Comprendre » offert ({priceLabel})
+        </span>
+      )}
+      <button
+        type="button"
+        id={btnId}
+        onClick={onBuyOrDownload}
+        disabled={isDownloading}
+        className="bds-btn-buy"
+      >
+        <Download className="w-4 h-4" />
+        <span>{ctaLabel}</span>
+      </button>
+    </>
   );
 
   return (

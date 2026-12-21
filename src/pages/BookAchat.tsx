@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, BookOpen, Check, Loader2 } from 'lucide-react';
 import { isValidPhoneNumber, type CountryCode } from 'libphonenumber-js';
@@ -163,6 +163,9 @@ const BookAchat = () => {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showWhatsappFallback, setShowWhatsappFallback] = useState(false);
+  const [useDifferentPaymentPhone, setUseDifferentPaymentPhone] = useState(false);
+  const checkoutEventIdRef = useRef<string>(createMetaCheckoutEventId());
+  const checkoutTrackedRef = useRef<boolean>(false);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -254,7 +257,8 @@ const BookAchat = () => {
     setWaNational(payload.national);
     setWaE164(payload.e164);
 
-    if (!payPhoneTouched && PAYMENT_COUNTRY_SET.has(payload.country)) {
+    if (!useDifferentPaymentPhone && PAYMENT_COUNTRY_SET.has(payload.country)) {
+      setPayPhoneTouched(false);
       const nextCountry = payload.country as PaymentCountry;
       setPayCountry(nextCountry);
       setPayNational(payload.national);
@@ -377,6 +381,21 @@ const BookAchat = () => {
     void verifyPromoCode(book, urlPromo);
   }, [book, autoPromoChecked, searchParams]);
 
+  useEffect(() => {
+    if (loadingBook || !book || promoLoading || checkoutTrackedRef.current) return;
+    const hasUrlPromo = Boolean((searchParams.get('promo') || searchParams.get('code') || '').trim());
+    if (hasUrlPromo && !autoPromoChecked) return;
+    if (isFreePromo) return;
+    checkoutTrackedRef.current = true;
+    trackMetaInitiateCheckout({
+      contentId: getBookSlug(book),
+      contentName: book.title || 'Guide MIDEESSI',
+      value: displayPrice,
+      currency: 'XOF',
+      eventID: checkoutEventIdRef.current,
+    });
+  }, [loadingBook, book, promoLoading, autoPromoChecked, isFreePromo, displayPrice, searchParams]);
+
   const handleApplyPromo = async () => {
     if (!book || promoLoading) return;
     await verifyPromoCode(book, promoInput);
@@ -409,9 +428,10 @@ const BookAchat = () => {
     }
 
     const slug = getBookSlug(book);
-    const checkoutEventId = createMetaCheckoutEventId();
+    const checkoutEventId = checkoutEventIdRef.current;
     const metaTracking = getMetaBrowserIds();
-    if (!isFreePromo) {
+    if (!isFreePromo && !checkoutTrackedRef.current) {
+      checkoutTrackedRef.current = true;
       trackMetaInitiateCheckout({
         contentId: slug,
         contentName: book.title || 'Guide MIDEESSI',
@@ -700,88 +720,120 @@ const BookAchat = () => {
                 )}
               </div>
 
-              {/* Numéro de paiement Mobile Money séparé */}
+              {/* Paiement Mobile Money : même numéro par défaut pour alléger sur mobile */}
               {!isFreePromo && (
-              <div className="border-t border-[#EEF1F5] pt-5">
-                <div className="mb-1.5 flex items-center justify-between gap-2">
-                  <label htmlFor="book-payment-phone" className="text-sm font-medium text-[#0F172A]">
-                    Numéro de paiement Mobile Money
+              <div className="border-t border-[#EEF1F5] pt-4 space-y-3">
+                {canCopyFromWhatsapp ? (
+                  <label className="flex items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 cursor-pointer">
+                    <span className="text-xs sm:text-sm font-medium text-[#0F172A]">
+                      Payer avec mon numéro WhatsApp{waNational ? ` (${waNational})` : ''}
+                    </span>
+                    <input
+                      type="checkbox"
+                      checked={!useDifferentPaymentPhone}
+                      onChange={(e) => {
+                        const useSame = e.target.checked;
+                        setUseDifferentPaymentPhone(!useSame);
+                        if (useSame) {
+                          handleCopyWhatsappToPayment();
+                        }
+                      }}
+                      className="h-4 w-4 rounded border-[#CBD5E1] text-[#191970] focus:ring-[#191970]"
+                    />
                   </label>
-                  {canCopyFromWhatsapp && (
-                    <button
-                      type="button"
-                      onClick={handleCopyWhatsappToPayment}
-                      className="text-xs font-semibold text-[#191970] hover:underline whitespace-nowrap"
-                    >
-                      Même que WhatsApp
-                    </button>
-                  )}
-                </div>
+                ) : null}
 
-                <InternationalPhoneInput
-                  id="book-payment-phone"
-                  value={payNational}
-                  country={payCountry}
-                  allowedCountries={PAYMENT_COUNTRIES}
-                  onChange={handlePaymentPhoneChange}
-                  disabled={submitting}
-                  required
-                />
+                {(!canCopyFromWhatsapp || useDifferentPaymentPhone) && (
+                  <div>
+                    <div className="mb-1.5 flex items-center justify-between gap-2">
+                      <label htmlFor="book-payment-phone" className="text-sm font-medium text-[#0F172A]">
+                        Numéro de paiement Mobile Money
+                      </label>
+                      {canCopyFromWhatsapp && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setUseDifferentPaymentPhone(false);
+                            handleCopyWhatsappToPayment();
+                          }}
+                          className="text-xs font-semibold text-[#191970] hover:underline whitespace-nowrap"
+                        >
+                          Même que WhatsApp
+                        </button>
+                      )}
+                    </div>
 
-                <div
-                  className={`mt-2.5 grid gap-2 ${
-                    availableOperators.length === 1
-                      ? 'grid-cols-1'
-                      : availableOperators.length === 2
-                        ? 'grid-cols-2'
-                        : 'grid-cols-3'
-                  }`}
-                  role="group"
-                  aria-label="Opérateur Mobile Money"
-                >
-                  {availableOperators.map((opt) => {
-                    const active = network === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => {
-                          setNetwork(opt.id);
-                          setNetworkLockedByUser(true);
-                        }}
-                        aria-pressed={active}
-                        aria-label={opt.label}
-                        title={opt.label}
-                        className={`relative flex h-14 items-center justify-center rounded-xl border bg-white px-3 transition-all ${
-                          active
-                            ? 'border-[#191970] ring-2 ring-[#191970]/20 shadow-[0_8px_20px_rgba(25,25,112,0.08)]'
-                            : 'border-[#E2E8F0] hover:border-[#CBD5E1] opacity-85 hover:opacity-100'
-                        }`}
-                      >
-                        {active && (
-                          <span
-                            className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#191970] text-white"
-                            aria-hidden="true"
-                          >
-                            <Check size={10} strokeWidth={3} />
-                          </span>
-                        )}
-                        {opt.logo ? (
-                          <img
-                            src={opt.logo}
-                            alt={opt.label}
-                            className={opt.logoClass || 'h-9 w-auto object-contain'}
-                            loading="eager"
-                            decoding="async"
-                          />
-                        ) : (
-                          <span className="text-xs font-semibold text-[#334155]">
-                            {opt.label}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
+                    <InternationalPhoneInput
+                      id="book-payment-phone"
+                      value={payNational}
+                      country={payCountry}
+                      allowedCountries={PAYMENT_COUNTRIES}
+                      onChange={handlePaymentPhoneChange}
+                      disabled={submitting}
+                      required
+                    />
+                  </div>
+                )}
+
+                <div>
+                  <p className="mb-2 text-xs font-medium text-[#475569]">
+                    Opérateur Mobile Money ({payCountry})
+                  </p>
+                  <div
+                    className={`grid gap-2 ${
+                      availableOperators.length === 1
+                        ? 'grid-cols-1'
+                        : availableOperators.length === 2
+                          ? 'grid-cols-2'
+                          : 'grid-cols-3'
+                    }`}
+                    role="group"
+                    aria-label="Opérateur Mobile Money"
+                  >
+                    {availableOperators.map((opt) => {
+                      const active = network === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => {
+                            setNetwork(opt.id);
+                            setNetworkLockedByUser(true);
+                          }}
+                          aria-pressed={active}
+                          aria-label={opt.label}
+                          title={opt.label}
+                          className={`relative flex h-14 items-center justify-center rounded-xl border bg-white px-3 transition-all ${
+                            active
+                              ? 'border-[#191970] ring-2 ring-[#191970]/20 shadow-[0_8px_20px_rgba(25,25,112,0.08)]'
+                              : 'border-[#E2E8F0] hover:border-[#CBD5E1] opacity-85 hover:opacity-100'
+                          }`}
+                        >
+                          {active && (
+                            <span
+                              className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#191970] text-white"
+                              aria-hidden="true"
+                            >
+                              <Check size={10} strokeWidth={3} />
+                            </span>
+                          )}
+                          {opt.logo ? (
+                            <img
+                              src={opt.logo}
+                              alt={opt.label}
+                              className={opt.logoClass || 'h-9 w-auto object-contain'}
+                              loading="eager"
+                              decoding="async"
+                            />
+                          ) : (
+                            <span className="text-xs font-semibold text-[#334155]">
+                              {opt.label}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
               )}
@@ -857,6 +909,18 @@ const BookAchat = () => {
                 {isFreePromo
                   ? 'Envoi immédiat du PDF par e-mail et téléchargement direct'
                   : 'Mobile Money · Bénin, Togo, Côte d’Ivoire, Sénégal, Burkina, Congo'}
+              </p>
+
+              <p className="text-center text-xs text-[#64748B]">
+                Wave ou un souci de paiement ?{' '}
+                <a
+                  href={buildWhatsappUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#191970] underline hover:opacity-80"
+                >
+                  Finaliser sur WhatsApp →
+                </a>
               </p>
             </form>
           </div>

@@ -44,8 +44,6 @@ function getFailureGuidance(reason?: string | null): string {
   return 'Aucun montant n’a été débité définitivement. Tu peux réessayer ou nous écrire sur WhatsApp.';
 }
 
-const COUNTDOWN_SECONDS = 5;
-
 const BookConfirmation = () => {
   const { slug: routeSlug } = useParams<{ slug: string }>();
   const [searchParams] = useSearchParams();
@@ -53,8 +51,6 @@ const BookConfirmation = () => {
   const [record, setRecord] = useState<StatusResponse | null>(null);
   const [attempts, setAttempts] = useState(0);
   const [stage, setStage] = useState<'confirm' | 'webinaire'>('confirm');
-  const [secondsLeft, setSecondsLeft] = useState(COUNTDOWN_SECONDS);
-  const [countdownPaused, setCountdownPaused] = useState(false);
 
   const reference =
     searchParams.get('ref') ||
@@ -133,26 +129,11 @@ const BookConfirmation = () => {
     `Bonjour MIDEESSI, voici ma référence d'achat (${record?.bookTitle || resolvedSlug || 'guide PDF'}) : ${reference || 'N/A'}`,
   )}`;
 
-  useEffect(() => {
-    if (status !== 'paid' || stage !== 'confirm' || countdownPaused) return;
-    if (secondsLeft <= 0) {
-      setStage('webinaire');
-      return;
-    }
-    const timer = window.setTimeout(() => {
-      setSecondsLeft((prev) => prev - 1);
-    }, 1000);
-    return () => window.clearTimeout(timer);
-  }, [status, stage, countdownPaused, secondsLeft]);
-
   const handleBackToPdfs = () => {
-    setCountdownPaused(true);
     setStage('confirm');
   };
 
   if (status === 'paid') {
-    const progressPct = Math.max(0, Math.min(100, (secondsLeft / COUNTDOWN_SECONDS) * 100));
-
     return (
       <>
         <SEO title="Confirmation d’achat — MIDEESSI Learn" description="Statut de ton achat de guide PDF MIDEESSI." />
@@ -206,7 +187,7 @@ const BookConfirmation = () => {
             }
           `}</style>
 
-          {/* ÉCRAN 1 : Confirmation ouverte SANS CADRE + animation MIDEESSI + chrono 5s en haut */}
+          {/* ÉCRAN 1 : Confirmation ouverte SANS CADRE + animation MIDEESSI */}
           <div
             aria-hidden={stage !== 'confirm'}
             className={`book-stage-panel ${
@@ -215,42 +196,17 @@ const BookConfirmation = () => {
                 : 'fixed inset-x-0 top-[64px] opacity-0 -translate-y-2.5 scale-[0.985] blur-[8px] pointer-events-none min-h-[calc(100vh-64px)] flex flex-col'
             }`}
           >
-            {/* Barre de progression 5s tout en haut */}
-            <div className="h-[3px] w-full bg-[#E2E8F0] overflow-hidden">
-              <div
-                className="h-full bg-gradient-to-r from-[#191970] to-[#FFD700] transition-all duration-1000 ease-linear"
-                style={{ width: `${progressPct}%` }}
-              />
-            </div>
-
-            {/* Barre discrète de décompte (sans répéter le logo de la navbar) */}
             <div className="mx-auto w-full max-w-[680px] px-5 pt-4 flex items-center justify-between">
               <span className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.08em] text-[#64748B]">
                 MIDEESSI Learn
               </span>
-              <div className="flex items-center gap-3 text-xs sm:text-sm font-bold text-[#191970]">
-                {!countdownPaused ? (
-                  <>
-                    <span>Suite dans {secondsLeft}s</span>
-                    <button
-                      type="button"
-                      onClick={() => setCountdownPaused(true)}
-                      className="text-[#64748B] hover:text-[#191970] font-semibold cursor-pointer"
-                    >
-                      Pause
-                    </button>
-                  </>
-                ) : (
-                  <span>En pause</span>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setStage('webinaire')}
-                  className="underline hover:opacity-75 cursor-pointer"
-                >
-                  Passer
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setStage('webinaire')}
+                className="text-xs sm:text-sm font-bold text-[#191970] underline hover:opacity-75 cursor-pointer"
+              >
+                Découvrir l’atelier en ligne →
+              </button>
             </div>
 
             {/* Contenu centré sans aucun cadre derrière */}
@@ -301,7 +257,6 @@ const BookConfirmation = () => {
                 {record?.downloadUrl ? (
                   <a
                     href={record.downloadUrl}
-                    onClick={() => setCountdownPaused(true)}
                     className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#191970] px-6 py-3.5 text-sm font-extrabold text-[#FFD700] shadow-[0_12px_26px_rgba(25,25,112,0.22)] hover:bg-[#141560] transition-colors"
                   >
                     <Download size={16} />
@@ -310,10 +265,7 @@ const BookConfirmation = () => {
                 ) : (
                   <button
                     type="button"
-                    onClick={() => {
-                      setCountdownPaused(true);
-                      void fetchStatus(reference);
-                    }}
+                    onClick={() => void fetchStatus(reference)}
                     className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#191970] px-6 py-3.5 text-sm font-extrabold text-[#FFD700] shadow-[0_12px_26px_rgba(25,25,112,0.22)] hover:bg-[#141560] cursor-pointer"
                   >
                     <RefreshCw size={15} />
@@ -324,7 +276,6 @@ const BookConfirmation = () => {
                 {record?.bonusBook?.downloadUrl && (
                   <a
                     href={record.bonusBook.downloadUrl}
-                    onClick={() => setCountdownPaused(true)}
                     className="inline-flex w-full items-center justify-center gap-2 rounded-full border-[1.5px] border-[#191970] bg-white px-6 py-3 text-sm font-extrabold text-[#191970] hover:bg-[#F8FAFC] transition-colors"
                   >
                     <Download size={15} />
@@ -337,7 +288,6 @@ const BookConfirmation = () => {
                     href={record.viewUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={() => setCountdownPaused(true)}
                     className="inline-flex items-center justify-center gap-1.5 pt-1 text-xs font-semibold text-[#191970] hover:underline"
                   >
                     <ExternalLink size={13} />

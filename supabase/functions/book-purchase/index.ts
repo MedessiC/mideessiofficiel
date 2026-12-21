@@ -187,6 +187,8 @@ Deno.serve(async (req) => {
     }
 
     const baseAmount = Math.max(MIN_BOOK_PRICE, Number(book.price) || MIN_BOOK_PRICE);
+    let amount = baseAmount;
+    let appliedPromoCode: string | null = null;
 
     if (promoCode) {
       const reference = generateBookReference();
@@ -298,6 +300,8 @@ Deno.serve(async (req) => {
           cors,
         );
       }
+      amount = promoAmount;
+      appliedPromoCode = promoCode;
     }
 
     let feexConfig;
@@ -352,7 +356,6 @@ Deno.serve(async (req) => {
       );
     }
 
-    const amount = baseAmount;
     const reference = generateBookReference();
     const { firstName, lastName } = splitFullName(fullName);
 
@@ -369,6 +372,7 @@ Deno.serve(async (req) => {
       status: "pending_payment",
       provider: "feexpay",
       provider_network: network,
+      ...(appliedPromoCode ? { promo_code: appliedPromoCode } : {}),
       meta_fbp: metaCtx.fbp,
       meta_fbc: metaCtx.fbc,
       meta_source_url: metaCtx.sourceUrl,
