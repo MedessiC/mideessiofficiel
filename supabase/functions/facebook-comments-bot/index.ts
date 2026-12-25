@@ -167,7 +167,7 @@ ${DEFAULT_MIDEESSI_KNOWLEDGE}${extraBlock}
    - "spam" : pub concurrente, arnaque, lien douteux, hors-sujet promotionnel -> NE PAS répondre (should_reply_public=false, should_reply_private=false).
    - "ignored" : simple emoji isolé sans question, simple mention d'un ami, ou texte incompréhensible -> NE PAS répondre automatiquement.
 3. Si classification vaut "prospect" ou "question" :
-   - public_reply : 2 à 4 phrases courtes, chaleureuses, professionnelles en français, en saluant par le prénom si disponible (${firstName || "Bonjour"}), en répondant directement à la question (Site vitrine dès 125 000 FCFA, E-Commerce dès 150 000 FCFA, projets sur mesure sur devis ; paiement comptant ou échelonné en 3 tranches dès 50 000 FCFA avec l'Offre MIDEESSI ACCÈS) et en donnant le lien https://mideessi.com/acces et/ou WhatsApp +229 90 11 84 43. Maximum 450 caractères, 0 à 1 emoji.
+   - public_reply : 2 à 4 phrases courtes, chaleureuses, professionnelles en français. Si un prénom réel est connu (${firstName ? `prénom : "${firstName}"` : "aucun prénom disponible — salue simplement par « Bonjour » sans jamais écrire « Utilisateur Facebook »"}), utilise-le naturellement, réponds directement à la question (Site vitrine dès 125 000 FCFA, E-Commerce dès 150 000 FCFA, projets sur mesure sur devis ; paiement comptant ou échelonné en 3 tranches dès 50 000 FCFA avec l'Offre MIDEESSI ACCÈS) et donne le lien https://mideessi.com/acces et/ou WhatsApp +229 90 11 84 43. Maximum 450 caractères, 0 à 1 emoji.
    - private_reply : court message privé Messenger chaleureux (2 à 3 phrases) pour poursuivre directement la discussion et demander son type de projet ou lui donner le lien https://mideessi.com/acces/contrat. Maximum 380 caractères.
 4. Si classification vaut "praise" :
    - should_reply_public=true avec un court remerciement chaleureux (1 à 2 phrases), should_reply_private=false.
@@ -184,7 +184,7 @@ ${DEFAULT_MIDEESSI_KNOWLEDGE}${extraBlock}
   "reason": "courte justification en français"
 }`;
 
-  const userMessage = `Auteur du commentaire : ${authorName || "Utilisateur Facebook"}
+  const userMessage = `Auteur du commentaire : ${authorName || "(Non communiqué par Meta — saluer simplement par Bonjour)"}
 Publication commentée : ${postCaption || "(Publication / Publicité MIDEESSI)"}
 Commentaire reçu : "${commentText}"`;
 
@@ -498,6 +498,98 @@ async function processIncomingComment(
   return { action: finalStatus, status: finalStatus, commentId: item.commentId };
 }
 
+async function scanRecentPageComments(
+  supabaseAdmin: SupabaseClient,
+  settings: BotSettings,
+  pageToken: string,
+  geminiKey: string,
+  options: { dryRun: boolean; maxAgeHours: number },
+): Promise<{ ok: true; scanned_posts: number; processed: Array<{ action: string; status: string; commentId: string }> } | { ok: false; error: string }> {
+  const sources: Array<{ edge: string; fields: string; captionField: string }> = [
+    {
+      edge: "published_posts",
+      fields: "id,message,story,comments.limit(20){id,message,from,created_time,comments.limit(5){id,from}}",
+      captionField: "message",
+    },
+    {
+      edge: "video_reels",
+      fields: "id,description,comments.limit(20){id,message,from,created_time,comments.limit(5){id,from}}",
+      captionField: "description",
+    },
+  ];
+
+  const seenComments = new Set<string>();
+  const cutoffMs = Date.now() - options.maxAgeHours * 3600 * 1000;
+  let scannedPosts = 0;
+  let lastError = "";
+  const results: Array<{ action: string; status: string; commentId: string }> = [];
+
+  for (const src of sources) {
+    const graphUrl = `https://graph.facebook.com/${GRAPH_VERSION}/${encodeURIComponent(settings.page_id)}/${src.edge}?fields=${encodeURIComponent(src.fields)}&limit=10&access_token=${encodeURIComponent(pageToken)}`;
+    const resp = await fetch(graphUrl, { signal: AbortSignal.timeout(15000) });
+    const data = (await resp.json().catch(() => ({}))) as Record<string, unknown>;
+    if (!resp.ok) {
+      const errObj = data.error as { message?: string } | undefined;
+      lastError = errObj?.message || `HTTP ${resp.status}`;
+      continue;
+    }
+
+    const posts = (data.data as Array<Record<string, unknown>> | undefined) ?? [];
+    scannedPosts += posts.length;
+
+    for (const post of posts) {
+      const postId = clean(post.id, 120);
+      const postCaption = clean(post[src.captionField] ?? post.story ?? "", 400);
+      const commentsWrap = post.comments as { data?: Array<Record<string, unknown>> } | undefined;
+      const comments = commentsWrap?.data ?? [];
+
+      for (const c of comments) {
+        const cid = clean(c.id, 120);
+        if (!cid || seenComments.has(cid)) continue;
+        seenComments.add(cid);
+
+        // Ignorer les anciens commentaires au-delà de la fenêtre temporelle
+        const createdRaw = typeof c.created_time === "string" ? Date.parse(c.created_time) : NaN;
+        if (!Number.isNaN(createdRaw) && createdRaw < cutoffMs) continue;
+
+        const text = clean(c.message, 1000);
+        const from = c.from as { id?: string; name?: string } | undefined;
+        const authorId = clean(from?.id, 64);
+        const authorName = clean(from?.name, 120);
+
+        // Sauter si déjà répondu par la Page Mideessi sur Facebook
+        const subWrap = c.comments as { data?: Array<{ from?: { id?: string } }> } | undefined;
+        const alreadyAnsweredByPage = (subWrap?.data ?? []).some((sub) => sub.from?.id === settings.page_id);
+        if (alreadyAnsweredByPage) continue;
+
+        const res = await processIncomingComment(
+          supabaseAdmin,
+          settings,
+          pageToken,
+          geminiKey,
+          {
+            commentId: cid,
+            postId,
+            parentId: postId,
+            authorId,
+            authorName,
+            commentText: text,
+            postCaption,
+            rawPayload: c,
+          },
+          options.dryRun,
+        );
+        results.push(res);
+      }
+    }
+  }
+
+  if (scannedPosts === 0 && lastError) {
+    return { ok: false, error: `Graph API : ${lastError}` };
+  }
+  return { ok: true, scanned_posts: scannedPosts, processed: results };
+}
+
 Deno.serve(async (req) => {
   const cors = corsHeaders(req);
   if (req.method === "OPTIONS") {
@@ -543,6 +635,33 @@ Deno.serve(async (req) => {
   const pageToken = (Deno.env.get("FB_PAGE_ACCESS_TOKEN") ?? "").trim();
   const geminiKey = (Deno.env.get("GEMINI_API_KEY") ?? "").trim();
   const appSecret = (Deno.env.get("META_APP_SECRET") ?? "").trim();
+  const cronSecret = (Deno.env.get("FB_CRON_SECRET") ?? "").trim();
+
+  // 1b. Relève automatique planifiée (pg_cron toutes les 3 min, authentifiée par secret interne)
+  if (body.action === "cron_sync_recent") {
+    const provided = (req.headers.get("x-mideessi-cron-secret") ?? "").trim();
+    if (!cronSecret || !provided || !timingSafeEqualStr(provided, cronSecret)) {
+      return jsonResponse({ error: "Accès cron non autorisé." }, 401, cors);
+    }
+    const settings = await getSettings(supabaseAdmin);
+    if (!settings.enabled) {
+      return jsonResponse({ skipped: true, reason: "bot_disabled" }, 200, cors);
+    }
+    if (!pageToken) {
+      return jsonResponse({ skipped: true, reason: "missing_page_token" }, 200, cors);
+    }
+    const maxAgeHours = typeof body.max_age_hours === "number" && body.max_age_hours > 0
+      ? Math.min(body.max_age_hours, 168)
+      : 72;
+    const scan = await scanRecentPageComments(supabaseAdmin, settings, pageToken, geminiKey, {
+      dryRun: body.dry_run === true,
+      maxAgeHours,
+    });
+    if (!scan.ok) {
+      return jsonResponse({ error: scan.error }, 502, cors);
+    }
+    return jsonResponse({ scanned_posts: scan.scanned_posts, processed: scan.processed }, 200, cors);
+  }
 
   // 2. Actions Admin sécurisées (Bearer JWT + profiles.role = 'admin')
   if (typeof body.action === "string" && body.action.startsWith("admin_")) {
@@ -664,76 +783,17 @@ Deno.serve(async (req) => {
         return jsonResponse({ error: "Configurez d’abord le jeton Page Meta (FB_PAGE_ACCESS_TOKEN)." }, 400, cors);
       }
       const dryRun = body.dry_run === true;
-      const fields = "id,message,story,comments.limit(20){id,message,from,created_time,comments.limit(5){id,from}}";
-      const endpoints = ["promotable_posts", "published_posts", "feed"];
-      const postMap = new Map<string, Record<string, unknown>>();
-      let lastError = "";
-
-      for (const edge of endpoints) {
-        const graphUrl = `https://graph.facebook.com/${GRAPH_VERSION}/${encodeURIComponent(settings.page_id)}/${edge}?fields=${encodeURIComponent(fields)}&limit=10&access_token=${encodeURIComponent(pageToken)}`;
-        const resp = await fetch(graphUrl, { signal: AbortSignal.timeout(15000) });
-        const data = (await resp.json().catch(() => ({}))) as Record<string, unknown>;
-        if (!resp.ok) {
-          const errObj = data.error as { message?: string } | undefined;
-          lastError = errObj?.message || `HTTP ${resp.status}`;
-          continue;
-        }
-        const rows = (data.data as Array<Record<string, unknown>> | undefined) ?? [];
-        for (const p of rows) {
-          const pid = clean(p.id, 120);
-          if (pid && !postMap.has(pid)) postMap.set(pid, p);
-        }
-        // promotable_posts inclut déjà les posts publiés + publications sponsorisées
-        if (edge === "promotable_posts" && rows.length > 0) break;
+      const maxAgeHours = typeof body.max_age_hours === "number" && body.max_age_hours > 0
+        ? Math.min(body.max_age_hours, 720)
+        : 168;
+      const scan = await scanRecentPageComments(supabaseAdmin, settings, pageToken, geminiKey, {
+        dryRun,
+        maxAgeHours,
+      });
+      if (!scan.ok) {
+        return jsonResponse({ error: scan.error }, 502, cors);
       }
-
-      if (postMap.size === 0 && lastError) {
-        return jsonResponse({ error: `Graph API : ${lastError}` }, 502, cors);
-      }
-
-      const posts = Array.from(postMap.values());
-      const results: Array<{ action: string; status: string; commentId: string }> = [];
-
-      for (const post of posts) {
-        const postId = clean(post.id, 120);
-        const postCaption = clean(post.message ?? post.story ?? "", 400);
-        const commentsWrap = post.comments as { data?: Array<Record<string, unknown>> } | undefined;
-        const comments = commentsWrap?.data ?? [];
-
-        for (const c of comments) {
-          const cid = clean(c.id, 120);
-          const text = clean(c.message, 1000);
-          const from = c.from as { id?: string; name?: string } | undefined;
-          const authorId = clean(from?.id, 64);
-          const authorName = clean(from?.name, 120);
-
-          // Sauter si déjà répondu par la Page Mideessi sur Facebook
-          const subWrap = c.comments as { data?: Array<{ from?: { id?: string } }> } | undefined;
-          const alreadyAnsweredByPage = (subWrap?.data ?? []).some((sub) => sub.from?.id === settings.page_id);
-          if (alreadyAnsweredByPage) continue;
-
-          const res = await processIncomingComment(
-            supabaseAdmin,
-            settings,
-            pageToken,
-            geminiKey,
-            {
-              commentId: cid,
-              postId,
-              parentId: postId,
-              authorId,
-              authorName,
-              commentText: text,
-              postCaption,
-              rawPayload: c,
-            },
-            dryRun,
-          );
-          results.push(res);
-        }
-      }
-
-      return jsonResponse({ scanned_posts: posts.length, processed: results }, 200, cors);
+      return jsonResponse({ scanned_posts: scan.scanned_posts, processed: scan.processed }, 200, cors);
     }
 
     return jsonResponse({ error: "Action administrateur inconnue." }, 400, cors);
