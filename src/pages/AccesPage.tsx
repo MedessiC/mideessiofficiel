@@ -222,7 +222,7 @@ export default function AccesPage() {
     return 'acces-slot-back';
   };
 
-  const contractHrefHero = `/acces/contrat?pack=${heroPack.slug}&mode=installment`;
+  const contractHrefHero = getRoute.accesContrat();
   const tarifsHref = getRoute.solutionSiteweb();
   const whatsappHref = buildWhatsAppAccesUrl(
     `Bonjour MIDEESSI, je suis intéressé par l'offre ACCÈS (${heroPack.name}). Pouvez-vous m'accompagner ?`,

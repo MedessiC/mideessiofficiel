@@ -187,7 +187,7 @@ function HeroSection({ hasLeadingSpotlight = false }: { hasLeadingSpotlight?: bo
             </div>
 
             <div className="hero-acces-cta-row">
-              <Link to={getRoute.accesContrat('e-commerce', 'installment')} className="m-btn-secondary relative z-20 transition-transform duration-200 hover:scale-105 hover:shadow-xl">
+              <Link to={getRoute.accesContrat()} className="m-btn-secondary relative z-20 transition-transform duration-200 hover:scale-105 hover:shadow-xl">
                 Voir les conditions
                 <ArrowRight size={16} />
               </Link>

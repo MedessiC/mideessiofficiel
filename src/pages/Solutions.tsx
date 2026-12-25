@@ -51,7 +51,7 @@ const siteWebOffers = [
     name: 'Présenter son entreprise & ses services',
     description: 'Site sur-mesure de 5 à 7 pages avec contact WhatsApp.',
     price: 'À partir de 125 000 FCFA',
-    href: getRoute.accesContrat('vitrine', 'installment'),
+    href: getRoute.accesContrat(),
     image: '/site_vitrine_placeholder.webp',
   },
   {
@@ -59,7 +59,7 @@ const siteWebOffers = [
     name: 'Vendre en ligne (local & international)',
     description: 'Boutique en ligne complète avec paiement Mobile Money.',
     price: 'À partir de 150 000 FCFA',
-    href: getRoute.accesContrat('e-commerce', 'installment'),
+    href: getRoute.accesContrat(),
     image: 'https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=1200&q=80',
   },
   {
@@ -67,7 +67,7 @@ const siteWebOffers = [
     name: 'Logiciel & outil de gestion interne',
     description: 'Portail client, tableaux de bord et outils de gestion.',
     price: 'À partir de 250 000 FCFA',
-    href: getRoute.accesContrat('application-web', 'installment'),
+    href: getRoute.accesContrat(),
     image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1200&q=80',
   },
   {
@@ -75,7 +75,7 @@ const siteWebOffers = [
     name: 'Application mobile ou projet spécifique',
     description: 'Plateforme métier sur mesure ou application iOS & Android.',
     price: 'Sur devis',
-    href: getRoute.accesContrat('sur-mesure', 'installment'),
+    href: getRoute.accesContrat(),
     image: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=1200&q=80',
   },
 ];

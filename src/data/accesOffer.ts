@@ -401,6 +401,71 @@ export function buildAccesContractArticles(
   ];
 }
 
+export function buildGeneralAccesContractArticles(): ContractArticle[] {
+  return [
+    {
+      number: 'Article 1',
+      title: 'Objet du contrat et parties engagées',
+      paragraphs: [
+        'Le présent contrat est conclu entre MIDEESSI TECH S.A.R.L. (Capital social : 3 000 000 FCFA, RCCM RB/COT/26 B 43411, IFU 3202688549855, siège social : Îlot 1953, Parcelle O, Zogbo, Cotonou, République du Bénin, représentée par son Gérant Vivotin Medessi COOVI) et le Client identifié lors de la validation de son dossier sur mideessi.com.',
+        'MIDEESSI TECH S.A.R.L. s’engage à concevoir, développer et mettre en ligne la solution web définie au dossier du Client (site vitrine, portfolio, boutique e-commerce, application web ou projet spécifique), dans le délai indicatif confirmé lors du démarrage.',
+        'Le présent engagement constitue une prestation de services numériques à paiement fractionné : il ne constitue en aucun cas un prêt d’argent, un crédit bancaire ni une opération soumise à intérêt.',
+      ],
+    },
+    {
+      number: 'Article 2',
+      title: 'Tarification, variation selon fonctionnalités et échéancier en 3 tranches',
+      paragraphs: [
+        'À titre de référence pour les périmètres standards : Site Vitrine ou Portfolio à partir de 125 000 FCFA (1er versement dès 50 000 FCFA + 2 mensualités dès 37 500 FCFA) ; Site E-Commerce à partir de 150 000 FCFA (3 versements dès 50 000 FCFA) ; Application Web ou Projet spécifique à partir de 250 000 FCFA (1er versement dès 100 000 FCFA + 2 mensualités dès 75 000 FCFA).',
+        'Clause de variation selon fonctionnalités : le montant final et le délai peuvent varier selon les fonctionnalités souhaitées, les intégrations techniques ou le type de site spécifique demandé par le Client.',
+        'Dans tous les cas, MIDEESSI TECH S.A.R.L. confirme par écrit le montant définitif arrêté et le détail des trois (3) tranches avant tout encaissement du premier versement. Aucun paiement n’est exigé et aucune production ne démarre sans l’accord écrit du Client sur ce montant final. Les deux mensualités restantes sont payables tous les trente (30) jours calendaires.',
+        'La configuration initiale et le nom de domaine (.com 1re année) sont inclus ; l’extension .bj ou toute évolution ultérieure hors périmètre validé fait l’objet d’un avenant écrit.',
+      ],
+    },
+    {
+      number: 'Article 3',
+      title: 'Conditions de démarrage et révisions incluses',
+      paragraphs: [
+        'La production ne démarre qu’après réunion effective de quatre éléments : (1) acceptation et signature électronique du présent contrat, (2) transmission d’une copie lisible d’une pièce d’identité en cours de validité (CIP, CNI ou Passeport), (3) accord écrit sur le montant définitif et encaissement du 1er versement, et (4) validation du brief de base (textes, logo ou échange vocal de 15 minutes).',
+        'Un lien privé d’aperçu est transmis avant mise en ligne publique. Deux (2) séries de retouches mineures sont incluses. Le Client dispose de cinq (5) jours ouvrés pour formuler ses retours.',
+      ],
+    },
+    {
+      number: 'Article 4',
+      title: 'Exploitation immédiate et réserve de propriété technique',
+      paragraphs: [
+        'Dès validation de l’aperçu et mise en ligne, le Client exploite publiquement son site web pour son activité commerciale ou professionnelle.',
+        'Jusqu’au règlement intégral du prix convenu, MIDEESSI TECH S.A.R.L. conserve la propriété et l’administration technique exclusive du code source, de l’hébergement, des bases de données serveur et du transfert du nom de domaine.',
+        'Le transfert définitif et intégral de l’ensemble des accès techniques, du code source et du nom de domaine intervient sous cinq (5) jours ouvrés après encaissement confirmé de la dernière mensualité.',
+      ],
+    },
+    {
+      number: 'Article 5',
+      title: 'Retard de paiement, suspension et annulation',
+      paragraphs: [
+        'En cas de retard sur une échéance, MIDEESSI TECH S.A.R.L. adresse une relance écrite (WhatsApp et/ou email). À défaut de régularisation sous sept (7) jours calendaires, l’accès public au site peut être temporairement suspendu jusqu’au règlement.',
+        'Durant cette suspension, l’ensemble des fichiers et données est conservé sans suppression pendant trente (30) jours calendaires. En cas d’annulation à l’initiative du Client après démarrage de la production, les sommes déjà versées restent acquises à MIDEESSI TECH S.A.R.L. au titre du travail réalisé.',
+      ],
+    },
+    {
+      number: 'Article 6',
+      title: 'Protection des données personnelles (Loi n° 2017-20 — APDP Bénin)',
+      paragraphs: [
+        'Les données d’identité et la copie de pièce d’identité (marquée automatiquement du filigrane d’usage exclusif MIDEESSI et stockée dans un coffre privé chiffré à accès restreint) sont traitées uniquement pour l’identification du cocontractant, l’exécution du contrat, la facturation et le suivi des échéances.',
+        'La copie de la pièce d’identité est supprimée définitivement au plus tard six (6) mois après le règlement intégral du contrat. Le Client peut exercer ses droits d’accès, rectification, suppression et opposition auprès de contact@mideessi.com (réponse sous 1 mois) ou saisir l’APDP Bénin (apdp.bj).',
+      ],
+    },
+    {
+      number: 'Article 7',
+      title: 'Preuve électronique, droit applicable et règlement des litiges',
+      paragraphs: [
+        'Conformément au Livre V du Code du Numérique en République du Bénin, l’authentification sur mideessi.com, l’acceptation horodatée, les cases cochées et la signature électronique valent engagement contractuel au même titre qu’une signature manuscrite.',
+        'Le présent contrat est régi par le droit béninois. Tout différend fera l’objet d’une tentative de règlement amiable de quinze (15) jours avant saisine des juridictions compétentes de Cotonou.',
+      ],
+    },
+  ];
+}
+
 export function buildCanonicalContractText(
   pack: AccesPackDefinition,
   mode: AccesPaymentMode,
