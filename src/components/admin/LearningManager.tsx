@@ -52,7 +52,9 @@ export default function LearningManager() {
     setLoading(false);
   };
 
-  useEffect(() => { void loadFormations(); }, []);
+  useEffect(() => {
+    void loadFormations();
+  }, []);
 
   const closeForm = () => {
     setFormOpen(false);
@@ -92,7 +94,12 @@ export default function LearningManager() {
 
     setSaving(true);
     setNotice(null);
-    const payload = { ...draft, title: draft.title.trim(), description: draft.description.trim(), price: Number(draft.price || 0) };
+    const payload = {
+      ...draft,
+      title: draft.title.trim(),
+      description: draft.description.trim(),
+      price: Number(draft.price || 0),
+    };
     const { error } = editing
       ? await supabase.from('formations').update(payload).eq('id', editing.id)
       : await supabase.from('formations').insert(payload);
@@ -104,17 +111,26 @@ export default function LearningManager() {
     }
 
     closeForm();
-    setNotice({ type: 'success', text: editing ? 'Formation mise à jour.' : 'Formation créée. Publiez-la quand elle est prête.' });
+    setNotice({
+      type: 'success',
+      text: editing ? 'Formation mise à jour.' : 'Formation créée. Publiez-la quand elle est prête.',
+    });
     await loadFormations();
   };
 
   const togglePublication = async (formation: Formation) => {
-    const { error } = await supabase.from('formations').update({ is_published: !formation.is_published }).eq('id', formation.id);
+    const { error } = await supabase
+      .from('formations')
+      .update({ is_published: !formation.is_published })
+      .eq('id', formation.id);
     if (error) {
       setNotice({ type: 'error', text: `La publication n’a pas été modifiée : ${error.message}` });
       return;
     }
-    setNotice({ type: 'success', text: formation.is_published ? 'Formation retirée du catalogue public.' : 'Formation publiée sur MIDEESSI Learn.' });
+    setNotice({
+      type: 'success',
+      text: formation.is_published ? 'Formation retirée du catalogue public.' : 'Formation publiée sur MIDEESSI Learn.',
+    });
     await loadFormations();
   };
 
@@ -130,55 +146,116 @@ export default function LearningManager() {
   };
 
   return (
-    <section className="space-y-6">
-      <div className="rounded-2xl border border-white/8 bg-white/5 p-5 sm:p-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <span className="text-[10px] font-black uppercase tracking-[0.3em] text-[var(--brand-gold)]">MIDEESSI Learn</span>
-            <h2 className="mt-1 text-xl font-black text-white">Formations et livres</h2>
-            <p className="mt-1 max-w-2xl text-xs leading-relaxed text-gray-400">Préparez une formation en brouillon, puis publiez-la dans le catalogue. Les livres PDF restent gérés dans leur éditeur dédié.</p>
-          </div>
-          <button onClick={openCreate} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--brand-gold)] px-4 py-2.5 text-xs font-black text-[var(--brand-midnight)] hover:opacity-90">
-            <Plus className="h-4 w-4" /> Nouvelle formation
-          </button>
+    <section className="space-y-8">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1">
+          <h2 className="text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#111111]">
+            Formations et livres
+          </h2>
+          <p className="max-w-2xl text-sm text-[#4B5563]">
+            Préparez vos formations en brouillon puis publiez-les dans le catalogue MIDEESSI Learn.
+          </p>
         </div>
+        <button
+          type="button"
+          onClick={openCreate}
+          className="inline-flex items-center justify-center gap-1.5 self-start sm:self-auto rounded-full bg-[#191970] hover:bg-[#141560] px-4 py-2.5 text-xs sm:text-sm font-medium text-white transition-colors whitespace-nowrap"
+        >
+          <Plus className="h-4 w-4" />
+          <span>Nouvelle formation</span>
+        </button>
       </div>
 
       {notice && (
-        <div className={`rounded-xl border px-4 py-3 text-sm ${notice.type === 'success' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-red-500/30 bg-red-500/10 text-red-300'}`}>
+        <div
+          className={`rounded-xl border px-4 py-3 text-sm ${
+            notice.type === 'success'
+              ? 'border-[#BBF7D0] bg-[#F0FDF4] text-[#15803D]'
+              : 'border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]'
+          }`}
+        >
           {notice.text}
         </div>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
-        <div className="overflow-hidden rounded-2xl border border-white/8 bg-white/5">
-          <div className="flex items-center justify-between border-b border-white/8 p-5">
+      <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
+        <div className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white">
+          <div className="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-4 sm:px-6">
             <div>
-              <h3 className="flex items-center gap-2 text-sm font-black text-white"><GraduationCap className="h-4 w-4 text-[var(--brand-gold)]" /> Formations</h3>
-              <p className="mt-1 text-xs text-gray-400">{formations.length} formation{formations.length > 1 ? 's' : ''} enregistrée{formations.length > 1 ? 's' : ''}</p>
+              <h3 className="flex items-center gap-2 text-base font-semibold text-[#111111]">
+                <GraduationCap className="h-4 w-4 text-[#191970]" />
+                <span>Formations</span>
+              </h3>
+              <p className="mt-0.5 text-xs text-[#6B7280]">
+                {formations.length} formation{formations.length > 1 ? 's' : ''} enregistrée
+                {formations.length > 1 ? 's' : ''}
+              </p>
             </div>
-            <Link to="/apprendre" target="_blank" className="text-xs font-bold text-[var(--brand-gold)] hover:underline">Voir le catalogue</Link>
+            <Link to="/apprendre" target="_blank" className="text-xs font-medium text-[#191970] hover:underline">
+              Voir le catalogue
+            </Link>
           </div>
+
           {loading ? (
-            <div className="flex justify-center p-12"><Loader2 className="h-6 w-6 animate-spin text-[var(--brand-gold)]" /></div>
+            <div className="flex justify-center p-12">
+              <Loader2 className="h-6 w-6 animate-spin text-[#191970]" />
+            </div>
           ) : formations.length === 0 ? (
-            <div className="p-10 text-center"><GraduationCap className="mx-auto h-10 w-10 text-gray-600" /><p className="mt-3 text-sm font-semibold text-gray-400">Aucune formation pour le moment.</p></div>
+            <div className="p-10 text-center space-y-2">
+              <GraduationCap className="mx-auto h-9 w-9 text-[#9CA3AF]" />
+              <p className="text-sm font-medium text-[#111111]">Aucune formation pour le moment</p>
+            </div>
           ) : (
-            <div className="divide-y divide-white/8">
+            <div className="divide-y divide-[#E5E7EB]">
               {formations.map((formation) => (
-                <article key={formation.id} className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="min-w-0">
-                    <div className="mb-2 flex flex-wrap items-center gap-2">
-                      <span className={`rounded px-2 py-0.5 text-[10px] font-black ${formation.is_published ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}`}>{formation.is_published ? 'Publié' : 'Brouillon'}</span>
-                      <span className="text-[10px] text-gray-500">{formation.category || 'Sans catégorie'} · {formation.level || 'Tous niveaux'}</span>
+                <article
+                  key={formation.id}
+                  className="flex flex-col gap-4 px-5 py-4 sm:px-6 sm:flex-row sm:items-center sm:justify-between hover:bg-[#FAFAFA] transition-colors"
+                >
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span
+                        className={`font-medium ${
+                          formation.is_published ? 'text-[#15803D]' : 'text-[#B45309]'
+                        }`}
+                      >
+                        {formation.is_published ? 'Publié' : 'Brouillon'}
+                      </span>
+                      <span className="text-[#D1D5DB]">/</span>
+                      <span className="text-[#6B7280]">
+                        {formation.category || 'Sans catégorie'} — {formation.level || 'Tous niveaux'}
+                      </span>
                     </div>
-                    <h4 className="truncate text-sm font-black text-white">{formation.title}</h4>
-                    <p className="mt-1 line-clamp-1 text-xs text-gray-400">{formation.duration || 'Durée à préciser'} · {formatPrice(formation.price)}</p>
+                    <h4 className="truncate text-sm font-semibold text-[#111111]">{formation.title}</h4>
+                    <p className="line-clamp-1 text-xs text-[#6B7280]">
+                      {formation.duration || 'Durée à préciser'} — {formatPrice(formation.price)}
+                    </p>
                   </div>
-                  <div className="flex shrink-0 items-center gap-2">
-                    <button onClick={() => void togglePublication(formation)} title={formation.is_published ? 'Dépublier' : 'Publier'} className="rounded-lg bg-white/8 p-2 text-gray-300 hover:bg-white/15">{formation.is_published ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>
-                    <button onClick={() => openEdit(formation)} title="Modifier" className="rounded-lg bg-white/8 p-2 text-gray-300 hover:bg-white/15"><Pencil className="h-4 w-4" /></button>
-                    <button onClick={() => void deleteFormation(formation)} title="Supprimer" className="rounded-lg bg-red-500/10 p-2 text-red-300 hover:bg-red-500/20"><Trash2 className="h-4 w-4" /></button>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => void togglePublication(formation)}
+                      title={formation.is_published ? 'Dépublier' : 'Publier'}
+                      className="rounded-lg border border-[#E5E7EB] bg-white p-2 text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#111111] transition-colors"
+                    >
+                      {formation.is_published ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openEdit(formation)}
+                      title="Modifier"
+                      className="rounded-lg border border-[#E5E7EB] bg-white p-2 text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#191970] transition-colors"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void deleteFormation(formation)}
+                      title="Supprimer"
+                      className="rounded-lg border border-[#E5E7EB] bg-white p-2 text-[#6B7280] hover:bg-[#FEF2F2] hover:border-[#FECACA] hover:text-[#B91C1C] transition-colors"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
                   </div>
                 </article>
               ))}
@@ -186,35 +263,140 @@ export default function LearningManager() {
           )}
         </div>
 
-        <aside className="rounded-2xl border border-white/8 bg-white/5 p-5">
-          <BookOpen className="h-7 w-7 text-[var(--brand-gold)]" />
-          <h3 className="mt-4 text-base font-black text-white">Livres PDF</h3>
-          <p className="mt-2 text-xs leading-relaxed text-gray-400">La publication des livres, des couvertures, des fichiers PDF et des quiz est déjà disponible dans l’éditeur de bibliothèque.</p>
-          <Link to="/admin/pdfs" className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/8 px-4 py-2.5 text-xs font-black text-white hover:bg-white/15">
-            <Edit3 className="h-4 w-4" /> Publier un livre
+        <aside className="rounded-2xl border border-[#E5E7EB] bg-white p-6 self-start">
+          <BookOpen className="h-6 w-6 text-[#191970]" />
+          <h3 className="mt-4 text-base font-semibold text-[#111111]">Livres PDF</h3>
+          <p className="mt-1.5 text-sm leading-relaxed text-[#4B5563]">
+            Gérez vos livres, couvertures, fichiers PDF et quiz dans l’éditeur de bibliothèque dédié.
+          </p>
+          <Link
+            to="/admin/pdfs"
+            className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#191970] text-[#191970] hover:bg-[#F3F4F6] px-4 py-2.5 text-sm font-medium transition-colors"
+          >
+            <Edit3 className="h-4 w-4" />
+            <span>Ouvrir l’éditeur PDF</span>
           </Link>
         </aside>
       </div>
 
       {formOpen && (
-        <div className="fixed inset-0 z-[100] overflow-y-auto bg-slate-950/80 p-4 backdrop-blur-sm">
-          <div className="mx-auto my-8 max-w-2xl rounded-2xl border border-white/10 bg-[#151924] shadow-2xl">
-            <div className="flex items-center justify-between border-b border-white/8 p-5">
-              <div><h3 className="font-black text-white">{editing ? 'Modifier la formation' : 'Nouvelle formation'}</h3><p className="mt-1 text-xs text-gray-400">Les champs marqués sont affichés dans MIDEESSI Learn.</p></div>
-              <button onClick={closeForm} className="rounded-lg p-2 text-gray-400 hover:bg-white/10 hover:text-white"><X className="h-5 w-5" /></button>
-            </div>
-            <form onSubmit={(event) => void saveFormation(event)} className="space-y-5 p-5">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <label className="sm:col-span-2 text-xs font-bold text-gray-300">Titre *<input required value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} className="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none focus:border-[var(--brand-gold)]" /></label>
-                <label className="sm:col-span-2 text-xs font-bold text-gray-300">Description *<textarea required rows={4} value={draft.description || ''} onChange={(event) => setDraft({ ...draft, description: event.target.value })} className="mt-1.5 w-full resize-y rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none focus:border-[var(--brand-gold)]" /></label>
-                <label className="text-xs font-bold text-gray-300">Catégorie<input value={draft.category || ''} onChange={(event) => setDraft({ ...draft, category: event.target.value })} placeholder="Ex. Développement web" className="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none focus:border-[var(--brand-gold)]" /></label>
-                <label className="text-xs font-bold text-gray-300">Niveau<select value={draft.level || 'Débutant'} onChange={(event) => setDraft({ ...draft, level: event.target.value })} className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#151924] px-3 py-2.5 text-sm text-white outline-none focus:border-[var(--brand-gold)]"><option>Débutant</option><option>Intermédiaire</option><option>Avancé</option></select></label>
-                <label className="text-xs font-bold text-gray-300">Durée<input value={draft.duration || ''} onChange={(event) => setDraft({ ...draft, duration: event.target.value })} placeholder="Ex. 6 heures" className="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none focus:border-[var(--brand-gold)]" /></label>
-                <label className="text-xs font-bold text-gray-300">Prix (FCFA)<input min="0" type="number" value={draft.price ?? 0} onChange={(event) => setDraft({ ...draft, price: Number(event.target.value) })} className="mt-1.5 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none focus:border-[var(--brand-gold)]" /></label>
+        <div className="fixed inset-0 z-[100] overflow-y-auto bg-black/40 p-4 backdrop-blur-sm">
+          <div className="mx-auto my-8 max-w-2xl rounded-2xl border border-[#E5E7EB] bg-white shadow-xl">
+            <div className="flex items-center justify-between border-b border-[#E5E7EB] p-6">
+              <div>
+                <h3 className="text-lg font-semibold text-[#111111]">
+                  {editing ? 'Modifier la formation' : 'Nouvelle formation'}
+                </h3>
+                <p className="mt-0.5 text-xs text-[#6B7280]">
+                  Ces informations s’affichent dans le catalogue MIDEESSI Learn.
+                </p>
               </div>
-              <CloudinaryUploader label="Image de couverture" value={draft.cover || ''} onChange={(cover) => setDraft({ ...draft, cover })} folder="mideessi/formations" accept="image/*" />
-              <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-3 text-sm font-bold text-white"><input type="checkbox" checked={draft.is_published} onChange={(event) => setDraft({ ...draft, is_published: event.target.checked })} className="h-4 w-4 accent-[var(--brand-gold)]" /> Publier dès l’enregistrement</label>
-              <div className="flex justify-end gap-3 border-t border-white/8 pt-5"><button type="button" onClick={closeForm} className="rounded-xl px-4 py-2.5 text-xs font-bold text-gray-300 hover:bg-white/10">Annuler</button><button disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-[var(--brand-gold)] px-4 py-2.5 text-xs font-black text-[var(--brand-midnight)] disabled:opacity-60">{saving && <Loader2 className="h-4 w-4 animate-spin" />}{editing ? 'Enregistrer' : 'Créer la formation'}</button></div>
+              <button
+                type="button"
+                onClick={closeForm}
+                className="rounded-full p-2 text-[#6B7280] hover:bg-[#F3F4F6] hover:text-[#111111]"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <form onSubmit={(event) => void saveFormation(event)} className="space-y-5 p-6">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="sm:col-span-2 text-xs font-medium text-[#111111]">
+                  Titre *
+                  <input
+                    required
+                    value={draft.title}
+                    onChange={(event) => setDraft({ ...draft, title: event.target.value })}
+                    className="mt-1.5 w-full rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#111111] outline-none focus:bg-white focus:border-[#191970]"
+                  />
+                </label>
+                <label className="sm:col-span-2 text-xs font-medium text-[#111111]">
+                  Description *
+                  <textarea
+                    required
+                    rows={4}
+                    value={draft.description || ''}
+                    onChange={(event) => setDraft({ ...draft, description: event.target.value })}
+                    className="mt-1.5 w-full resize-y rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#111111] outline-none focus:bg-white focus:border-[#191970]"
+                  />
+                </label>
+                <label className="text-xs font-medium text-[#111111]">
+                  Catégorie
+                  <input
+                    value={draft.category || ''}
+                    onChange={(event) => setDraft({ ...draft, category: event.target.value })}
+                    placeholder="Ex. Développement web"
+                    className="mt-1.5 w-full rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#111111] outline-none focus:bg-white focus:border-[#191970]"
+                  />
+                </label>
+                <label className="text-xs font-medium text-[#111111]">
+                  Niveau
+                  <select
+                    value={draft.level || 'Débutant'}
+                    onChange={(event) => setDraft({ ...draft, level: event.target.value })}
+                    className="mt-1.5 w-full rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#111111] outline-none focus:bg-white focus:border-[#191970]"
+                  >
+                    <option>Débutant</option>
+                    <option>Intermédiaire</option>
+                    <option>Avancé</option>
+                  </select>
+                </label>
+                <label className="text-xs font-medium text-[#111111]">
+                  Durée
+                  <input
+                    value={draft.duration || ''}
+                    onChange={(event) => setDraft({ ...draft, duration: event.target.value })}
+                    placeholder="Ex. 6 heures"
+                    className="mt-1.5 w-full rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#111111] outline-none focus:bg-white focus:border-[#191970]"
+                  />
+                </label>
+                <label className="text-xs font-medium text-[#111111]">
+                  Prix (FCFA)
+                  <input
+                    min="0"
+                    type="number"
+                    value={draft.price ?? 0}
+                    onChange={(event) => setDraft({ ...draft, price: Number(event.target.value) })}
+                    className="mt-1.5 w-full rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#111111] outline-none focus:bg-white focus:border-[#191970]"
+                  />
+                </label>
+              </div>
+
+              <CloudinaryUploader
+                label="Image de couverture"
+                value={draft.cover || ''}
+                onChange={(cover) => setDraft({ ...draft, cover })}
+                folder="mideessi/formations"
+                accept="image/*"
+              />
+
+              <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-[#E5E7EB] bg-[#FAFAFA] p-3.5 text-sm font-medium text-[#111111]">
+                <input
+                  type="checkbox"
+                  checked={draft.is_published}
+                  onChange={(event) => setDraft({ ...draft, is_published: event.target.checked })}
+                  className="h-4 w-4 accent-[#191970]"
+                />
+                <span>Publier dès l’enregistrement</span>
+              </label>
+
+              <div className="flex justify-end gap-2.5 border-t border-[#E5E7EB] pt-5">
+                <button
+                  type="button"
+                  onClick={closeForm}
+                  className="rounded-full border border-[#E5E7EB] bg-white hover:bg-[#F3F4F6] px-4 py-2 text-xs sm:text-sm font-medium text-[#111111]"
+                >
+                  Annuler
+                </button>
+                <button
+                  disabled={saving}
+                  className="inline-flex items-center gap-2 rounded-full bg-[#191970] hover:bg-[#141560] px-5 py-2 text-xs sm:text-sm font-medium text-white disabled:opacity-60"
+                >
+                  {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+                  <span>{editing ? 'Enregistrer' : 'Créer la formation'}</span>
+                </button>
+              </div>
             </form>
           </div>
         </div>

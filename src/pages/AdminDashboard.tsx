@@ -1,6 +1,16 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { Plus, CreditCard as Edit, Trash2, Eye, LogOut, TrendingUp, FileText, Bell, PenTool, Tag, Film, Users, Sparkles, HelpCircle, BookOpen } from 'lucide-react';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import {
+  Plus,
+  Edit3,
+  Trash2,
+  Eye,
+  EyeOff,
+  LogOut,
+  FileText,
+  ExternalLink,
+  BookOpen,
+} from 'lucide-react';
 import PageLoader from '../components/PageLoader';
 import { supabase, BlogPost } from '../lib/supabase';
 import HeroManager from '../components/admin/HeroManager';
@@ -15,11 +25,44 @@ import LearningManager from '../components/admin/LearningManager';
 import AdminAccesDossiers from '../components/admin/AdminAccesDossiers';
 import AdminFacebookBot from '../components/admin/AdminFacebookBot';
 
-type TabType = 'blog' | 'acces' | 'facebook' | 'learn' | 'hero' | 'slides' | 'popups' | 'promo' | 'clients' | 'quotes' | 'ateliers' | 'content';
+type TabType =
+  | 'blog'
+  | 'acces'
+  | 'facebook'
+  | 'clients'
+  | 'quotes'
+  | 'learn'
+  | 'ateliers'
+  | 'content'
+  | 'hero'
+  | 'slides'
+  | 'popups'
+  | 'promo';
+
+const NAV_TABS: Array<{ id: TabType; label: string }> = [
+  { id: 'blog', label: 'Blog' },
+  { id: 'acces', label: 'ACCÈS' },
+  { id: 'facebook', label: 'Facebook IA' },
+  { id: 'clients', label: 'Clients' },
+  { id: 'quotes', label: 'Devis' },
+  { id: 'learn', label: 'Apprendre' },
+  { id: 'ateliers', label: 'Ateliers' },
+  { id: 'content', label: 'Contenus' },
+  { id: 'hero', label: 'Hero' },
+  { id: 'slides', label: 'Slides' },
+  { id: 'popups', label: 'Popups' },
+  { id: 'promo', label: 'Promo' },
+];
+
+const VALID_TABS = new Set<TabType>(NAV_TABS.map((t) => t.id));
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<TabType>('blog');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialTab = searchParams.get('tab') as TabType | null;
+  const [activeTab, setActiveTab] = useState<TabType>(
+    initialTab && VALID_TABS.has(initialTab) ? initialTab : 'blog',
+  );
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [authLoading, setAuthLoading] = useState(true);
   const [postsLoading, setPostsLoading] = useState(true);
@@ -33,9 +76,22 @@ const AdminDashboard = () => {
     fetchPosts(true);
   }, []);
 
+  const handleTabChange = (tab: TabType) => {
+    setActiveTab(tab);
+    const next = new URLSearchParams(searchParams);
+    if (tab === 'blog') next.delete('tab');
+    else next.set('tab', tab);
+    setSearchParams(next, { replace: true });
+  };
+
   const checkAuth = async () => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { navigate('/admin/login'); return; }
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      navigate('/admin/login');
+      return;
+    }
 
     const { data: profile } = await supabase
       .from('profiles')
@@ -51,7 +107,6 @@ const AdminDashboard = () => {
     setAuthLoading(false);
   };
 
-
   const fetchPosts = async (reset = false) => {
     setPostsLoading(true);
     const currentPage = reset ? 0 : page;
@@ -65,18 +120,21 @@ const AdminDashboard = () => {
       .range(start, end);
 
     if (!error) {
-      if (data && data.length > 0) {
-        setPosts((prev) => (reset ? data : [...prev, ...data]));
-        const totalCount = typeof count === 'number' ? count : (reset ? data.length : posts.length + data.length);
-        const combined = reset ? data : [...posts, ...data];
+      const fetched = (data ?? []) as BlogPost[];
+      if (fetched.length > 0) {
+        setPosts((prev) => (reset ? fetched : [...prev, ...fetched]));
+        const totalCount =
+          typeof count === 'number' ? count : reset ? fetched.length : posts.length + fetched.length;
+        const combined: BlogPost[] = reset ? fetched : [...posts, ...fetched];
         setStats({
           total: totalCount,
-          published: combined.filter((post) => post.is_published).length,
-          draft: combined.filter((post) => !post.is_published).length,
-          views: combined.reduce((sum, post) => sum + (post.views || 0), 0),
+          published: combined.filter((post: BlogPost) => post.is_published).length,
+          draft: combined.filter((post: BlogPost) => !post.is_published).length,
+          views: combined.reduce((sum: number, post: BlogPost) => sum + (post.views || 0), 0),
         });
-        setHasMore(data.length === pageSize && (typeof count !== 'number' || start + data.length < count));
-        if (reset) setPage(1); else setPage((p) => p + 1);
+        setHasMore(fetched.length === pageSize && (typeof count !== 'number' || start + fetched.length < count));
+        if (reset) setPage(1);
+        else setPage((p) => p + 1);
       } else {
         if (reset) {
           setPosts([]);
@@ -89,9 +147,11 @@ const AdminDashboard = () => {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Êtes-vous sûr de vouloir supprimer cet article ?')) return;
+    if (!confirm('Supprimer définitivement cet article ?')) return;
     const { error } = await supabase.from('blog_posts').delete().eq('id', id);
-    if (!error) { fetchPosts(true); }
+    if (!error) {
+      fetchPosts(true);
+    }
   };
 
   const handleLogout = async () => {
@@ -100,8 +160,13 @@ const AdminDashboard = () => {
   };
 
   const togglePublish = async (post: BlogPost) => {
-    const { error } = await supabase.from('blog_posts').update({ is_published: !post.is_published }).eq('id', post.id);
-    if (!error) { fetchPosts(true); }
+    const { error } = await supabase
+      .from('blog_posts')
+      .update({ is_published: !post.is_published })
+      .eq('id', post.id);
+    if (!error) {
+      fetchPosts(true);
+    }
   };
 
   if (authLoading || postsLoading) {
@@ -109,165 +174,252 @@ const AdminDashboard = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#0f1117] text-white pb-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        
-        {/* Header */}
-        <header className="rounded-2xl border border-white/8 bg-white/5 p-6 backdrop-blur-md">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="space-y-1">
-              <span className="text-[10px] uppercase tracking-[0.35em] text-[var(--brand-gold)] font-black">Espace d'administration</span>
-              <h1 className="text-2xl font-black text-white">Tableau de bord</h1>
-              <p className="text-xs text-gray-400 leading-relaxed max-w-xl">
-                Gérez vos articles de blog, vos publications de PDF, vos clients et vos devis depuis une interface premium et cohérente.
+    <div className="min-h-screen bg-[#FAFAFA] text-[#111111] pb-20">
+      {/* Top Bar alignée sur la Navbar MIDEESSI */}
+      <header className="sticky top-0 z-40 bg-[#FAFAFA]/95 backdrop-blur-sm border-b border-[#E5E7EB]">
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <Link to="/" className="flex items-center shrink-0" aria-label="MIDEESSI — Accueil">
+              <img
+                src="/mideessi-light.webp"
+                alt="MIDEESSI"
+                className="h-7 sm:h-8 w-auto object-contain"
+              />
+            </Link>
+            <span className="h-5 w-px bg-[#E5E7EB] shrink-0" aria-hidden="true" />
+            <span className="text-sm font-medium text-[#4B5563] truncate">Administration</span>
+          </div>
+
+          <div className="flex flex-nowrap items-center gap-2 sm:gap-3 shrink-0">
+            <Link
+              to="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#4B5563] hover:text-[#191970] px-2.5 py-2 rounded-full transition-colors whitespace-nowrap"
+            >
+              <span className="hidden sm:inline">Voir le site</span>
+              <ExternalLink className="w-4 h-4" />
+            </Link>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-white hover:bg-[#F3F4F6] text-[#111111] px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
+            >
+              <LogOut className="w-3.5 h-3.5 text-[#4B5563]" />
+              <span>Déconnexion</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* En-tête éditorial & navigation */}
+      <div className="bg-white border-b border-[#E5E7EB]">
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12 pt-8">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between pb-7">
+            <div className="space-y-1.5">
+              <h1 className="text-[26px] sm:text-[34px] font-bold tracking-[-0.025em] leading-[1.12] text-[#111111]">
+                Tableau de bord
+              </h1>
+              <p className="text-sm text-[#4B5563] max-w-xl leading-relaxed">
+                Articles, dossiers MIDEESSI ACCÈS, réponses Facebook IA, clients, devis et formations.
               </p>
             </div>
-            <div className="flex items-center gap-2">
+
+            <div className="flex flex-nowrap items-center gap-2.5 shrink-0">
               <Link
                 to="/admin/pdfs"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--brand-gold)] text-[var(--brand-midnight)] font-black px-4 py-2.5 text-xs hover:opacity-90 transition-opacity"
+                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#191970] text-[#191970] bg-white hover:bg-[#F3F4F6] px-4 py-2.5 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
               >
-                <PenTool className="w-3.5 h-3.5" />
-                Gérer les PDFs
+                <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                <span>Livres PDF</span>
               </Link>
-              <button
-                onClick={handleLogout}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/10 border border-white/20 text-white px-4 py-2.5 text-xs hover:bg-white/15 transition-all"
+              <Link
+                to="/admin/post/new"
+                className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#191970] hover:bg-[#141560] text-white px-4 py-2.5 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
               >
-                <LogOut className="w-3.5 h-3.5" />
-                Déconnexion
-              </button>
+                <Plus className="w-3.5 h-3.5 shrink-0" />
+                <span>Nouvel article</span>
+              </Link>
             </div>
           </div>
-        </header>
 
-        {/* Navigation Tabs */}
-        <nav className="flex flex-wrap gap-2 pb-2">
-          {[
-            { id: 'blog', label: 'Blog', icon: <FileText className="w-4 h-4" /> },
-            { id: 'acces', label: 'ACCÈS', icon: <Sparkles className="w-4 h-4" /> },
-            { id: 'facebook', label: 'Facebook IA', icon: <Bell className="w-4 h-4" /> },
-            { id: 'learn', label: 'Apprendre', icon: <BookOpen className="w-4 h-4" /> },
-            { id: 'clients', label: 'Clients', icon: <Users className="w-4 h-4" /> },
-            { id: 'quotes', label: 'Devis', icon: <FileText className="w-4 h-4" /> },
-            { id: 'hero', label: 'Hero', icon: <PenTool className="w-4 h-4" /> },
-            { id: 'slides', label: 'Slides', icon: <Film className="w-4 h-4" /> },
-            { id: 'popups', label: 'Popups', icon: <Bell className="w-4 h-4" /> },
-            { id: 'promo', label: 'Promo', icon: <Tag className="w-4 h-4" /> },
-            { id: 'ateliers', label: 'Ateliers', icon: <Users className="w-4 h-4" /> },
-            { id: 'content', label: 'Contenus', icon: <Sparkles className="w-4 h-4" /> },
-          ].map((item) => (
-            <button
-              key={item.id}
-              onClick={() => setActiveTab(item.id as TabType)}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-all ${
-                activeTab === item.id
-                  ? 'bg-[var(--brand-gold)] text-[var(--brand-midnight)] shadow-md'
-                  : 'bg-white/5 text-gray-400 hover:text-white hover:bg-white/10'
-              }`}
-            >
-              {item.icon}
-              <span>{item.label}</span>
-            </button>
-          ))}
-        </nav>
+          {/* Rail d'onglets éditorial MIDEESSI */}
+          <nav
+            aria-label="Sections d'administration"
+            className="flex items-center gap-6 overflow-x-auto scrollbar-hide -mb-px"
+          >
+            {NAV_TABS.map((item) => {
+              const active = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleTabChange(item.id)}
+                  className={`pb-3.5 pt-1 text-sm whitespace-nowrap border-b-2 transition-colors ${
+                    active
+                      ? 'border-[#191970] text-[#191970] font-semibold'
+                      : 'border-transparent text-[#6B7280] hover:text-[#111111] font-medium'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+      </div>
 
-        {/* Tab Contents */}
+      {/* Espace de travail principal */}
+      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12 pt-8">
         {activeTab === 'blog' && (
-          <div className="space-y-6">
-            {/* Stats */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="space-y-8">
+            {/* Bandeau chiffré unifié */}
+            <div className="bg-white border border-[#E5E7EB] rounded-2xl grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E5E7EB]">
               {[
-                { label: 'Total articles', value: stats.total, color: 'text-blue-400', icon: FileText },
-                { label: 'Publiés', value: stats.published, color: 'text-emerald-400', icon: CheckCircle2 },
-                { label: 'Brouillons', value: stats.draft, color: 'text-amber-400', icon: HelpCircle },
-                { label: 'Vues totales', value: stats.views, color: 'text-purple-400', icon: TrendingUp },
-              ].map((s) => (
-                <div key={s.label} className="bg-white/5 border border-white/8 rounded-2xl p-4 flex items-center justify-between">
-                  <div>
-                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{s.label}</p>
-                    <p className="text-xl font-black text-white mt-1">{s.value}</p>
-                  </div>
-                  {s.icon && <s.icon className={`w-6 h-6 ${s.color} opacity-40`} />}
+                { label: 'Articles au total', value: stats.total },
+                { label: 'Publiés en ligne', value: stats.published },
+                { label: 'Brouillons', value: stats.draft },
+                { label: 'Lectures cumulées', value: stats.views },
+              ].map((metric) => (
+                <div key={metric.label} className="px-5 py-5 sm:px-6">
+                  <p className="text-xs font-medium text-[#6B7280]">{metric.label}</p>
+                  <p className="mt-1.5 text-2xl sm:text-[28px] font-bold tracking-[-0.02em] text-[#111111] tabular-nums">
+                    {new Intl.NumberFormat('fr-FR').format(metric.value)}
+                  </p>
                 </div>
               ))}
             </div>
 
-            {/* Articles List */}
-            <div className="bg-white/5 border border-white/8 rounded-2xl overflow-hidden">
-              <div className="p-4 sm:p-5 border-b border-white/8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            {/* Liste des articles */}
+            <section className="bg-white border border-[#E5E7EB] rounded-2xl overflow-hidden">
+              <div className="px-5 py-5 sm:px-6 border-b border-[#E5E7EB] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                  <h2 className="font-black text-white text-base">Articles du blog</h2>
-                  <p className="text-xs text-gray-400 mt-0.5">Créez, modifiez ou supprimez vos publications.</p>
+                  <h2 className="text-lg font-semibold tracking-[-0.015em] text-[#111111]">
+                    Articles du blog
+                  </h2>
+                  <p className="text-xs sm:text-sm text-[#6B7280] mt-0.5">
+                    Publiez, modifiez ou retirez vos articles directement depuis cette liste.
+                  </p>
                 </div>
-                <div className="flex gap-2">
-                  <Link
-                    to="/admin/post/new"
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--brand-gold)] text-[var(--brand-midnight)] px-4 py-2.5 font-black text-xs hover:opacity-90 transition-opacity"
-                  >
-                    <Plus className="w-3.5 h-3.5" /> Nouvel article
-                  </Link>
+                <div className="flex flex-nowrap items-center gap-2">
                   <Link
                     to="/admin/solutions"
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white/10 text-white border border-white/15 px-4 py-2.5 font-bold text-xs hover:bg-white/15 transition-colors"
+                    className="inline-flex items-center justify-center rounded-full border border-[#E5E7EB] bg-white hover:bg-[#F3F4F6] text-[#111111] px-4 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
                   >
-                    <Sparkles className="w-3.5 h-3.5" /> Solutions
+                    Gérer les solutions
+                  </Link>
+                  <Link
+                    to="/admin/post/new"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#191970] hover:bg-[#141560] text-white px-4 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
+                  >
+                    <Plus className="w-3.5 h-3.5 shrink-0" />
+                    <span>Écrire</span>
                   </Link>
                 </div>
               </div>
 
               {posts.length === 0 ? (
                 <div className="p-12 text-center space-y-3">
-                  <FileText className="w-12 h-12 text-gray-600 mx-auto" />
-                  <p className="text-sm font-semibold text-gray-400">Aucun article disponible</p>
+                  <FileText className="w-9 h-9 text-[#9CA3AF] mx-auto" />
+                  <p className="text-sm font-medium text-[#111111]">Aucun article enregistré</p>
+                  <p className="text-xs text-[#6B7280]">
+                    Créez votre premier article pour alimenter la section Articles de MIDEESSI.
+                  </p>
                 </div>
               ) : (
-                <div className="divide-y divide-white/8">
-                  {posts.map((post) => (
-                    <article key={post.id} className="p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 hover:bg-white/2 transition-colors">
-                      <div className="min-w-0 flex-1 space-y-1.5">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="px-2 py-0.5 bg-white/5 border border-white/10 rounded text-[9px] font-bold text-gray-300">
-                            {post.category || 'Général'}
-                          </span>
-                          <span className={`px-2 py-0.5 rounded text-[9px] font-bold ${post.is_published ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-amber-500/10 text-amber-400 border border-amber-500/20'}`}>
-                            {post.is_published ? 'Publié' : 'Brouillon'}
-                          </span>
-                          <span className="text-[10px] text-gray-500">{new Date(post.created_at).toLocaleDateString('fr-FR')}</span>
+                <>
+                  <div className="divide-y divide-[#E5E7EB]">
+                    {posts.map((post) => (
+                      <article
+                        key={post.id}
+                        className="px-5 py-4 sm:px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 hover:bg-[#FAFAFA] transition-colors"
+                      >
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex items-center gap-2.5 flex-wrap text-xs">
+                            <span
+                              className={`inline-flex items-center gap-1.5 font-medium ${
+                                post.is_published ? 'text-[#15803D]' : 'text-[#B45309]'
+                              }`}
+                            >
+                              <span
+                                className={`w-1.5 h-1.5 rounded-full ${
+                                  post.is_published ? 'bg-[#15803D]' : 'bg-[#D97706]'
+                                }`}
+                              />
+                              {post.is_published ? 'Publié' : 'Brouillon'}
+                            </span>
+                            <span className="text-[#D1D5DB]">/</span>
+                            <span className="text-[#4B5563] font-medium">
+                              {post.category || 'Général'}
+                            </span>
+                            <span className="text-[#D1D5DB]">/</span>
+                            <span className="text-[#6B7280]">
+                              {new Date(post.created_at).toLocaleDateString('fr-FR')}
+                            </span>
+                          </div>
+                          <h3 className="font-semibold text-sm sm:text-[15px] text-[#111111] line-clamp-1">
+                            {post.title}
+                          </h3>
+                          <p className="text-xs sm:text-sm text-[#6B7280] line-clamp-1">
+                            {post.excerpt || 'Aucun résumé renseigné.'}
+                          </p>
                         </div>
-                        <h3 className="font-black text-sm text-white line-clamp-1">{post.title}</h3>
-                        <p className="text-xs text-gray-400 line-clamp-1">{post.excerpt || 'Aucun résumé.'}</p>
-                      </div>
 
-                      <div className="flex items-center gap-2 sm:self-center">
-                        <Link
-                          to={`/article/${post.slug}`}
-                          target="_blank"
-                          className="p-2 bg-white/5 hover:bg-white/10 rounded-lg text-xs font-semibold text-gray-300 transition-colors"
-                          title="Voir l'article"
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                        </Link>
-                        <Link
-                          to={`/admin/post/${post.id}`}
-                          className="p-2 bg-white/5 hover:bg-white/10 rounded-lg text-xs font-semibold text-gray-300 transition-colors"
-                          title="Modifier"
-                        >
-                          <Edit className="w-3.5 h-3.5" />
-                        </Link>
-                        <button
-                          onClick={() => handleDelete(post.id)}
-                          className="p-2 bg-red-500/10 hover:bg-red-500/20 rounded-lg text-xs font-semibold text-red-400 transition-colors"
-                          title="Supprimer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </article>
-                  ))}
-                </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => togglePublish(post)}
+                            className="p-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F3F4F6] text-[#4B5563] hover:text-[#111111] transition-colors"
+                            title={post.is_published ? 'Passer en brouillon' : 'Publier'}
+                          >
+                            {post.is_published ? (
+                              <EyeOff className="w-4 h-4" />
+                            ) : (
+                              <Eye className="w-4 h-4" />
+                            )}
+                          </button>
+                          <Link
+                            to={`/article/${post.slug}`}
+                            target="_blank"
+                            className="p-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F3F4F6] text-[#4B5563] hover:text-[#191970] transition-colors"
+                            title="Ouvrir l'article"
+                          >
+                            <ExternalLink className="w-4 h-4" />
+                          </Link>
+                          <Link
+                            to={`/admin/post/${post.id}`}
+                            className="p-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F3F4F6] text-[#4B5563] hover:text-[#191970] transition-colors"
+                            title="Modifier"
+                          >
+                            <Edit3 className="w-4 h-4" />
+                          </Link>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(post.id)}
+                            className="p-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#FEF2F2] hover:border-[#FECACA] text-[#6B7280] hover:text-[#B91C1C] transition-colors"
+                            title="Supprimer"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+
+                  {hasMore && (
+                    <div className="px-6 py-4 border-t border-[#E5E7EB] bg-[#FAFAFA] text-center">
+                      <button
+                        type="button"
+                        onClick={() => fetchPosts(false)}
+                        className="rounded-full border border-[#E5E7EB] bg-white hover:bg-[#F3F4F6] px-5 py-2 text-xs font-medium text-[#111111] transition-colors"
+                      >
+                        Charger plus d’articles
+                      </button>
+                    </div>
+                  )}
+                </>
               )}
-            </div>
+            </section>
           </div>
         )}
 
@@ -286,14 +438,5 @@ const AdminDashboard = () => {
     </div>
   );
 };
-
-// Simple inline icons replacement
-function CheckCircle2(props: any) {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" {...props}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-    </svg>
-  );
-}
 
 export default AdminDashboard;

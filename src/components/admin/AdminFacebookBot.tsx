@@ -5,7 +5,6 @@ import {
   Send,
   CheckCircle2,
   AlertTriangle,
-  Sparkles,
   Copy,
   Check,
   XCircle,
@@ -45,6 +44,39 @@ interface Readiness {
   has_app_secret: boolean;
   webhook_url: string;
 }
+
+const CLASSIFICATION_LABELS: Record<string, string> = {
+  prospect: 'Prospect',
+  question: 'Question',
+  praise: 'Compliment',
+  negative: 'Sensible',
+  spam: 'Spam',
+  self: 'Mideessi',
+  ignored: 'Ignoré',
+};
+
+const STATUS_META: Record<string, { label: string; badgeClass: string }> = {
+  replied: {
+    label: 'Répondu par l’IA',
+    badgeClass: 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]',
+  },
+  manual_replied: {
+    label: 'Répondu manuellement',
+    badgeClass: 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]',
+  },
+  needs_review: {
+    label: 'À valider',
+    badgeClass: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]',
+  },
+  error: {
+    label: 'Erreur d’envoi',
+    badgeClass: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]',
+  },
+  ignored: {
+    label: 'Ignoré',
+    badgeClass: 'bg-[#F3F4F6] text-[#4B5563] border-[#E5E7EB]',
+  },
+};
 
 async function callFbBotAdmin(payload: Record<string, unknown>) {
   const { data: sessionData } = await supabase.auth.getSession();
@@ -90,8 +122,8 @@ export default function AdminFacebookBot() {
       setReplies((data.replies ?? []) as CommentReplyRow[]);
       setReadiness(data.readiness as Readiness);
       if (data.stats) setStats(data.stats);
-    } catch (err: any) {
-      setError(err?.message || 'Impossible de charger le module Facebook IA.');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Impossible de charger le module Facebook IA.');
     } finally {
       setLoading(false);
     }
@@ -109,8 +141,8 @@ export default function AdminFacebookBot() {
       const data = await callFbBotAdmin({ action: 'admin_update_settings', ...patch });
       setSettings(data.settings as BotSettings);
       setNotice('Paramètres enregistrés.');
-    } catch (err: any) {
-      setError(err?.message || 'Échec de mise à jour.');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Échec de mise à jour.');
     } finally {
       setSaving(false);
     }
@@ -125,8 +157,8 @@ export default function AdminFacebookBot() {
       const count = Array.isArray(data.processed) ? data.processed.length : 0;
       setNotice(`Scan terminé sur ${data.scanned_posts ?? 0} publications (${count} commentaire(s) traité(s)).`);
       await loadState();
-    } catch (err: any) {
-      setError(err?.message || 'Scan impossible.');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Scan impossible.');
     } finally {
       setSyncing(false);
     }
@@ -149,8 +181,8 @@ export default function AdminFacebookBot() {
       });
       setNotice('Réponse publiée sur Facebook.');
       await loadState();
-    } catch (err: any) {
-      setError(err?.message || 'Impossible de publier la réponse.');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Impossible de publier la réponse.');
     } finally {
       setSaving(false);
     }
@@ -162,8 +194,8 @@ export default function AdminFacebookBot() {
     try {
       await callFbBotAdmin({ action: 'admin_ignore_comment', comment_id: commentId });
       await loadState();
-    } catch (err: any) {
-      setError(err?.message || 'Action impossible.');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Action impossible.');
     } finally {
       setSaving(false);
     }
@@ -183,179 +215,195 @@ export default function AdminFacebookBot() {
   });
 
   return (
-    <div className="space-y-6">
-      {/* En-tête */}
-      <div className="bg-white/5 border border-white/10 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-300">
-            <Sparkles className="w-4 h-4" />
-            Automatisation Commentaires Facebook (Page &amp; Pubs)
-          </div>
-          <h2 className="text-lg font-black text-white mt-1">
-            Réponses IA Mideessi + Messages privés Messenger
+    <div className="space-y-8">
+      {/* En-tête de section */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="space-y-1">
+          <h2 className="text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#111111]">
+            Réponses automatiques Facebook
           </h2>
+          <p className="text-sm text-[#4B5563]">
+            Réponses publiques IA et messages privés Messenger sur les publications et publicités de la Page Mideessi.
+          </p>
         </div>
-        <div className="flex flex-nowrap items-center gap-2">
+
+        <div className="flex flex-nowrap items-center gap-2 shrink-0">
           <button
             type="button"
             disabled={syncing || loading}
             onClick={handleSyncRecent}
-            className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-[var(--brand-gold)] text-[var(--brand-midnight)] text-xs font-black whitespace-nowrap hover:opacity-90 disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-[#191970] hover:bg-[#141560] text-white text-xs sm:text-sm font-medium whitespace-nowrap transition-colors disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 shrink-0 ${syncing ? 'animate-spin' : ''}`} />
             <span className="sm:hidden">{syncing ? 'Scan…' : 'Scanner'}</span>
-            <span className="hidden sm:inline">{syncing ? 'Scan en cours…' : 'Scanner les commentaires récents'}</span>
+            <span className="hidden sm:inline">{syncing ? 'Scan en cours…' : 'Scanner les commentaires'}</span>
           </button>
           <button
             type="button"
             onClick={loadState}
-            className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-white whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full border border-[#E5E7EB] bg-white hover:bg-[#F3F4F6] text-[#111111] text-xs sm:text-sm font-medium whitespace-nowrap transition-colors"
           >
-            <RefreshCw className={`w-3.5 h-3.5 shrink-0 ${loading ? 'animate-spin' : ''}`} />
-            Actualiser
+            <RefreshCw className={`w-3.5 h-3.5 shrink-0 text-[#4B5563] ${loading ? 'animate-spin' : ''}`} />
+            <span>Actualiser</span>
           </button>
         </div>
       </div>
 
       {error && (
-        <div className="rounded-xl p-3.5 bg-red-500/15 border border-red-500/30 text-xs text-red-200 flex items-center gap-2">
+        <div className="rounded-xl p-4 bg-[#FEF2F2] border border-[#FECACA] text-sm text-[#B91C1C] flex items-center gap-2.5">
           <AlertTriangle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>
       )}
       {notice && (
-        <div className="rounded-xl p-3.5 bg-emerald-500/15 border border-emerald-500/30 text-xs text-emerald-200 flex items-center gap-2">
+        <div className="rounded-xl p-4 bg-[#F0FDF4] border border-[#BBF7D0] text-sm text-[#15803D] flex items-center gap-2.5">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{notice}</span>
         </div>
       )}
 
-      {/* Statistiques rapides */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-        <div className="bg-white/5 border border-white/10 rounded-2xl p-4">
-          <div className="text-gray-400">Commentaires suivis</div>
-          <div className="text-2xl font-black text-white mt-1">{stats.total}</div>
-        </div>
-        <div className="bg-white/5 border border-white/10 rounded-2xl p-4">
-          <div className="text-gray-400">Répondus</div>
-          <div className="text-2xl font-black text-emerald-400 mt-1">{stats.replied}</div>
-        </div>
-        <div className="bg-white/5 border border-white/10 rounded-2xl p-4">
-          <div className="text-gray-400">À valider manuellement</div>
-          <div className="text-2xl font-black text-amber-300 mt-1">{stats.needs_review}</div>
-        </div>
-        <div className="bg-white/5 border border-white/10 rounded-2xl p-4">
-          <div className="text-gray-400">DM privés envoyés</div>
-          <div className="text-2xl font-black text-blue-300 mt-1">{stats.private_sent}</div>
-        </div>
+      {/* Bandeau chiffré unifié */}
+      <div className="bg-white border border-[#E5E7EB] rounded-2xl grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E5E7EB]">
+        {[
+          { label: 'Commentaires suivis', value: stats.total, accent: 'text-[#111111]' },
+          { label: 'Répondus', value: stats.replied, accent: 'text-[#15803D]' },
+          { label: 'À valider manuellement', value: stats.needs_review, accent: 'text-[#B45309]' },
+          { label: 'Messages privés envoyés', value: stats.private_sent, accent: 'text-[#191970]' },
+        ].map((item) => (
+          <div key={item.label} className="px-5 py-5 sm:px-6">
+            <div className="text-xs font-medium text-[#6B7280]">{item.label}</div>
+            <div className={`text-2xl sm:text-[28px] font-bold tracking-[-0.02em] mt-1.5 tabular-nums ${item.accent}`}>
+              {item.value}
+            </div>
+          </div>
+        ))}
       </div>
 
-      {/* Contrôles ON/OFF & Connexion Meta */}
+      {/* Contrôles ON/OFF & État Meta */}
       {settings && readiness && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-7 bg-white/5 border border-white/10 rounded-2xl p-5 space-y-4 text-xs">
-            <h3 className="text-sm font-bold text-white">Pilotage en direct</h3>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <section className="lg:col-span-7 bg-white border border-[#E5E7EB] rounded-2xl p-6 space-y-5">
+            <h3 className="text-base font-semibold text-[#111111]">Pilotage en direct</h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {[
                 { key: 'enabled' as const, label: 'Bot Facebook IA', val: settings.enabled },
                 { key: 'public_reply_enabled' as const, label: 'Réponses publiques', val: settings.public_reply_enabled },
-                { key: 'private_reply_enabled' as const, label: 'DM privés auto', val: settings.private_reply_enabled },
+                { key: 'private_reply_enabled' as const, label: 'Messages privés', val: settings.private_reply_enabled },
               ].map((t) => (
                 <button
                   key={t.key}
                   type="button"
                   disabled={saving}
                   onClick={() => updateToggle({ [t.key]: !t.val })}
-                  className={`p-3.5 rounded-xl border text-left transition-colors ${
+                  className={`p-4 rounded-xl border text-left transition-colors ${
                     t.val
-                      ? 'bg-emerald-500/15 border-emerald-500/40 text-white'
-                      : 'bg-black/30 border-white/10 text-gray-400'
+                      ? 'bg-[#FAFAFA] border-[#191970] text-[#111111]'
+                      : 'bg-white border-[#E5E7EB] text-[#6B7280] hover:border-[#D1D5DB]'
                   }`}
                 >
-                  <div className="font-bold">{t.label}</div>
-                  <div className="mt-1 text-[11px]">{t.val ? 'ACTIVÉ (ON)' : 'EN PAUSE (OFF)'}</div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-semibold">{t.label}</span>
+                    <span
+                      className={`w-2 h-2 rounded-full shrink-0 ${
+                        t.val ? 'bg-[#15803D]' : 'bg-[#D1D5DB]'
+                      }`}
+                    />
+                  </div>
+                  <div className={`mt-1.5 text-xs font-medium ${t.val ? 'text-[#15803D]' : 'text-[#6B7280]'}`}>
+                    {t.val ? 'Activé' : 'En pause'}
+                  </div>
                 </button>
               ))}
             </div>
 
-            <div className="space-y-2 pt-2">
-              <label className="block font-semibold text-gray-300">
-                Consignes temporaires ajoutées à l’IA (optionnel — ex. promo, horaire, annonce)
+            <div className="space-y-2.5 pt-2 border-t border-[#E5E7EB]">
+              <label htmlFor="fb-custom-notes" className="block text-sm font-medium text-[#111111]">
+                Consignes complémentaires pour l’IA
               </label>
+              <p className="text-xs text-[#6B7280]">
+                Optionnel : ajoutez une offre en cours, un horaire ou un lien spécifique à privilégier.
+              </p>
               <textarea
+                id="fb-custom-notes"
                 rows={3}
                 value={customNotes}
                 onChange={(e) => setCustomNotes(e.target.value)}
-                placeholder="Ex. Insister sur le lien https://mideessi.com/acces/contrat pour le paiement comptant ou échelonné."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/15 text-white placeholder-gray-500 outline-none focus:border-white/40 resize-none"
+                placeholder="Ex. Orienter les demandes de sites web vers https://mideessi.com/acces/contrat."
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAFAFA] border border-[#E5E7EB] text-sm text-[#111111] placeholder-[#9CA3AF] outline-none focus:bg-white focus:border-[#191970] resize-none transition-colors"
               />
-              <button
-                type="button"
-                disabled={saving}
-                onClick={() => updateToggle({ custom_instructions: customNotes })}
-                className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold"
-              >
-                Enregistrer les consignes
-              </button>
-            </div>
-          </div>
-
-          <div className="lg:col-span-5 bg-white/5 border border-white/10 rounded-2xl p-5 space-y-3 text-xs">
-            <h3 className="text-sm font-bold text-white">État de la connexion Meta</h3>
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-gray-400">Page Facebook</span>
-                <span className="font-mono text-white">{settings.page_name} ({settings.page_id})</span>
+              <div>
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => updateToggle({ custom_instructions: customNotes })}
+                  className="px-4 py-2 rounded-full bg-[#191970] hover:bg-[#141560] disabled:opacity-50 text-white text-xs sm:text-sm font-medium transition-colors"
+                >
+                  Enregistrer les consignes
+                </button>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-gray-400">Jeton Page Meta</span>
-                <span className={readiness.has_page_token ? 'text-emerald-400 font-bold' : 'text-amber-300 font-bold'}>
+            </div>
+          </section>
+
+          <section className="lg:col-span-5 bg-white border border-[#E5E7EB] rounded-2xl p-6 space-y-4">
+            <h3 className="text-base font-semibold text-[#111111]">Connexion Meta</h3>
+
+            <div className="divide-y divide-[#E5E7EB] text-sm">
+              <div className="py-2.5 flex items-center justify-between gap-3">
+                <span className="text-[#4B5563]">Page Facebook</span>
+                <span className="font-medium text-[#111111] text-right">
+                  {settings.page_name} ({settings.page_id})
+                </span>
+              </div>
+              <div className="py-2.5 flex items-center justify-between gap-3">
+                <span className="text-[#4B5563]">Jeton Page Meta</span>
+                <span className={readiness.has_page_token ? 'text-[#15803D] font-medium' : 'text-[#B45309] font-medium'}>
                   {readiness.has_page_token ? 'Connecté' : 'À configurer'}
                 </span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-gray-400">Moteur IA Gemini</span>
-                <span className={readiness.has_gemini_key ? 'text-emerald-400 font-bold' : 'text-red-300 font-bold'}>
+              <div className="py-2.5 flex items-center justify-between gap-3">
+                <span className="text-[#4B5563]">Moteur IA Gemini</span>
+                <span className={readiness.has_gemini_key ? 'text-[#15803D] font-medium' : 'text-[#B91C1C] font-medium'}>
                   {readiness.has_gemini_key ? 'Actif' : 'Manquant'}
                 </span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-gray-400">Signature Webhook Meta</span>
-                <span className={readiness.has_app_secret ? 'text-emerald-400 font-bold' : 'text-amber-300 font-bold'}>
+              <div className="py-2.5 flex items-center justify-between gap-3">
+                <span className="text-[#4B5563]">Signature Webhook</span>
+                <span className={readiness.has_app_secret ? 'text-[#15803D] font-medium' : 'text-[#B45309] font-medium'}>
                   {readiness.has_app_secret ? 'Vérifiée' : 'Non vérifiée'}
                 </span>
               </div>
             </div>
 
-            <div className="pt-2 border-t border-white/10 space-y-1.5">
-              <div className="text-gray-400">URL Webhook (champ Meta `feed`)</div>
+            <div className="pt-3 border-t border-[#E5E7EB] space-y-2">
+              <div className="text-xs font-medium text-[#6B7280]">Adresse Webhook (champ Meta feed)</div>
               <div className="flex items-center gap-2">
-                <code className="flex-1 px-2.5 py-2 rounded-lg bg-black/40 border border-white/10 text-[11px] text-gray-200 truncate">
+                <code className="flex-1 px-3 py-2 rounded-lg bg-[#FAFAFA] border border-[#E5E7EB] text-xs text-[#4B5563] truncate">
                   {readiness.webhook_url}
                 </code>
                 <button
                   type="button"
                   onClick={copyWebhook}
-                  className="p-2 rounded-lg bg-white/10 hover:bg-white/15 text-white"
+                  className="p-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F3F4F6] text-[#4B5563] hover:text-[#111111] transition-colors"
                   title="Copier l'URL Webhook"
                 >
-                  {copiedUrl ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedUrl ? <Check className="w-4 h-4 text-[#15803D]" /> : <Copy className="w-4 h-4" />}
                 </button>
               </div>
             </div>
-          </div>
+          </section>
         </div>
       )}
 
       {/* Journal des commentaires */}
-      <div className="bg-white/5 border border-white/10 rounded-2xl p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="text-sm font-bold text-white flex items-center gap-2">
-            <MessageSquare className="w-4 h-4 text-blue-300" />
-            Journal des commentaires Facebook
+      <section className="bg-white border border-[#E5E7EB] rounded-2xl overflow-hidden">
+        <div className="px-5 py-5 sm:px-6 border-b border-[#E5E7EB] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h3 className="text-base font-semibold text-[#111111] flex items-center gap-2">
+            <MessageSquare className="w-4 h-4 text-[#191970]" />
+            <span>Journal des commentaires</span>
           </h3>
-          <div className="flex gap-1.5 text-xs">
+
+          <div className="flex items-center gap-1.5 text-xs">
             {[
               { id: 'all' as const, label: `Tous (${replies.length})` },
               { id: 'needs_review' as const, label: `À valider (${stats.needs_review})` },
@@ -365,8 +413,10 @@ export default function AdminFacebookBot() {
                 key={tab.id}
                 type="button"
                 onClick={() => setFilter(tab.id)}
-                className={`px-3 py-1.5 rounded-lg font-semibold ${
-                  filter === tab.id ? 'bg-white text-[#09090B]' : 'bg-white/8 text-gray-300 hover:bg-white/15'
+                className={`px-3.5 py-1.5 rounded-full font-medium transition-colors ${
+                  filter === tab.id
+                    ? 'bg-[#191970] text-white'
+                    : 'bg-[#F3F4F6] text-[#4B5563] hover:text-[#111111]'
                 }`}
               >
                 {tab.label}
@@ -376,106 +426,108 @@ export default function AdminFacebookBot() {
         </div>
 
         {loading ? (
-          <div className="py-8 text-center text-xs text-gray-400">Chargement…</div>
+          <div className="py-10 text-center text-sm text-[#6B7280]">Chargement…</div>
         ) : filteredReplies.length === 0 ? (
-          <div className="py-10 text-center text-xs text-gray-400">
-            Aucun commentaire dans cette vue pour le moment. Cliquez sur « Scanner les commentaires récents » ou attendez le prochain commentaire sur votre Page/pub.
+          <div className="py-12 px-6 text-center space-y-1.5">
+            <p className="text-sm font-medium text-[#111111]">Aucun commentaire dans cette vue</p>
+            <p className="text-xs text-[#6B7280] max-w-md mx-auto">
+              Les nouveaux commentaires publiés sur la Page Mideessi et vos publicités apparaissent ici automatiquement toutes les 3 minutes ou lors d’un scan manuel.
+            </p>
           </div>
         ) : (
-          <div className="space-y-3">
-            {filteredReplies.map((row) => (
-              <div key={row.comment_id} className="p-4 rounded-xl bg-black/35 border border-white/10 space-y-3 text-xs">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="font-bold text-white">
-                    {row.author_name || 'Utilisateur Facebook'}{' '}
-                    <span className="font-normal text-gray-400">
-                      · {new Date(row.created_at).toLocaleString('fr-FR')}
-                    </span>
+          <div className="divide-y divide-[#E5E7EB]">
+            {filteredReplies.map((row) => {
+              const statusInfo = STATUS_META[row.status] ?? {
+                label: row.status,
+                badgeClass: 'bg-[#F3F4F6] text-[#4B5563] border-[#E5E7EB]',
+              };
+              const classLabel = CLASSIFICATION_LABELS[row.classification] ?? row.classification;
+              return (
+                <div key={row.comment_id} className="p-5 sm:p-6 space-y-3 text-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-semibold text-[#111111]">
+                        {row.author_name || 'Commentaire Facebook'}
+                      </span>
+                      <span className="text-xs text-[#6B7280]">
+                        {new Date(row.created_at).toLocaleString('fr-FR')}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#F3F4F6] text-[#4B5563] text-xs font-medium">
+                        {classLabel}
+                      </span>
+                      <span className={`px-2.5 py-0.5 rounded-full border text-xs font-medium ${statusInfo.badgeClass}`}>
+                        {statusInfo.label}
+                      </span>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded bg-white/10 text-gray-200 uppercase text-[10px] font-bold">
-                      {row.classification}
-                    </span>
-                    <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                        row.status === 'replied' || row.status === 'manual_replied'
-                          ? 'bg-emerald-500/20 text-emerald-300'
-                          : row.status === 'needs_review'
-                          ? 'bg-amber-500/20 text-amber-200'
-                          : row.status === 'error'
-                          ? 'bg-red-500/20 text-red-200'
-                          : 'bg-white/10 text-gray-400'
-                      }`}
-                    >
-                      {row.status}
-                    </span>
-                  </div>
+
+                  <p className="text-[#111111] leading-relaxed bg-[#FAFAFA] border border-[#E5E7EB] rounded-xl p-3.5">
+                    « {row.comment_text} »
+                  </p>
+
+                  {row.public_reply_text && (row.status === 'replied' || row.status === 'manual_replied') && (
+                    <div className="pl-4 border-l-2 border-[#191970] text-[#4B5563] space-y-1">
+                      <div className="text-xs font-semibold text-[#191970]">
+                        Réponse Mideessi{row.private_reply_sent ? ' + message privé envoyé' : ''}
+                      </div>
+                      <p className="text-sm text-[#111111] leading-relaxed">{row.public_reply_text}</p>
+                    </div>
+                  )}
+
+                  {row.error_message && (
+                    <div className="text-[#B91C1C] text-xs">Erreur : {row.error_message}</div>
+                  )}
+
+                  {(row.status === 'needs_review' || row.status === 'error') && (
+                    <div className="space-y-3 pt-1">
+                      {row.reason && <div className="text-[#B45309] text-xs">{row.reason}</div>}
+                      <textarea
+                        rows={2}
+                        value={draftReplies[row.comment_id] ?? row.public_reply_text ?? ''}
+                        onChange={(e) =>
+                          setDraftReplies((prev) => ({ ...prev, [row.comment_id]: e.target.value }))
+                        }
+                        placeholder="Rédigez ou ajustez votre réponse publique Mideessi…"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAFAFA] border border-[#E5E7EB] text-sm text-[#111111] outline-none focus:bg-white focus:border-[#191970] resize-none transition-colors"
+                      />
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          disabled={saving}
+                          onClick={() => handleManualReply(row, true)}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#191970] hover:bg-[#141560] text-white text-xs font-medium transition-colors"
+                        >
+                          <Send className="w-3.5 h-3.5" />
+                          <span>Publier et envoyer un DM</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={saving}
+                          onClick={() => handleManualReply(row, false)}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#E5E7EB] bg-white hover:bg-[#F3F4F6] text-[#111111] text-xs font-medium transition-colors"
+                        >
+                          Publier uniquement
+                        </button>
+                        <button
+                          type="button"
+                          disabled={saving}
+                          onClick={() => handleIgnore(row.comment_id)}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[#6B7280] hover:text-[#111111] hover:bg-[#F3F4F6] text-xs font-medium transition-colors"
+                        >
+                          <XCircle className="w-3.5 h-3.5" />
+                          <span>Ignorer</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
-
-                <p className="text-gray-100 leading-relaxed bg-white/5 rounded-lg p-3">
-                  « {row.comment_text} »
-                </p>
-
-                {row.public_reply_text && (row.status === 'replied' || row.status === 'manual_replied') && (
-                  <div className="pl-3 border-l-2 border-emerald-400 text-gray-300 space-y-1">
-                    <div className="text-[11px] font-bold text-emerald-300">
-                      Réponse Mideessi {row.private_reply_sent ? '· + DM privé envoyé' : ''}
-                    </div>
-                    <p>{row.public_reply_text}</p>
-                  </div>
-                )}
-
-                {row.error_message && (
-                  <div className="text-red-300 text-[11px]">Erreur : {row.error_message}</div>
-                )}
-
-                {(row.status === 'needs_review' || row.status === 'error') && (
-                  <div className="space-y-2 pt-1">
-                    {row.reason && <div className="text-amber-200/90 text-[11px]">{row.reason}</div>}
-                    <textarea
-                      rows={2}
-                      value={draftReplies[row.comment_id] ?? row.public_reply_text ?? ''}
-                      onChange={(e) =>
-                        setDraftReplies((prev) => ({ ...prev, [row.comment_id]: e.target.value }))
-                      }
-                      placeholder="Rédigez ou ajustez votre réponse publique Mideessi…"
-                      className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-white outline-none focus:border-white/40 resize-none"
-                    />
-                    <div className="flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        disabled={saving}
-                        onClick={() => handleManualReply(row, true)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 font-bold"
-                      >
-                        <Send className="w-3 h-3" />
-                        Publier + DM privé
-                      </button>
-                      <button
-                        type="button"
-                        disabled={saving}
-                        onClick={() => handleManualReply(row, false)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-white font-semibold"
-                      >
-                        Publier uniquement
-                      </button>
-                      <button
-                        type="button"
-                        disabled={saving}
-                        onClick={() => handleIgnore(row.comment_id)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400"
-                      >
-                        <XCircle className="w-3 h-3" />
-                        Ignorer
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }
