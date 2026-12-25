@@ -965,20 +965,20 @@ export default function AccesContratPage() {
                 </span>
               </label>
 
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+              <div className="flex flex-nowrap items-center gap-2 sm:gap-3 pt-1">
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="m-btn-primary text-sm disabled:opacity-50"
+                  className="m-btn-primary flex-1 sm:flex-none !px-4 sm:!px-7 !py-3 text-xs sm:text-sm disabled:opacity-50"
                 >
-                  {submitting ? 'Envoi de votre commande…' : 'Valider ma commande'}
+                  {submitting ? 'Envoi…' : 'Valider ma commande'}
                 </button>
                 <button
                   type="button"
                   onClick={() => handleModeSwitch('installment')}
-                  className="m-btn-secondary text-sm"
+                  className="m-btn-secondary flex-1 sm:flex-none !px-3.5 sm:!px-6 !py-3 text-xs sm:text-sm"
                 >
-                  Préférer l’Offre ACCÈS (3 tranches)
+                  Offre ACCÈS (3x)
                 </button>
               </div>
             </section>
@@ -1040,22 +1040,22 @@ export default function AccesContratPage() {
               <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
                 En cliquant ci-dessous, vous confirmez avoir lu et accepté l’ensemble des 7 articles du contrat MIDEESSI ACCÈS ({ACCES_CONTRACT_VERSION}) avant d’accéder au formulaire de dossier.
               </p>
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <div className="flex flex-nowrap items-center gap-2 sm:gap-3">
                 <button
                   type="button"
                   onClick={handleAcceptContract}
-                  className="m-btn-primary text-sm"
+                  className="m-btn-primary flex-1 sm:flex-none !px-4 sm:!px-7 !py-3 text-xs sm:text-sm"
                 >
-                  <Check className="w-4 h-4" />
-                  J’ai lu et j’accepte les conditions
+                  <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                  J’accepte les conditions
                 </button>
                 <a
                   href={buildWhatsAppAccesUrl(`Bonjour MIDEESSI, j'ai une question sur le contrat MIDEESSI ACCÈS (${pack.name}).`)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="m-btn-secondary text-sm"
+                  className="m-btn-secondary flex-none !px-3.5 sm:!px-6 !py-3 text-xs sm:text-sm"
                 >
-                  Poser une question sur WhatsApp
+                  WhatsApp
                 </a>
               </div>
             </div>
@@ -1637,23 +1637,23 @@ export default function AccesContratPage() {
                 Ouvrez la discussion officielle sur <strong className="text-[#111111]">{ACCES_WHATSAPP_DISPLAY}</strong> avec votre référence pré-remplie pour confirmer votre périmètre et recevoir les modalités de règlement ainsi que votre Reçu Officiel #1.
               </p>
 
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-nowrap items-center gap-2 sm:gap-3">
                 <a
                   href={confirmWhatsAppUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="m-btn-primary text-sm"
+                  className="m-btn-primary flex-1 sm:flex-none !px-4 sm:!px-7 !py-3 text-xs sm:text-sm"
                 >
-                  <ExternalLink className="w-4 h-4" />
+                  <ExternalLink className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                   Finaliser sur WhatsApp
                 </a>
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="m-btn-secondary text-sm"
+                  className="m-btn-secondary flex-none !px-3.5 sm:!px-6 !py-3 text-xs sm:text-sm"
                 >
-                  <Printer className="w-4 h-4" />
-                  Imprimer / PDF
+                  <Printer className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                  Imprimer
                 </button>
               </div>
             </div>

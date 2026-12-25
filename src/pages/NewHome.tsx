@@ -57,11 +57,22 @@ function HeroSection({ hasLeadingSpotlight = false }: { hasLeadingSpotlight?: bo
         }
         .hero-acces-cta-row {
           display: flex;
-          flex-wrap: wrap;
+          flex-wrap: nowrap;
           align-items: center;
           justify-content: center;
-          gap: 14px;
+          gap: 8px;
+          width: 100%;
           pointer-events: auto;
+        }
+        @media (max-width: 767px) {
+          .hero-acces-cta-row .m-btn-primary,
+          .hero-acces-cta-row .m-btn-secondary {
+            padding: 11px 13px;
+            font-size: 12.5px;
+            gap: 5px;
+            min-height: 42px;
+            white-space: nowrap;
+          }
         }
         .hero-acces-headwrap {
           margin-bottom: 14px;
@@ -96,6 +107,7 @@ function HeroSection({ hasLeadingSpotlight = false }: { hasLeadingSpotlight?: bo
           }
           .hero-acces-cta-row {
             justify-content: flex-start;
+            gap: 14px;
           }
           .hero-acces-headwrap {
             margin-bottom: 24px;
