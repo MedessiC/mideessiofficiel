@@ -88,6 +88,7 @@ const AdminProjectsManagement = lazy(() => import('./pages/AdminProjectsManageme
 const CommanderPage = lazy(() => import('./pages/CommanderPage'));
 const AccesPage = lazy(() => import('./pages/AccesPage'));
 const AccesContratPage = lazy(() => import('./pages/AccesContratPage'));
+const LocalSeoLandingPage = lazy(() => import('./pages/LocalSeoLandingPage'));
 
 function LegacyLibraryRedirect({ mode }: { mode: 'list' | 'detail' | 'read' }) {
   const { slug } = useParams<{ slug?: string }>();
@@ -149,6 +150,18 @@ function AppContent() {
             <Route path={ROUTES.OFFRES} element={<Navigate to={ROUTES.ACCES} replace />} />
             <Route path={ROUTES.ACCES} element={<AccesPage />} />
             <Route path={ROUTES.ACCES_CONTRAT} element={<AccesContratPage />} />
+            <Route
+              path={ROUTES.SEO_SITE_WEB_COTONOU}
+              element={<LocalSeoLandingPage slug="creation-site-web-cotonou" />}
+            />
+            <Route
+              path={ROUTES.SEO_ECOMMERCE_BENIN}
+              element={<LocalSeoLandingPage slug="site-ecommerce-mobile-money-benin" />}
+            />
+            <Route
+              path={ROUTES.SEO_APP_WEB_BENIN}
+              element={<LocalSeoLandingPage slug="application-web-benin" />}
+            />
             <Route path={ROUTES.OFFRES_DETAIL} element={<DetailOffre />} />
             <Route path={ROUTES.DEV_SERVICES_DETAIL} element={<DetailDevService />} />
             <Route path={ROUTES.BLOG} element={<ModernBlog />} />

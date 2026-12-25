@@ -7,6 +7,7 @@ interface SEOProps {
   image?: string;
   type?: 'website' | 'article';
   keywords?: string[];
+  structuredData?: Record<string, unknown>;
   article?: {
     publishedTime?: string;
     modifiedTime?: string;
@@ -31,6 +32,7 @@ const SEO = ({
     'guides PDF cybersécurité',
     'apprentissage pratique',
   ],
+  structuredData: customStructuredData,
   article,
 }: SEOProps) => {
   const location = useLocation();
@@ -167,7 +169,8 @@ const SEO = ({
 
     // JSON-LD Structure Data
     const structuredData =
-      type === 'article' && article
+      customStructuredData ??
+      (type === 'article' && article
         ? {
             '@context': 'https://schema.org',
             '@type': 'BlogPosting',
@@ -228,7 +231,7 @@ const SEO = ({
               areaServed: 'Africa',
               availableLanguage: ['French', 'English'],
             },
-          };
+          });
 
     let scriptTag = document.querySelector('script[type="application/ld+json"]#structured-data');
     if (!scriptTag) {
@@ -249,7 +252,7 @@ const SEO = ({
         document.head.appendChild(link);
       }
     });
-  }, [title, description, image, type, keywords, article, fullUrl, fullImage]);
+  }, [title, description, image, type, keywords, customStructuredData, article, fullUrl, fullImage]);
 
   return null;
 };

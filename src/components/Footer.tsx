@@ -120,12 +120,15 @@ const Footer = () => {
             </h4>
             <ul className="space-y-3">
               {[
+                { label: 'Offre MIDEESSI ACCÈS', href: getRoute.acces() },
+                { label: 'Site web Cotonou', href: getRoute.seoSiteWebCotonou() },
+                { label: 'E-Commerce Mobile Money', href: getRoute.seoEcommerceBenin() },
+                { label: 'Application web Bénin', href: getRoute.seoAppWebBenin() },
                 { label: 'Notre mission', href: getRoute.about() },
                 { label: 'Solutions', href: getRoute.solutions() },
                 { label: 'MIDEESSI Learn', href: getRoute.apprendre() },
                 { label: 'Nos projets', href: getRoute.projects() },
                 { label: 'Articles', href: getRoute.blog() },
-                { label: 'Ateliers', href: getRoute.ateliers() },
               ].map(item => (
                 <li key={item.href}>
                   <Link

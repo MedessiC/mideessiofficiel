@@ -17,7 +17,7 @@ const hasSupabaseConfig = Boolean(process.env.VITE_SUPABASE_URL && process.env.V
 
 const BASE_URL = 'https://mideessi.com';
 
-// Pages principales (6 pages exactes)
+// Pages principales & pages SEO locales Bénin
 const SITE_PAGES = [
   {
     url: '/',
@@ -30,6 +30,24 @@ const SITE_PAGES = [
     priority: 0.95,
     changefreq: 'weekly',
     name: 'Offre MIDEESSI ACCÈS',
+  },
+  {
+    url: '/creation-site-web-cotonou',
+    priority: 0.92,
+    changefreq: 'weekly',
+    name: 'Création de site web à Cotonou & au Bénin',
+  },
+  {
+    url: '/site-ecommerce-mobile-money-benin',
+    priority: 0.92,
+    changefreq: 'weekly',
+    name: 'Création de site E-Commerce Mobile Money au Bénin',
+  },
+  {
+    url: '/application-web-benin',
+    priority: 0.92,
+    changefreq: 'weekly',
+    name: 'Développement d\'application web au Bénin',
   },
   {
     url: '/article',

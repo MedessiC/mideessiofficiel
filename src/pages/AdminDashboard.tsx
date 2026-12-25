@@ -24,10 +24,12 @@ import ContentManager from '../components/admin/ContentManager';
 import LearningManager from '../components/admin/LearningManager';
 import AdminAccesDossiers from '../components/admin/AdminAccesDossiers';
 import AdminFacebookBot from '../components/admin/AdminFacebookBot';
+import AdminDevisGenerator from '../components/admin/AdminDevisGenerator';
 
 type TabType =
   | 'blog'
   | 'acces'
+  | 'devis-pdf'
   | 'facebook'
   | 'clients'
   | 'quotes'
@@ -42,6 +44,7 @@ type TabType =
 const NAV_TABS: Array<{ id: TabType; label: string }> = [
   { id: 'blog', label: 'Blog' },
   { id: 'acces', label: 'ACCÈS' },
+  { id: 'devis-pdf', label: 'Devis PDF' },
   { id: 'facebook', label: 'Facebook IA' },
   { id: 'clients', label: 'Clients' },
   { id: 'quotes', label: 'Devis' },
@@ -424,6 +427,7 @@ const AdminDashboard = () => {
         )}
 
         {activeTab === 'acces' && <AdminAccesDossiers />}
+        {activeTab === 'devis-pdf' && <AdminDevisGenerator />}
         {activeTab === 'facebook' && <AdminFacebookBot />}
         {activeTab === 'hero' && <HeroManager />}
         {activeTab === 'learn' && <LearningManager />}

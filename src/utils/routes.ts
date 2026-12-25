@@ -19,6 +19,9 @@ export const ROUTES = {
   OFFRES_DETAIL: '/offres/:slug',
   ACCES: '/acces',
   ACCES_CONTRAT: '/acces/contrat',
+  SEO_SITE_WEB_COTONOU: '/creation-site-web-cotonou',
+  SEO_ECOMMERCE_BENIN: '/site-ecommerce-mobile-money-benin',
+  SEO_APP_WEB_BENIN: '/application-web-benin',
   DEV_SERVICES_DETAIL: '/dev-services/:slug',
   BLOG: '/article',
   BLOG_POST: '/article/:slug',
@@ -100,6 +103,9 @@ export const getRoute = {
     const qs = params.toString();
     return qs ? `/acces/contrat?${qs}` : '/acces/contrat';
   },
+  seoSiteWebCotonou: () => '/creation-site-web-cotonou',
+  seoEcommerceBenin: () => '/site-ecommerce-mobile-money-benin',
+  seoAppWebBenin: () => '/application-web-benin',
   devServicesDetail: (slug: string) => `/dev-services/${slug}`,
   blog: () => '/article',
   blogPost: (slug: string) => `/article/${slug}`,

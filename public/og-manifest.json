@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T16:11:03.164Z",
+  "generatedAt": "2026-12-25T20:05:34.175Z",
   "books": [
     {
       "id": "3a98ea5d-d203-40ae-bd95-bd50bf918cb6",
@@ -64,6 +64,29 @@
       "author": "Medessi Coovi",
       "published_at": "2026-12-07T10:29:19.559055+00:00",
       "updated_at": "2026-12-14T10:29:19.559055+00:00"
+    }
+  ],
+  "localSeoPages": [
+    {
+      "path": "/creation-site-web-cotonou",
+      "title": "Création site web Cotonou dès 125 000 FCFA | MIDEESSI",
+      "description": "Création de site web professionnel à Cotonou & au Bénin dès 125 000 FCFA. Livraison 3 à 5 jours ouvrés, paiement comptant ou fractionné en 3 tranches MIDEESSI ACCÈS.",
+      "image": "https://mideessi.com/og/solutions.jpg",
+      "type": "website"
+    },
+    {
+      "path": "/site-ecommerce-mobile-money-benin",
+      "title": "Site E-Commerce Mobile Money Bénin (MoMo, Wave) | MIDEESSI",
+      "description": "Création de site E-Commerce au Bénin avec MTN MoMo, Moov Money & Wave (FedaPay/Kkiapay), livraison par quartier et commande WhatsApp 1 clic. Dès 150 000 FCFA.",
+      "image": "https://mideessi.com/og/solutions.jpg",
+      "type": "website"
+    },
+    {
+      "path": "/application-web-benin",
+      "title": "Application web & plateforme métier Bénin | MIDEESSI",
+      "description": "Développement d’application web et plateforme métier sur mesure au Bénin dès 250 000 FCFA : multi-utilisateurs, FedaPay, exports Excel et automatisations IA.",
+      "image": "https://mideessi.com/og/solutions.jpg",
+      "type": "website"
     }
   ]
 }

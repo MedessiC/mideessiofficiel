@@ -475,3 +475,5 @@ export function trackAccesWhatsAppContact(params: {
 
   return eventId;
 }
+
+export const trackMetaWhatsAppContact = trackAccesWhatsAppContact;

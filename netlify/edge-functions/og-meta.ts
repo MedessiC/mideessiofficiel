@@ -141,6 +141,36 @@ const STATIC_ROUTES: Record<string, Omit<OgMeta, "url">> = {
     imageType: "image/jpeg",
     type: "website",
   },
+  "/creation-site-web-cotonou": {
+    title: "Création site web Cotonou dès 125 000 FCFA | MIDEESSI",
+    description:
+      "Création de site web professionnel à Cotonou & au Bénin dès 125 000 FCFA. Livraison 3 à 5 jours ouvrés, paiement comptant ou fractionné en 3 tranches MIDEESSI ACCÈS.",
+    image: `${SITE_URL}/og/solutions.jpg`,
+    imageWidth: 1200,
+    imageHeight: 630,
+    imageType: "image/jpeg",
+    type: "website",
+  },
+  "/site-ecommerce-mobile-money-benin": {
+    title: "Site E-Commerce Mobile Money Bénin (MoMo, Wave) | MIDEESSI",
+    description:
+      "Création de site E-Commerce au Bénin avec MTN MoMo, Moov Money & Wave (FedaPay/Kkiapay), livraison par quartier et commande WhatsApp 1 clic. Dès 150 000 FCFA.",
+    image: `${SITE_URL}/og/solutions.jpg`,
+    imageWidth: 1200,
+    imageHeight: 630,
+    imageType: "image/jpeg",
+    type: "website",
+  },
+  "/application-web-benin": {
+    title: "Application web & plateforme métier Bénin | MIDEESSI",
+    description:
+      "Développement d’application web et plateforme métier sur mesure au Bénin dès 250 000 FCFA : multi-utilisateurs, FedaPay, exports Excel et automatisations IA.",
+    image: `${SITE_URL}/og/solutions.jpg`,
+    imageWidth: 1200,
+    imageHeight: 630,
+    imageType: "image/jpeg",
+    type: "website",
+  },
   "/commander": {
     title: "Création de votre Site Web — Commander un projet | MIDEESSI",
     description:
@@ -554,6 +584,10 @@ function buildCrawlerBodyFallback(meta: OgMeta, pathname: string): string {
   const safeDesc = escapeHtmlText(meta.description);
   const navLinks = [
     ["Accueil", "/"],
+    ["Offre MIDEESSI ACCÈS", "/acces"],
+    ["Site Web Cotonou", "/creation-site-web-cotonou"],
+    ["E-Commerce Mobile Money Bénin", "/site-ecommerce-mobile-money-benin"],
+    ["Application Web Bénin", "/application-web-benin"],
     ["Services", "/solutions"],
     ["Apprendre (MICODE)", "/apprendre"],
     ["Bibliothèque PDF", "/librairies"],

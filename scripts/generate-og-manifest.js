@@ -42,21 +42,62 @@ async function fetchJson(endpoint) {
   return res.json();
 }
 
+const SITE_URL = 'https://mideessi.com';
+
+const LOCAL_SEO_PAGES = [
+  {
+    path: '/creation-site-web-cotonou',
+    title: 'Création site web Cotonou dès 125 000 FCFA | MIDEESSI',
+    description:
+      'Création de site web professionnel à Cotonou & au Bénin dès 125 000 FCFA. Livraison 3 à 5 jours ouvrés, paiement comptant ou fractionné en 3 tranches MIDEESSI ACCÈS.',
+    image: `${SITE_URL}/og/solutions.jpg`,
+    type: 'website',
+  },
+  {
+    path: '/site-ecommerce-mobile-money-benin',
+    title: 'Site E-Commerce Mobile Money Bénin (MoMo, Wave) | MIDEESSI',
+    description:
+      'Création de site E-Commerce au Bénin avec MTN MoMo, Moov Money & Wave (FedaPay/Kkiapay), livraison par quartier et commande WhatsApp 1 clic. Dès 150 000 FCFA.',
+    image: `${SITE_URL}/og/solutions.jpg`,
+    type: 'website',
+  },
+  {
+    path: '/application-web-benin',
+    title: 'Application web & plateforme métier Bénin | MIDEESSI',
+    description:
+      'Développement d’application web et plateforme métier sur mesure au Bénin dès 250 000 FCFA : multi-utilisateurs, FedaPay, exports Excel et automatisations IA.',
+    image: `${SITE_URL}/og/solutions.jpg`,
+    type: 'website',
+  },
+];
+
 async function generateOgManifest() {
-  let existing = { books: [], posts: [] };
+  let existing = { books: [], posts: [], localSeoPages: LOCAL_SEO_PAGES };
   if (fs.existsSync(outPath)) {
     try {
       existing = JSON.parse(fs.readFileSync(outPath, 'utf-8'));
     } catch {
-      existing = { books: [], posts: [] };
+      existing = { books: [], posts: [], localSeoPages: LOCAL_SEO_PAGES };
     }
   }
 
   if (disableSupabase || !supabaseUrl || !supabaseAnonKey) {
-    if (!fs.existsSync(outPath)) {
-      fs.writeFileSync(outPath, JSON.stringify({ generatedAt: new Date().toISOString(), ...existing }, null, 2));
-    }
-    console.warn('⚠️ Supabase non configuré : manifeste OG conservé tel quel.');
+    fs.mkdirSync(publicDir, { recursive: true });
+    fs.writeFileSync(
+      outPath,
+      JSON.stringify(
+        {
+          generatedAt: new Date().toISOString(),
+          books: existing.books || [],
+          posts: existing.posts || [],
+          localSeoPages: LOCAL_SEO_PAGES,
+        },
+        null,
+        2,
+      ),
+      'utf-8',
+    );
+    console.warn('⚠️ Supabase non configuré : manifeste OG mis à jour avec les pages locales SEO.');
     return;
   }
 
@@ -112,13 +153,16 @@ async function generateOgManifest() {
         generatedAt: new Date().toISOString(),
         books,
         posts,
+        localSeoPages: LOCAL_SEO_PAGES,
       },
       null,
       2,
     ),
     'utf-8',
   );
-  console.log(`✅ og-manifest.json généré : ${books.length} livre(s), ${posts.length} article(s)`);
+  console.log(
+    `✅ og-manifest.json généré : ${books.length} livre(s), ${posts.length} article(s), ${LOCAL_SEO_PAGES.length} page(s) SEO locales`,
+  );
 }
 
 generateOgManifest();
