@@ -30,3 +30,6 @@ verify_jwt = false
 
 [functions.acces-dossier]
 verify_jwt = false
+
+[functions.facebook-comments-bot]
+verify_jwt = false

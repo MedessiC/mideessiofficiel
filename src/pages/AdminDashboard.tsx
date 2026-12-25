@@ -13,8 +13,9 @@ import AtelierManager from '../components/admin/AtelierManager';
 import ContentManager from '../components/admin/ContentManager';
 import LearningManager from '../components/admin/LearningManager';
 import AdminAccesDossiers from '../components/admin/AdminAccesDossiers';
+import AdminFacebookBot from '../components/admin/AdminFacebookBot';
 
-type TabType = 'blog' | 'acces' | 'learn' | 'hero' | 'slides' | 'popups' | 'promo' | 'clients' | 'quotes' | 'ateliers' | 'content';
+type TabType = 'blog' | 'acces' | 'facebook' | 'learn' | 'hero' | 'slides' | 'popups' | 'promo' | 'clients' | 'quotes' | 'ateliers' | 'content';
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
@@ -145,6 +146,7 @@ const AdminDashboard = () => {
           {[
             { id: 'blog', label: 'Blog', icon: <FileText className="w-4 h-4" /> },
             { id: 'acces', label: 'ACCÈS', icon: <Sparkles className="w-4 h-4" /> },
+            { id: 'facebook', label: 'Facebook IA', icon: <Bell className="w-4 h-4" /> },
             { id: 'learn', label: 'Apprendre', icon: <BookOpen className="w-4 h-4" /> },
             { id: 'clients', label: 'Clients', icon: <Users className="w-4 h-4" /> },
             { id: 'quotes', label: 'Devis', icon: <FileText className="w-4 h-4" /> },
@@ -270,6 +272,7 @@ const AdminDashboard = () => {
         )}
 
         {activeTab === 'acces' && <AdminAccesDossiers />}
+        {activeTab === 'facebook' && <AdminFacebookBot />}
         {activeTab === 'hero' && <HeroManager />}
         {activeTab === 'learn' && <LearningManager />}
         {activeTab === 'slides' && <HeroSlidesManager />}
