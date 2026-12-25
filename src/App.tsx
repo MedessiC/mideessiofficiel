@@ -174,6 +174,18 @@ function AppContent() {
               path={ROUTES.SEO_APP_WEB_BENIN}
               element={<LocalSeoLandingPage slug="application-web-benin" />}
             />
+            <Route
+              path={ROUTES.SEO_PRIX_SITE_WEB_BENIN}
+              element={<LocalSeoLandingPage slug="prix-site-web-benin" />}
+            />
+            <Route
+              path={ROUTES.SEO_FORMATION_WEB_COTONOU}
+              element={<LocalSeoLandingPage slug="formation-developpement-web-cotonou-benin" />}
+            />
+            <Route
+              path={ROUTES.SEO_AGENCE_WEB_BENIN}
+              element={<LocalSeoLandingPage slug="agence-web-cotonou-benin" />}
+            />
             <Route path={ROUTES.OFFRES_DETAIL} element={<DetailOffre />} />
             <Route path={ROUTES.DEV_SERVICES_DETAIL} element={<DetailDevService />} />
             <Route path={ROUTES.BLOG} element={<ModernBlog />} />

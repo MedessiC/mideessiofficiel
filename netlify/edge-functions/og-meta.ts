@@ -4,13 +4,13 @@
 const SITE_URL = "https://mideessi.com";
 
 const CRAWLER_UA_RE =
-  /facebookexternalhit|facebot|meta-externalagent|meta-externalfetcher|whatsapp|twitterbot|linkedinbot|slackbot|discordbot|telegrambot|pinterest|applebot|skypeuripreview|embedly|redditbot|snapchat|vkshare|signal|quora link preview|outbrain|w3c_validator|googlebot|bingbot|msnbot|adidxbot|bingpreview|duckduckbot|yandex|baiduspider|petalbot|rogerbot|ahrefsbot|semrushbot|iframely|opengraph|microlink/i;
+  /facebookexternalhit|facebot|meta-externalagent|meta-externalfetcher|meta-webindexer|whatsapp|twitterbot|linkedinbot|slackbot|discordbot|telegrambot|pinterest|applebot|skypeuripreview|embedly|redditbot|snapchat|vkshare|signal|quora link preview|outbrain|w3c_validator|googlebot|google-extended|bingbot|msnbot|adidxbot|bingpreview|duckduckbot|yandex|baiduspider|petalbot|rogerbot|ahrefsbot|semrushbot|iframely|opengraph|microlink|oai-searchbot|chatgpt-user|gptbot|perplexitybot|perplexity-user|claude-searchbot|claude-user|claudebot|mistralai-user|youbot|amazonbot/i;
 
 const SEARCH_ENGINE_BOT_RE =
-  /googlebot|bingbot|msnbot|adidxbot|bingpreview|duckduckbot|yandex|baiduspider|applebot|petalbot/i;
+  /googlebot|google-extended|bingbot|msnbot|adidxbot|bingpreview|duckduckbot|yandex|baiduspider|applebot|petalbot|oai-searchbot|chatgpt-user|gptbot|perplexitybot|perplexity-user|claude-searchbot|claude-user|claudebot|meta-webindexer|mistralai-user|youbot|amazonbot/i;
 
 const STATIC_ASSET_RE =
-  /\.(?:js|mjs|css|map|png|jpe?g|webp|gif|svg|ico|woff2?|ttf|eot|pdf|mp4|webm|json|xml|txt)$/i;
+  /\.(?:js|mjs|css|map|png|jpe?g|webp|gif|svg|ico|woff2?|ttf|eot|pdf|mp4|webm|json|xml|txt|md)$/i;
 
 interface OgMeta {
   title: string;
@@ -165,6 +165,36 @@ const STATIC_ROUTES: Record<string, Omit<OgMeta, "url">> = {
     title: "Application web & plateforme métier Bénin | MIDEESSI",
     description:
       "Développement d’application web et plateforme métier sur mesure au Bénin dès 250 000 FCFA : multi-utilisateurs, FedaPay, exports Excel et automatisations IA.",
+    image: `${SITE_URL}/og/solutions.jpg`,
+    imageWidth: 1200,
+    imageHeight: 630,
+    imageType: "image/jpeg",
+    type: "website",
+  },
+  "/prix-site-web-benin": {
+    title: "Prix d’un site web au Bénin (Tarifs FCFA 2026) | MIDEESSI",
+    description:
+      "Combien coûte un site web au Bénin ? Site vitrine dès 125 000 FCFA, E-Commerce Mobile Money dès 150 000 FCFA, App web dès 250 000 FCFA. Paiement comptant ou 3 tranches MIDEESSI ACCÈS.",
+    image: `${SITE_URL}/og/solutions.jpg`,
+    imageWidth: 1200,
+    imageHeight: 630,
+    imageType: "image/jpeg",
+    type: "website",
+  },
+  "/formation-developpement-web-cotonou-benin": {
+    title: "Formation développement web & IA à Cotonou (MICODÉ) | MIDEESSI",
+    description:
+      "Formez-vous à la création de sites web pros avec l’IA à Cotonou et en ligne : 3 mois en direct (72 h) + 3 mois de stage, sur PC ou smartphone. 45 000 FCFA (inscription 5 000 F).",
+    image: `${SITE_URL}/og/apprendre.jpg`,
+    imageWidth: 1200,
+    imageHeight: 630,
+    imageType: "image/jpeg",
+    type: "website",
+  },
+  "/agence-web-cotonou-benin": {
+    title: "Agence web Cotonou, Abomey-Calavi, Porto-Novo & Parakou | MIDEESSI",
+    description:
+      "MIDEESSI TECH S.A.R.L., agence web & studio logiciel à Zogbo Cotonou : sites vitrines, e-commerce Mobile Money, applications sur mesure, ESSOR et formations tech MICODÉ.",
     image: `${SITE_URL}/og/solutions.jpg`,
     imageWidth: 1200,
     imageHeight: 630,
@@ -585,11 +615,14 @@ function buildCrawlerBodyFallback(meta: OgMeta, pathname: string): string {
   const navLinks = [
     ["Accueil", "/"],
     ["Offre MIDEESSI ACCÈS", "/acces"],
+    ["Prix site web Bénin", "/prix-site-web-benin"],
     ["Site Web Cotonou", "/creation-site-web-cotonou"],
     ["E-Commerce Mobile Money Bénin", "/site-ecommerce-mobile-money-benin"],
     ["Application Web Bénin", "/application-web-benin"],
+    ["Formation Web Cotonou (MICODÉ)", "/formation-developpement-web-cotonou-benin"],
+    ["Agence Web Bénin", "/agence-web-cotonou-benin"],
     ["Services", "/solutions"],
-    ["Apprendre (MICODE)", "/apprendre"],
+    ["Apprendre (MICODÉ)", "/apprendre"],
     ["Bibliothèque PDF", "/librairies"],
     ["ESSOR", "/laboratoire/essor"],
     ["À propos", "/about"],
@@ -599,12 +632,25 @@ function buildCrawlerBodyFallback(meta: OgMeta, pathname: string): string {
     .map(([label, href]) => `<a href="${SITE_URL}${href}">${escapeHtmlText(label)}</a>`)
     .join(" · ");
 
-  const homeExtra =
-    pathname === "/"
-      ? `<section><h2>essor.bj — Laboratoire MIDEESSI</h2><p>Créez votre événement à partir d’une affiche, encaissez par Mobile Money et diffusez des billets par QR Code.</p></section><section><h2>Offre ACCÈS — Sites web &amp; logiciels</h2><p>Sites vitrines, e-commerce et applications web sur mesure à Cotonou, Bénin, dès 75 000 FCFA avec paiement échelonné.</p></section><section><h2>MIDEESSI Learn &amp; MICODE</h2><p>Formations pratiques en développement web et mobile, automatisation et guides PDF en cybersécurité.</p></section>`
-      : "";
+  const pricingTableHtml = `<section><h2>Tarifs transparents MIDEESSI (FCFA — Cotonou, Bénin)</h2><table><thead><tr><th>Solution</th><th>Tarif de départ</th><th>Paiement fractionné MIDEESSI ACCÈS (3 tranches, contrat écrit)</th><th>Délai</th></tr></thead><tbody><tr><td>Site Vitrine Pro / Portfolio</td><td>125 000 FCFA</td><td>50 000 FCFA au démarrage + 2 × 37 500 FCFA</td><td>3 à 5 jours ouvrés</td></tr><tr><td>Boutique E-Commerce Mobile Money (MoMo, Moov, Wave)</td><td>150 000 FCFA</td><td>50 000 FCFA au démarrage + 2 × 50 000 FCFA</td><td>5 à 7 jours ouvrés</td></tr><tr><td>Application Web / Plateforme Métier</td><td>Dès 250 000 FCFA</td><td>100 000 FCFA au démarrage + 2 × 75 000 FCFA</td><td>10 à 30 jours ouvrés</td></tr><tr><td>Formation MICODÉ (3 mois en direct + 3 mois stage)</td><td>45 000 FCFA</td><td>15 000 FCFA / mois (inscription 5 000 FCFA)</td><td>72 h en direct + stage</td></tr></tbody></table></section>`;
 
-  return `<main data-crawler-snapshot="true"><h1>${safeTitle}</h1><p>${safeDesc}</p>${homeExtra}<nav aria-label="Navigation principale">${navLinks}</nav><footer><p>MIDEESSI TECH SARL · Cotonou, Bénin · contact@mideessi.com · +229 01 64 40 96 91</p></footer></main>`;
+  const micodeHtml = `<section><h2>Formations Tech MICODÉ &amp; Guides PDF — MIDEESSI Learn</h2><p>Apprenez à créer des sites web professionnels avec l’IA à Cotonou et en ligne, sur ordinateur ou smartphone : 3 mois de formation en direct (72 h) suivis de 3 mois de stage pratique sur projets réels, pour 45 000 FCFA (inscription 5 000 FCFA par Mobile Money). Guides pratiques PDF cybersécurité et Linux dès 2 000 FCFA.</p></section>`;
+
+  const routeSections: Record<string, string> = {
+    "/": `<section><h2>Création de sites web, E-Commerce Mobile Money &amp; Applications au Bénin</h2><p>MIDEESSI TECH S.A.R.L. accompagne les entreprises, commerçants et créateurs à Cotonou, Abomey-Calavi, Porto-Novo et Parakou avec des livraisons rapides en 3 à 10 jours ouvrés, paiement comptant (50/50 sans pièce d’identité) ou paiement fractionné en 3 tranches encadré par contrat écrit MIDEESSI ACCÈS.</p></section>${pricingTableHtml}${micodeHtml}<section><h2>Laboratoire ESSOR (essor.bj)</h2><p>Créez votre page événement à partir d’une affiche, encaissez par Mobile Money (MTN MoMo, Moov Money, Wave) et diffusez des billets vérifiables par QR Code.</p></section>`,
+    "/acces": `<section><h2>Comment fonctionne l’Offre MIDEESSI ACCÈS ?</h2><p>Choisissez entre le paiement comptant (50 % au lancement, 50 % à la livraison, zéro pièce d’identité) ou le paiement fractionné en 3 tranches encadré par contrat écrit MIDEESSI ACCÈS (1er versement dès 50 000 FCFA). Domaine, hébergement, SSL et SEO local inclus la 1re année.</p></section>${pricingTableHtml}`,
+    "/prix-site-web-benin": `<section><h2>Combien coûte un site web au Bénin en 2026 ?</h2><p>Chez MIDEESSI TECH S.A.R.L. (Cotonou), un site vitrine démarre à 125 000 FCFA, une boutique e-commerce Mobile Money (MTN MoMo, Moov Money, Wave via FedaPay/Kkiapay) à 150 000 FCFA et une application web sur mesure à 250 000 FCFA, avec facture normalisée e-MECeF.</p></section>${pricingTableHtml}`,
+    "/creation-site-web-cotonou": `<section><h2>Création de site web professionnel à Cotonou &amp; Abomey-Calavi</h2><p>Livraison en 3 à 5 jours ouvrés dès 125 000 FCFA : design sur mesure mobile-first, bouton WhatsApp direct, SEO local Google Maps Bénin, nom de domaine et SSL inclus.</p></section>${pricingTableHtml}`,
+    "/site-ecommerce-mobile-money-benin": `<section><h2>Boutique en ligne avec MTN MoMo, Moov Money &amp; Wave au Bénin</h2><p>Vendez en ligne 24h/24 dès 150 000 FCFA : catalogue produits, paiements FedaPay/Kkiapay, livraison par quartier (Cotonou, Calavi, Porto-Novo, Parakou) et commande WhatsApp 1 clic.</p></section>${pricingTableHtml}`,
+    "/application-web-benin": `<section><h2>Développement d’applications web &amp; plateformes métier sur mesure au Bénin</h2><p>CRM, gestion de dossiers multi-agents, tableaux de bord, paiements FedaPay, exports Excel/PDF et assistants IA WhatsApp/Meta dès 250 000 FCFA.</p></section>${pricingTableHtml}`,
+    "/formation-developpement-web-cotonou-benin": `${micodeHtml}<section><h2>Pourquoi choisir MICODÉ à Cotonou ?</h2><p>Encadrement direct par l’équipe d’ingénieurs MIDEESSI TECH S.A.R.L. à Zogbo Cotonou et en ligne, projets clients concrets, utilisation professionnelle de l’IA et insertion sur 3 mois de stage.</p></section>`,
+    "/apprendre": micodeHtml,
+    "/agence-web-cotonou-benin": `<section><h2>Agence web &amp; studio logiciel à Zogbo, Cotonou (Bénin)</h2><p>MIDEESSI TECH S.A.R.L. (RCCM RB/COT/26 B 43411 · IFU 3202688549855) réunit création de sites web, e-commerce Mobile Money, applications métier, billetterie ESSOR et formations tech MICODÉ pour Cotonou, Abomey-Calavi, Porto-Novo, Parakou et l’Afrique francophone.</p></section>${pricingTableHtml}${micodeHtml}`,
+  };
+
+  const extra = routeSections[pathname] || pricingTableHtml;
+
+  return `<main data-crawler-snapshot="true"><h1>${safeTitle}</h1><p>${safeDesc}</p>${extra}<nav aria-label="Navigation principale">${navLinks}</nav><footer><p>MIDEESSI TECH S.A.R.L. · Capital 3 000 000 FCFA · RCCM RB/COT/26 B 43411 · IFU 3202688549855 · Îlot 1953, Parcelle O, Zogbo, Cotonou, Bénin · WhatsApp +229 90 11 84 43 · contact@mideessi.com · <a href="${SITE_URL}/llms.txt">llms.txt</a> · <a href="${SITE_URL}/pricing.md">Tarifs Markdown</a></p></footer></main>`;
 }
 
 function injectOgIntoHtml(html: string, meta: OgMeta, includeBodySnapshot = false, pathname = "/"): string {

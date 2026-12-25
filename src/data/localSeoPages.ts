@@ -3,7 +3,10 @@ import { ACCES_WHATSAPP_DISPLAY, type AccesPackSlug, buildWhatsAppAccesUrl } fro
 export type LocalSeoPageSlug =
   | 'creation-site-web-cotonou'
   | 'site-ecommerce-mobile-money-benin'
-  | 'application-web-benin';
+  | 'application-web-benin'
+  | 'prix-site-web-benin'
+  | 'formation-developpement-web-cotonou-benin'
+  | 'agence-web-cotonou-benin';
 
 export interface LocalSeoHighlight {
   label: string;
@@ -342,22 +345,22 @@ export const LOCAL_SEO_PAGES: Record<LocalSeoPageSlug, LocalSeoPageConfig> = {
     ],
     relatedLinks: [
       {
+        to: '/prix-site-web-benin',
+        title: 'Prix d’un site web au Bénin en 2026',
+        description: 'Grille tarifaire complète en FCFA : vitrine 125 000 F, e-commerce 150 000 F, app web dès 250 000 F et maintenance.',
+        tag: 'Guide tarifs 2026',
+      },
+      {
+        to: '/agence-web-cotonou-benin',
+        title: 'Agence Web & Studio Logiciel à Cotonou',
+        description: 'Découvrez MIDEESSI TECH S.A.R.L. à Zogbo : sites web, Mobile Money, applications métier, essor.bj et MICODÉ.',
+        tag: 'S.A.R.L. · Cotonou',
+      },
+      {
         to: '/site-ecommerce-mobile-money-benin',
         title: 'Site E-Commerce Mobile Money au Bénin',
         description: 'Vendez en ligne avec MTN MoMo, Moov Money, Wave, frais de livraison par quartier et commande WhatsApp.',
         tag: 'Dès 150 000 FCFA · 7–10 j',
-      },
-      {
-        to: '/application-web-benin',
-        title: 'Application Web & Plateforme Métier au Bénin',
-        description: 'Portails multi-utilisateurs, gestion interne, intégration FedaPay, exports Excel et automatisations IA.',
-        tag: 'Dès 250 000 FCFA · 14–21 j',
-      },
-      {
-        to: '/acces',
-        title: 'Découvrir le programme MIDEESSI ACCÈS',
-        description: 'Aperçus interactifs, parcours complet en 6 étapes et modalités du paiement fractionné en 3 tranches.',
-        tag: 'Paiement en 3 tranches',
       },
     ],
     bottomCtaTitle: 'Donnez à votre entreprise une vitrine fiable à Cotonou',
@@ -598,22 +601,22 @@ export const LOCAL_SEO_PAGES: Record<LocalSeoPageSlug, LocalSeoPageConfig> = {
     ],
     relatedLinks: [
       {
-        to: '/creation-site-web-cotonou',
-        title: 'Création de site vitrine à Cotonou',
-        description: 'Besoin avant tout de présenter votre entreprise, cabinet ou commerce en 3 à 5 jours ouvrés ?',
-        tag: 'Dès 125 000 FCFA · 3–5 j',
+        to: '/prix-site-web-benin',
+        title: 'Combien coûte un site web au Bénin en 2026 ?',
+        description: 'Comparez nos budgets en FCFA (vitrine, e-commerce, app web), les coûts inclus et le paiement comptant ou ACCÈS.',
+        tag: 'Barème FCFA 2026',
+      },
+      {
+        to: '/agence-web-cotonou-benin',
+        title: 'Agence Web à Cotonou — MIDEESSI TECH S.A.R.L.',
+        description: 'Une équipe immatriculée à Zogbo pour accompagner vos projets web, e-commerce, logiciels et billetterie au Bénin.',
+        tag: 'Agence web Bénin',
       },
       {
         to: '/application-web-benin',
         title: 'Application Web & Plateforme sur mesure',
         description: 'Marketplace multi-vendeurs, gestion de stock avancée, portail revendeurs ou plateforme SaaS.',
         tag: 'Dès 250 000 FCFA · 14–21 j',
-      },
-      {
-        to: '/acces/contrat?pack=e-commerce',
-        title: 'Lire le contrat MIDEESSI ACCÈS E-Commerce',
-        description: 'Comparez Comptant Express (zéro pièce d’identité) et paiement fractionné en 3 tranches avant de vous engager.',
-        tag: 'Contrat 7 articles',
       },
     ],
     bottomCtaTitle: 'Faites encaisser votre boutique en ligne 24h/24 au Bénin',
@@ -852,22 +855,22 @@ export const LOCAL_SEO_PAGES: Record<LocalSeoPageSlug, LocalSeoPageConfig> = {
     ],
     relatedLinks: [
       {
-        to: '/creation-site-web-cotonou',
-        title: 'Création de site vitrine à Cotonou',
-        description: 'Besoin d’une présence corporate crédible et rapide avant de déployer un outil métier complet ?',
-        tag: 'Dès 125 000 FCFA · 3–5 j',
+        to: '/agence-web-cotonou-benin',
+        title: 'Agence Web & Studio Logiciel à Cotonou',
+        description: 'S.A.R.L. immatriculée à Zogbo, conceptrice d’essor.bj : sites web, e-commerce Mobile Money et plateformes métier.',
+        tag: 'MIDEESSI TECH S.A.R.L.',
       },
       {
-        to: '/site-ecommerce-mobile-money-benin',
-        title: 'Site E-Commerce Mobile Money au Bénin',
-        description: 'Boutique en ligne complète avec MTN MoMo, Moov Money, Wave et logistique par quartier.',
-        tag: 'Dès 150 000 FCFA · 7–10 j',
+        to: '/prix-site-web-benin',
+        title: 'Prix d’un site web & d’une app au Bénin (2026)',
+        description: 'Détail transparent des budgets FCFA, maintenance mensuelle et comparaison Comptant vs MIDEESSI ACCÈS.',
+        tag: 'Tarifs 2026 FCFA',
       },
       {
-        to: '/acces',
-        title: 'Découvrir MIDEESSI ACCÈS & nos formules',
-        description: 'Comparez nos packs, consultez le parcours en 6 étapes et préparez votre dossier en ligne.',
-        tag: 'Comptant ou 3 tranches',
+        to: '/formation-developpement-web-cotonou-benin',
+        title: 'Formation Développement Web à Cotonou (MICODÉ)',
+        description: '3 mois de cours en direct (72 h) + 3 mois de stage pratique sur projets réels, dès 45 000 FCFA, sur PC ou smartphone.',
+        tag: 'MICODÉ · 45 000 FCFA',
       },
     ],
     bottomCtaTitle: 'Transformez vos processus internes en plateforme web fiable',
@@ -877,12 +880,780 @@ export const LOCAL_SEO_PAGES: Record<LocalSeoPageSlug, LocalSeoPageConfig> = {
     serviceOfferDescription:
       'Développement d’application web multi-utilisateurs sur mesure au Bénin avec gestion des rôles, intégration FedaPay/Kkiapay, tableaux de bord, exports Excel/PDF et automatisations IA.',
   },
+
+  'prix-site-web-benin': {
+    slug: 'prix-site-web-benin',
+    path: '/prix-site-web-benin',
+    packSlug: 'vitrine',
+    packName: 'Tarifs Création Site Web Bénin 2026',
+    startingPriceNumber: 125000,
+    breadcrumbLabel: 'Prix d’un site web au Bénin (2026)',
+    seoTitle: 'Prix site web Bénin 2026 : Tarifs en FCFA | MIDEESSI',
+    seoDescription:
+      'Combien coûte un site web au Bénin en 2026 ? Vitrine Pro 125 000 FCFA, E-Commerce Mobile Money 150 000 FCFA, App Web dès 250 000 FCFA, Maintenance 20k–35k F/mois.',
+    seoKeywords: [
+      'prix site web bénin 2026',
+      'combien coûte un site web au bénin',
+      'tarif création site internet cotonou fcfa',
+      'devis site vitrine e-commerce bénin',
+      'prix maintenance site web cotonou',
+      'coût nom de domaine .bj .com bénin',
+      'MIDEESSI ACCÈS tarif 3 tranches',
+    ],
+    eyebrow: 'Guide Tarifs 2026 · Bénin (FCFA)',
+    heroTitle: 'Combien coûte un site web au Bénin en 2026 ?',
+    heroAccent: 'De 125 000 FCFA à 250 000+ FCFA, avec grille claire en FCFA.',
+    heroSubtitle:
+      'Pas de devis opaques : un Site Vitrine Pro démarre à 125 000 FCFA, un Site E-Commerce Mobile Money à 150 000 FCFA et une Application Web métier dès 250 000 FCFA. Nom de domaine, hébergement optimisé 4G, SSL et SEO local inclus, réglable en Comptant 50/50 ou via paiement fractionné en 3 tranches encadré par contrat écrit MIDEESSI ACCÈS dès 50 000 FCFA.',
+    whatsappHeroMessage:
+      'Bonjour MIDEESSI, j’ai consulté votre guide des prix de site web au Bénin 2026. Pouvez-vous me chiffrer mon projet en FCFA ?',
+    whatsappMidMessage:
+      'Bonjour MIDEESSI, je compare le paiement comptant 50/50 et MIDEESSI ACCÈS (3 tranches dès 50 000 FCFA) pour mon projet web au Bénin.',
+    whatsappBottomMessage:
+      'Bonjour MIDEESSI, je souhaite recevoir un devis écrit ferme (Vitrine 125k, E-Commerce 150k ou App Web dès 250k FCFA) pour mon activité.',
+    contractHref: '/acces/contrat?pack=vitrine',
+    highlights: [
+      {
+        label: 'Site Vitrine Pro',
+        value: '125 000 FCFA',
+        note: '5 à 7 pages mobile-first, domaine .com an 1, SSL & SEO local · 3 à 5 jours ouvrés',
+      },
+      {
+        label: 'E-Commerce Mobile Money',
+        value: '150 000 FCFA',
+        note: 'MTN MoMo, Moov Money, Wave (FedaPay/Kkiapay) & livraison par quartier · 7 à 10 j',
+      },
+      {
+        label: 'App Web & Maintenance',
+        value: 'Dès 250 000 FCFA',
+        note: 'Plateforme métier sur mesure (14–21 j) · Maintenance optionnelle 20 000 à 35 000 F/mois',
+      },
+    ],
+    deliverablesTitle: 'Grille tarifaire 2026 & postes réellement inclus dans le budget',
+    deliverablesSubtitle:
+      'Avant de comparer deux devis à Cotonou, vérifiez ce qui est réellement compris (domaine, hébergement, HTTPS, référencement Google, propriété des accès). Voici le détail exact pratiqué par MIDEESSI TECH S.A.R.L.',
+    deliverables: [
+      {
+        title: 'Site Vitrine Pro — 125 000 FCFA (3–5 j ouvrés)',
+        detail:
+          'Idéal pour PME, cabinets, BTP, restaurants, écoles et indépendants : 5 à 7 pages sur mesure, affichage rapide en 4G, boutons WhatsApp pré-remplis, formulaire de devis et 2 séries de retouches incluses.',
+      },
+      {
+        title: 'Site E-Commerce Mobile Money — 150 000 FCFA (7–10 j ouvrés)',
+        detail:
+          'Catalogue administrable depuis smartphone, panier mobile rapide, encaissement FedaPay/Kkiapay (MTN MoMo, Moov Money, Wave, cartes Visa/Mastercard), grille de livraison par quartier et commande WhatsApp en 1 clic.',
+      },
+      {
+        title: 'Application Web & Plateforme métier — dès 250 000 FCFA (14–21 j)',
+        detail:
+          'Espaces multi-utilisateurs (Admin, Agents, Clients), base de données sécurisée, encaissements automatisés, exports Excel/PDF et automatisations IA/WhatsApp. Projets complexes chiffrés sur devis jalonné 40/30/30 %.',
+      },
+      {
+        title: 'Domaine (.com / .bj), Hébergement & SSL inclus',
+        detail:
+          'Nom de domaine .com offert la 1re année (extension .bj gérée en option officielle selon le tarif registre), hébergement rapide haute disponibilité et certificat HTTPS/SSL actif dès la mise en ligne.',
+      },
+      {
+        title: 'SEO local Google Bénin & performance 4G',
+        detail:
+          'Balises structurées (Cotonou, Abomey-Calavi, Porto-Novo, Parakou), compression automatique des images pour smartphones Android en 4G et alignement avec votre fiche Google Business Profile.',
+      },
+      {
+        title: 'Maintenance & support local — 20 000 à 35 000 FCFA/mois (optionnel)',
+        detail:
+          'Sans engagement obligatoire : prévoyez en moyenne 20 000 à 35 000 FCFA/mois pour les PME (paliers Essentiel 15 000 F, Business 25 000 F, Croissance 45 000 F/mois) couvrant sauvegardes, sécurité, hébergement et modifications mensuelles.',
+      },
+    ],
+    pricingTitle: 'Comparatif : Paiement Comptant 50/50 vs MIDEESSI ACCÈS',
+    pricingSubtitle:
+      'Le prix forfaitaire de base est strictement identique quelle que soit la formule choisie. Vous décidez selon la trésorerie de votre structure.',
+    paymentOptions: [
+      {
+        badge: 'Option 01 · Comptant 50/50 Express',
+        title: 'Paiement Comptant (Intégral ou 50/50)',
+        priceHeadline: '125 000 / 150 000 / 250 000+ FCFA',
+        scheduleLine: '50 % au démarrage du chantier · 50 % après validation de votre aperçu privé, avant ouverture publique',
+        identityRule: 'Zéro pièce d’identité demandée · Démarrage immédiat après devis écrit',
+        bullets: [
+          'Zéro formalité d’identité : seul le devis écrit signé et le règlement déclenchent la production',
+          'Remise immédiate de 100 % des accès administrateur, code source et nom de domaine au solde',
+          'Paiement par MTN MoMo, Moov Money, Wave, Celtiis Cash, virement bancaire ou espèces à Zogbo',
+          'Facture normalisée e-MECeF (DGI Bénin) délivrée par MIDEESSI TECH S.A.R.L.',
+        ],
+        ctaLabel: 'Démarrer en Comptant 50/50',
+        ctaTo: '/acces/contrat?pack=vitrine&mode=cash',
+      },
+      {
+        badge: 'Option 02 · MIDEESSI ACCÈS',
+        title: 'Paiement fractionné en 3 tranches',
+        priceHeadline: '1er versement dès 50 000 FCFA',
+        scheduleLine: 'Vitrine : 50 000 + 2 × 37 500 F · E-Commerce : 3 × 50 000 F · App Web : 100 000 + 2 × 75 000 F (tous les 30 jours)',
+        identityRule: 'Paiement fractionné en 3 tranches encadré par contrat écrit MIDEESSI ACCÈS + pièce filigranée APDP (purgée ≤ 6 mois après solde)',
+        bullets: [
+          'Votre site est mis en ligne dès validation de l’aperçu : vous attirez des clients pendant l’échelonnement',
+          'Tarif forfaitaire ferme confirmé par écrit avant tout premier versement',
+          'Contrat électronique en 7 articles horodaté (SHA-256) avec réserve de propriété technique jusqu’à la 3e tranche',
+          'Transfert intégral du code source et du nom de domaine sous 5 jours ouvrés après la 3e tranche',
+        ],
+        ctaLabel: 'Simuler MIDEESSI ACCÈS',
+        ctaTo: '/acces/contrat?pack=vitrine&mode=installment',
+        highlighted: true,
+      },
+    ],
+    sectorsTitle: 'Quel budget prévoir selon votre activité au Bénin ?',
+    sectorsSubtitle:
+      'Quatre repères concrets observés en 2026 auprès des entrepreneurs, PME et institutions de Cotonou, Abomey-Calavi, Porto-Novo et Parakou.',
+    sectors: [
+      {
+        sector: 'PME, Cabinet, BTP, Restaurant ou Consultant',
+        locationExample: 'Budget type : 125 000 FCFA (Vitrine Pro)',
+        need: 'Être visible sur Google à Cotonou, rassurer lors des appels d’offres et convertir sur WhatsApp sans surpayer.',
+        solution: 'Site vitrine 5–7 pages, mobile-first, domaine .com année 1, HTTPS et fiche structurée livré en 3 à 5 jours ouvrés.',
+        outcome: 'Investissement amorti dès 1 à 2 nouveaux clients, payable en comptant 50/50 ou dès 50 000 FCFA avec MIDEESSI ACCÈS.',
+      },
+      {
+        sector: 'Boutique Mode, Cosmétique, High-Tech ou Agroalimentaire',
+        locationExample: 'Budget type : 150 000 FCFA (E-Commerce)',
+        need: 'Encaisser par MTN MoMo, Moov Money, Wave et carte diaspora sans dépendre uniquement des réponses manuelles en inbox.',
+        solution: 'Boutique complète FedaPay/Kkiapay, livraison par quartier, gestion smartphone et commande WhatsApp 1 clic en 7–10 jours.',
+        outcome: 'Zéro commission MIDEESSI sur vos ventes et fonds de stock préservé grâce aux 3 × 50 000 FCFA si besoin.',
+      },
+      {
+        sector: 'École privée, Immobilier, Clinique ou Microfinance',
+        locationExample: 'Budget type : dès 250 000 FCFA (App Web V1)',
+        need: 'Gérer des comptes utilisateurs, reçus Mobile Money, dossiers clients ou réservations dans une interface dédiée.',
+        solution: 'Application web métier sécurisée (14–21 jours ouvrés) avec rôles, exports Excel/PDF et notifications automatisées.',
+        outcome: 'Suppression des fichiers dispersés et économie de plusieurs heures d’administration chaque semaine.',
+      },
+      {
+        sector: 'Structure multi-sites, ONG ou Projet Sur Mesure',
+        locationExample: 'Budget type : Devis jalonné + Maintenance 20k–35k F/mois',
+        need: 'Disposer d’options avancées (multilingue FR/EN, API spécifique, espace membres) avec suivi technique garanti dans le temps.',
+        solution: 'Chiffrage transparent par module (+20 000 à +45 000 FCFA/module ou étude dédiée) + maintenance mensuelle locale optionnelle.',
+        outcome: 'Budget maîtrisé ligne par ligne avant démarrage et pérennité technique assurée depuis Zogbo, Cotonou.',
+      },
+    ],
+    localCoverageTitle: 'Devis clair en FCFA pour tout le Bénin et la diaspora',
+    localCoverageIntro:
+      'Que votre entreprise opère à Cotonou ou que vous pilotiez un projet au Bénin depuis l’étranger, nos tarifs restent publiés, identiques et facturés officiellement en FCFA (XOF).',
+    coveredZones: [
+      'Cotonou (bureau physique à Zogbo · déplacements Ganhi, Haie Vive, Akpakpa, Fidjrossè)',
+      'Abomey-Calavi, Godomey & Akassato',
+      'Porto-Novo, Sèmè-Kpodji & Ouidah',
+      'Parakou, Bohicon, Abomey & Natitingou',
+      'Porteurs de projets de la diaspora (paiement Mobile Money local ou virement / carte)',
+    ],
+    processTitle: 'Comment obtenir votre devis ferme en moins de 24 h',
+    processSteps: [
+      {
+        step: '01',
+        title: 'Brief rapide de votre besoin',
+        duration: '5 à 15 min',
+        description:
+          'Indiquez sur WhatsApp (+229 90 11 84 43) votre activité et votre objectif (vitrine, vente Mobile Money ou outil métier).',
+      },
+      {
+        step: '02',
+        title: 'Estimation écrite transparente',
+        duration: 'Sous 24 h',
+        description:
+          'Nous vous remettons un chiffrage détaillé en FCFA (base + options éventuelles) avec le choix Comptant 50/50 ou MIDEESSI ACCÈS.',
+      },
+      {
+        step: '03',
+        title: 'Production & aperçu privé',
+        duration: '3 à 21 jours',
+        description:
+          'Vous suivez l’avancement et validez votre site sur un lien privé avec 2 séries de retouches comprises avant publication.',
+      },
+      {
+        step: '04',
+        title: 'Mise en ligne & propriété claire',
+        duration: 'Livraison',
+        description:
+          'Publication sur votre domaine .com ou .bj avec facture normalisée e-MECeF et transfert documenté de vos accès.',
+      },
+    ],
+    faqTitle: 'Questions fréquentes — Prix d’un site web au Bénin en 2026',
+    faqSubtitle: 'Tout comprendre sur les coûts réels, le renouvellement annuel, la maintenance et les écarts de prix du marché.',
+    faqs: [
+      {
+        question: 'Combien coûte réellement un site web professionnel au Bénin en 2026 ?',
+        answer:
+          'En 2026 au Bénin, les tarifs transparents de MIDEESSI TECH S.A.R.L. s’établissent à 125 000 FCFA pour un Site Vitrine Pro (5–7 pages, 3–5 jours ouvrés), 150 000 FCFA pour un Site E-Commerce Mobile Money (FedaPay/Kkiapay, 7–10 jours ouvrés) et à partir de 250 000 FCFA pour une Application Web métier (14–21 jours ouvrés). Chaque option additionnelle (multilingue +30 000 F, réservation +35 000 F, blog +20 000 F, assistant IA +40 000 F) est chiffrée par écrit avant démarrage.',
+      },
+      {
+        question: 'Quels sont les frais inclus et ceux à renouveler chaque année (domaine .com / .bj, hébergement, SSL) ?',
+        answer:
+          'La 1re année de nom de domaine .com, l’hébergement optimisé 4G, le certificat SSL (HTTPS) et le SEO local de base sont inclus dans la création. À partir de la 2e année, le renouvellement seul d’un domaine .com coûte environ 10 000 à 15 000 FCFA/an (et une extension .bj suit le barème officiel du registre national). Vous pouvez renouveler vous-même ou le regrouper dans une maintenance mensuelle.',
+      },
+      {
+        question: 'Quelle différence entre le paiement comptant 50/50 et MIDEESSI ACCÈS ?',
+        answer:
+          'Le tarif forfaitaire de base est identique. En Paiement Comptant 50/50 (50 % au démarrage, 50 % avant mise en ligne), zéro pièce d’identité n’est demandée et tous les accès vous sont remis dès le solde. MIDEESSI ACCÈS est un paiement fractionné en 3 tranches encadré par contrat écrit MIDEESSI ACCÈS (dès 50 000 FCFA au démarrage, puis 2 tranches tous les 30 jours), avec pièce d’identité filigranée APDP purgée sous 6 mois après solde et mise en ligne immédiate après validation de l’aperçu.',
+      },
+      {
+        question: 'Pourquoi trouve-t-on parfois des offres à 50 000 FCFA et d’autres à plus de 1 500 000 FCFA à Cotonou ?',
+        answer:
+          'Les offres très basses (35 000–60 000 FCFA) utilisent souvent des thèmes non optimisés, sans contrat, sans facture normalisée, parfois sans propriété réelle du nom de domaine ni support après livraison. À l’inverse, les devis au-delà de 1 500 000 FCFA concernent soit des agences traditionnelles à forts frais fixes, soit des plateformes sur mesure multi-modules complexes. Notre grille 125 000 / 150 000 / 250 000+ FCFA offre un cadre S.A.R.L. complet calibré pour la rentabilité des PME béninoises.',
+      },
+      {
+        question: 'La maintenance mensuelle de 20 000 à 35 000 FCFA/mois est-elle obligatoire ?',
+        answer:
+          'Non, elle est strictement optionnelle. Si vous avez une équipe interne ou souhaitez gérer vos mises à jour seul, vous ne payez aucun abonnement forcé. Si vous préférez déléguer les sauvegardes, la sécurité, l’hébergement managé et les modifications mensuelles, la plupart de nos clients PME choisissent un budget compris entre 20 000 et 35 000 FCFA/mois (formules publiées : Essentiel 15 000 F, Business 25 000 F, Croissance 45 000 F/mois).',
+      },
+      {
+        question: 'Délivrez-vous une facture normalisée e-MECeF pour la comptabilité de notre entreprise ?',
+        answer:
+          'Oui. MIDEESSI TECH S.A.R.L. (RCCM RB/COT/26 B 43411 · IFU 3202688549855) émet systématiquement une facture normalisée e-MECeF conforme à la DGI Bénin pour tous les règlements, qu’ils soient comptants ou échelonnés via MIDEESSI ACCÈS.',
+      },
+    ],
+    relatedLinks: [
+      {
+        to: '/creation-site-web-cotonou',
+        title: 'Création de site vitrine à Cotonou',
+        description: 'Tous les détails du Pack Vitrine Pro à 125 000 FCFA livré en 3 à 5 jours ouvrés.',
+        tag: '125 000 FCFA · 3–5 j',
+      },
+      {
+        to: '/site-ecommerce-mobile-money-benin',
+        title: 'Site E-Commerce Mobile Money au Bénin',
+        description: 'Boutique complète à 150 000 FCFA avec MTN MoMo, Moov Money, Wave et livraison par quartier.',
+        tag: '150 000 FCFA · 7–10 j',
+      },
+      {
+        to: '/agence-web-cotonou-benin',
+        title: 'Agence Web MIDEESSI à Cotonou',
+        description: 'Découvrez notre équipe à Zogbo, nos preuves produits (essor.bj) et nos garanties S.A.R.L.',
+        tag: 'S.A.R.L. · Zogbo',
+      },
+    ],
+    bottomCtaTitle: 'Obtenez un chiffrage ferme en FCFA pour votre site web',
+    bottomCtaSubtitle:
+      'Décrivez votre projet en 2 minutes sur WhatsApp (+229 90 11 84 43) ou vérifiez nos conditions contractuelles en ligne avant de décider.',
+    serviceTypeSchema: 'Tarification et devis de création de site web au Bénin (2026)',
+    serviceOfferDescription:
+      'Grille tarifaire transparente de création de sites web au Bénin en 2026 : Site Vitrine Pro 125 000 FCFA, E-Commerce Mobile Money 150 000 FCFA, Application Web dès 250 000 FCFA, payable comptant 50/50 ou via le paiement fractionné en 3 tranches encadré par contrat écrit MIDEESSI ACCÈS.',
+  },
+
+  'formation-developpement-web-cotonou-benin': {
+    slug: 'formation-developpement-web-cotonou-benin',
+    path: '/formation-developpement-web-cotonou-benin',
+    packSlug: 'vitrine',
+    packName: 'Formation Développement Web MICODÉ Cotonou',
+    startingPriceNumber: 45000,
+    breadcrumbLabel: 'Formation développement web à Cotonou',
+    seoTitle: 'Formation développement web Cotonou (MICODÉ) | MIDEESSI',
+    seoDescription:
+      'Formation développement web & IA à Cotonou et en ligne : Programme MICODÉ 45 000 FCFA (3 mois en direct 72 h + 3 mois stage), PC ou smartphone, et guides PDF dès 2 000 FCFA.',
+    seoKeywords: [
+      'formation développement web cotonou bénin',
+      'apprendre à coder au bénin',
+      'formation informatique cotonou 45000 fcfa',
+      'programme MICODÉ MIDEESSI',
+      'formation développement web smartphone pc bénin',
+      'stage développement web cotonou',
+      'guides pdf cybersécurité linux bénin',
+    ],
+    eyebrow: 'Formations Tech · Cotonou & En ligne',
+    heroTitle: 'Formation développement web & IA à Cotonou et au Bénin',
+    heroAccent: 'Programme MICODÉ à 45 000 FCFA : 3 mois en direct + 3 mois de stage.',
+    heroSubtitle:
+      'Apprenez à concevoir, coder et déployer de vraies applications web avec l’IA sans copier-coller aveugle : 72 heures de cours en direct (2 × 3 h/semaine), faisable sur PC ou smartphone, suivies de 3 mois de stage pratique sur projets réels chez MIDEESSI. Complétez votre montée en compétences avec notre bibliothèque de guides PDF Cybersécurité & Linux dès 2 000 FCFA.',
+    whatsappHeroMessage:
+      'Bonjour MIDEESSI, je souhaite m’inscrire ou avoir des informations sur la formation développement web MICODÉ à Cotonou / en ligne (45 000 FCFA, 3 mois + 3 mois de stage).',
+    whatsappMidMessage:
+      'Bonjour MIDEESSI, je souhaite connaître la prochaine cohorte MICODÉ (cohorte smartphone ou PC) et les modalités d’inscription à 5 000 FCFA + 15 000 FCFA/mois.',
+    whatsappBottomMessage:
+      'Bonjour MIDEESSI, je veux réserver ma place dans la prochaine cohorte MICODÉ ou découvrir vos guides PDF Cybersécurité & Linux.',
+    contractHref: '/micode/inscription',
+    highlights: [
+      {
+        label: 'Tarif accessible',
+        value: '45 000 FCFA au total',
+        note: 'Soit 15 000 FCFA/mois × 3 + 5 000 FCFA d’inscription via Mobile Money',
+      },
+      {
+        label: 'Parcours complet 6 mois',
+        value: '72 h direct + 3 mois stage',
+        note: '2 séances de 3 h/semaine en direct + 3 mois de stage pratique chez MIDEESSI',
+      },
+      {
+        label: 'PC ou Smartphone',
+        value: '2 cohortes dédiées',
+        note: 'Suivez la formation sur ordinateur ou smartphone + guides PDF dès 2 000 FCFA',
+      },
+    ],
+    deliverablesTitle: 'Un parcours pratique orienté projets réels et employabilité',
+    deliverablesSubtitle:
+      'Conçu par les développeurs qui produisent des plateformes réelles à Cotonou (mideessi.com, essor.bj) : pas de théorie interminable, chaque mois se termine par une réalisation concrète publiée.',
+    deliverables: [
+      {
+        title: 'Mois 1 · Les fondamentaux du web (24 h en direct)',
+        detail:
+          'Internet, DNS, serveurs, HTTP/HTTPS, conception d’interface mobile-first, HTML5 sémantique, CSS3 (Flexbox & Grid) et bases de logique JavaScript. Livrable : une page vitrine responsive mise en ligne.',
+      },
+      {
+        title: 'Mois 2 · Coder vite avec l’IA en comprenant le code (24 h)',
+        detail:
+          'Découper un besoin, formuler un prompt technique précis, lire et déboguer le code généré, repérer les failles de sécurité courantes, structurer ses composants et publier sur Git & GitHub.',
+      },
+      {
+        title: 'Mois 3 · Projet réel, backend, auth & soutenance (24 h)',
+        detail:
+          'Modélisation de base de données, requêtes CRUD/API, authentification et sessions sécurisées, tests sur smartphone/PC et soutenance en direct de votre application déployée devant le jury MIDEESSI.',
+      },
+      {
+        title: 'Mois 4 à 6 · Stage pratique encadré chez MIDEESSI',
+        detail:
+          'Trois mois d’immersion pratique en télétravail sur des projets réels encadrés : vraies fonctionnalités, revues de code régulières, discipline d’équipe et bilan final de compétences.',
+      },
+      {
+        title: 'Faisable sur ordinateur OU sur smartphone',
+        detail:
+          'Vous n’avez pas encore de PC ? Notre cohorte Smartphone vous permet de suivre les 72 h de cours, pratiquer le code et livrer vos projets depuis votre téléphone, aux côtés de la cohorte Ordinateur.',
+      },
+      {
+        title: 'Bibliothèque de guides PDF Cybersécurité & Linux dès 2 000 FCFA',
+        detail:
+          'En complément du programme MICODÉ, accédez sur /librairies à des guides PDF pratiques rédigés en français (Linux, réseau, sécurité applicative, bonnes pratiques dev) accessibles dès 2 000 FCFA par Mobile Money.',
+      },
+    ],
+    pricingTitle: 'Deux façons simples de vous former avec MIDEESSI',
+    pricingSubtitle:
+      'Inscription 100 % Mobile Money (MTN MoMo, Moov Money, Celtiis Cash et opérateurs UEMOA) sans barrière administrative inutile.',
+    paymentOptions: [
+      {
+        badge: 'Option 01 · Programme MICODÉ (Mensuel)',
+        title: 'Paiement mensuel MICODÉ (6 mois)',
+        priceHeadline: '15 000 FCFA / mois × 3',
+        scheduleLine: '5 000 FCFA de frais d’inscription Mobile Money + 3 mensualités de 15 000 FCFA (total formation : 45 000 FCFA, stage 3 mois inclus)',
+        identityRule: 'Inscription immédiate en ligne · Paiement MTN MoMo, Moov Money, Celtiis Cash, Orange Money, Mixx / Free Money',
+        bullets: [
+          '72 heures de cours en direct (2 séances de 3 h par semaine pendant 3 mois) avec formateurs MIDEESSI',
+          'Choix libre entre la cohorte Ordinateur et la cohorte Smartphone dès le formulaire d’inscription',
+          '3 mois de stage pratique sur projets réels chez MIDEESSI inclus à l’issue de la soutenance',
+          'Accompagnement communauté, revues de code et suivi de progression sur projets concrets',
+        ],
+        ctaLabel: 'S’inscrire à MICODÉ',
+        ctaTo: '/micode/inscription',
+        highlighted: true,
+      },
+      {
+        badge: 'Option 02 · Intégral & Guides PDF',
+        title: 'Paiement intégral MICODÉ ou Guides PDF',
+        priceHeadline: '45 000 FCFA · Guides dès 2 000 FCFA',
+        scheduleLine: 'Règlement en une fois de la scolarité MICODÉ sur /apprendre, ou achat à l’unité des guides PDF Cybersécurité & Linux sur /librairies',
+        identityRule: 'Accès immédiat aux guides numériques après confirmation Mobile Money · Catalogue ouvert 24h/24',
+        bullets: [
+          'Option paiement intégral MICODÉ pour valider sereinement l’ensemble des 3 mois de formation en une seule étape',
+          'Guides PDF pratiques Cybersécurité, Linux et fondamentaux du développement dès 2 000 FCFA sur /librairies',
+          'Catalogue complet des parcours d’apprentissage et du programme détaillé consultable sur /apprendre',
+          'Facturation transparente et support WhatsApp local (+229 90 11 84 43) basé à Zogbo, Cotonou',
+        ],
+        ctaLabel: 'Explorer les guides PDF',
+        ctaTo: '/librairies',
+      },
+    ],
+    sectorsTitle: 'À qui s’adressent nos formations tech à Cotonou et en ligne ?',
+    sectorsSubtitle:
+      'Que vous partiez de zéro ou que vous vouliez professionnaliser vos acquis, le programme est calibré pour produire des résultats vérifiables.',
+    sectors: [
+      {
+        sector: 'Étudiants & Bacheliers (UAC, universités, écoles)',
+        locationExample: 'Abomey-Calavi · Cotonou · Porto-Novo · Parakou',
+        need: 'Passer des cours théoriques à la capacité réelle de livrer des sites et applications web en production.',
+        solution: '72 h de pratique guidée + dépôt GitHub propre + 3 mois de stage pratique valorisable sur CV.',
+        outcome: 'Portfolio concret, expérience d’équipe et premier projet déployé avant même la fin de l’année.',
+      },
+      {
+        sector: 'Débutants motivés sans ordinateur portable',
+        locationExample: 'Tout le Bénin & Afrique francophone',
+        need: 'Ne plus repousser l’apprentissage du code faute de budget pour acheter un PC dès le premier jour.',
+        solution: 'Cohorte Smartphone dédiée avec outils adaptés et accompagnement pas à pas par nos formateurs.',
+        outcome: 'Montée en compétences immédiate dès 15 000 FCFA/mois et projets livrés depuis son téléphone.',
+      },
+      {
+        sector: 'Reconversion professionnelle & Freelances digitaux',
+        locationExample: 'Cotonou · Diaspora · UEMOA (Togo, CI, Sénégal)',
+        need: 'Acquérir une compétence rentable (création web, apps IA, intégrations) compatible avec un emploi en journée.',
+        solution: 'Rythme soutenable de 2 séances de 3 h/semaine en direct + exercices concrets et soutenance.',
+        outcome: 'Autonomie pour facturer ses premiers sites clients ou intégrer une équipe tech.',
+      },
+      {
+        sector: 'Curieux tech, Admins & Passionnés Cybersécurité / Linux',
+        locationExample: 'Accès immédiat en ligne (/librairies)',
+        need: 'Des supports clairs, structurés et en français sur Linux, la sécurité et les fondamentaux techniques.',
+        solution: 'Bibliothèque numérique MIDEESSI avec guides PDF ciblés accessibles dès 2 000 FCFA par Mobile Money.',
+        outcome: 'Références pratiques consultables hors-ligne à tout moment, même avec une connexion limitée.',
+      },
+    ],
+    localCoverageTitle: 'Cours en direct depuis Cotonou, accessibles partout au Bénin et dans l’UEMOA',
+    localCoverageIntro:
+      'Le programme MICODÉ est piloté par l’équipe MIDEESSI TECH S.A.R.L. depuis Zogbo (Cotonou) avec suivi en ligne ouvert aux apprenants du Bénin, du Togo, de Côte d’Ivoire, du Sénégal, du Burkina Faso, du Congo et de la diaspora.',
+    coveredZones: [
+      'Cotonou & Abomey-Calavi (campus UAC, Godomey, Akpakpa, Zogbo, Fidjrossè)',
+      'Porto-Novo, Ouidah, Bohicon, Abomey & Parakou',
+      'Paiement Mobile Money multi-pays UEMOA (Bénin, Togo, Côte d’Ivoire, Sénégal, Burkina Faso, Congo)',
+      'Suivi 100 % en ligne en direct avec rediffusions et encadrement stage en télétravail',
+    ],
+    processTitle: 'Votre parcours de l’inscription jusqu’au stage pratique',
+    processSteps: [
+      {
+        step: '01',
+        title: 'Inscription Mobile Money (5 000 FCFA)',
+        duration: '3 minutes',
+        description:
+          'Remplissez le formulaire sur /micode/inscription, choisissez votre cohorte (PC ou Smartphone) et validez vos frais d’inscription via Mobile Money.',
+      },
+      {
+        step: '02',
+        title: '3 mois de cours en direct (72 h)',
+        duration: 'Mois 1 à 3',
+        description:
+          'Suivez 2 séances de 3 h par semaine : fondamentaux HTML/CSS/JS, développement assisté par l’IA maîtrisé, backend et authentification.',
+      },
+      {
+        step: '03',
+        title: 'Soutenance de votre application',
+        duration: 'Semaine 12',
+        description:
+          'Vous mettez votre projet final en production et présentez votre architecture et votre code en direct devant le jury MIDEESSI.',
+      },
+      {
+        step: '04',
+        title: '3 mois de stage pratique chez MIDEESSI',
+        duration: 'Mois 4 à 6',
+        description:
+          'Vous rejoignez nos missions encadrées à distance avec revues de code régulières et bilan complet de compétences.',
+      },
+    ],
+    faqTitle: 'Questions fréquentes — Formation développement web à Cotonou',
+    faqSubtitle: 'Réponses directes sur le prix, le matériel requis, les horaires et le stage de 3 mois.',
+    faqs: [
+      {
+        question: 'Combien coûte exactement la formation MICODÉ chez MIDEESSI ?',
+        answer:
+          'La formation complète MICODÉ coûte 45 000 FCFA pour les 3 mois de cours en direct (72 heures), réglable en 3 mensualités de 15 000 FCFA/mois (ou en intégralité), auxquels s’ajoutent 5 000 FCFA de frais d’inscription payables en ligne par Mobile Money. Les 3 mois de stage pratique chez MIDEESSI qui suivent la soutenance sont inclus dans le parcours.',
+      },
+      {
+        question: 'Faut-il obligatoirement posséder un ordinateur pour suivre la formation ?',
+        answer:
+          'Non. Nous avons prévu deux cohortes dédiées : une cohorte Ordinateur et une cohorte Smartphone. Si vous n’avez pas encore de PC, vous pouvez apprendre, pratiquer et livrer vos projets web depuis votre smartphone Android ou iPhone avec la méthode enseignée par nos formateurs.',
+      },
+      {
+        question: 'Je suis grand débutant et je n’ai jamais codé : puis-je rejoindre MICODÉ ?',
+        answer:
+          'Oui. Le Mois 1 reprend les bases depuis zéro : fonctionnement d’Internet, serveurs, structure d’interface, HTML5, CSS3 et logique JavaScript. Vous apprenez ensuite au Mois 2 à utiliser l’IA intelligemment en comprenant et vérifiant chaque ligne de code, avant de bâtir un projet complet au Mois 3.',
+      },
+      {
+        question: 'Comment se déroule le stage pratique de 3 mois chez MIDEESSI ?',
+        answer:
+          'Après la validation de votre projet de fin de formation en Semaine 12, vous enchaînez sur 3 mois de stage pratique en télétravail au sein des projets encadrés de MIDEESSI : tâches concrètes, revues de code par l’équipe technique, organisation professionnelle et bilan final documenté.',
+      },
+      {
+        question: 'Que trouve-t-on dans la bibliothèque de guides PDF dès 2 000 FCFA ?',
+        answer:
+          'Sur la page /librairies, MIDEESSI propose des guides PDF pratiques en français dédiés à la cybersécurité, à Linux, aux réseaux et aux fondamentaux du développement. Ils sont accessibles dès 2 000 FCFA via Mobile Money et consultables immédiatement après achat pour renforcer votre culture technique à votre rythme.',
+      },
+      {
+        question: 'Comment payer depuis le Bénin ou un autre pays d’Afrique de l’Ouest ?',
+        answer:
+          'L’inscription en ligne sur /micode/inscription et les achats de guides sur /librairies acceptent les principaux opérateurs Mobile Money : MTN MoMo, Moov Money et Celtiis Cash au Bénin, ainsi que Mixx/T-Money, Flooz, Orange Money et Free Money au Togo, en Côte d’Ivoire, au Sénégal, au Burkina Faso et au Congo.',
+      },
+    ],
+    relatedLinks: [
+      {
+        to: '/apprendre',
+        title: 'Découvrir l’espace Apprendre & MICODÉ',
+        description: 'Consultez le programme détaillé mois par mois, le calendrier des séances et les parcours disponibles.',
+        tag: 'Programme 6 mois',
+      },
+      {
+        to: '/librairies',
+        title: 'Bibliothèque de guides PDF Cybersécurité & Linux',
+        description: 'Guides pratiques en français dès 2 000 FCFA payables par Mobile Money avec accès immédiat.',
+        tag: 'Dès 2 000 FCFA',
+      },
+      {
+        to: '/agence-web-cotonou-benin',
+        title: 'Agence Web & Studio Logiciel MIDEESSI',
+        description: 'Découvrez l’entreprise qui porte MICODÉ à Cotonou : création web, e-commerce Mobile Money et essor.bj.',
+        tag: 'MIDEESSI TECH S.A.R.L.',
+      },
+    ],
+    bottomCtaTitle: 'Lancez votre carrière en développement web dès la prochaine cohorte',
+    bottomCtaSubtitle:
+      'Inscrivez-vous en 3 minutes sur /micode/inscription (5 000 FCFA d’inscription + 15 000 FCFA/mois) ou écrivez-nous sur WhatsApp (+229 90 11 84 43) pour toute question.',
+    serviceTypeSchema: 'Formation professionnelle en développement web et IA (Programme MICODÉ) à Cotonou et en ligne',
+    serviceOfferDescription:
+      'Programme MICODÉ : 3 mois de formation développement web & IA en direct (72 heures, 2×3 h/semaine, sur PC ou smartphone) + 3 mois de stage pratique chez MIDEESSI à 45 000 FCFA (15 000 FCFA/mois + 5 000 FCFA inscription), et guides PDF Cybersécurité & Linux dès 2 000 FCFA.',
+  },
+
+  'agence-web-cotonou-benin': {
+    slug: 'agence-web-cotonou-benin',
+    path: '/agence-web-cotonou-benin',
+    packSlug: 'vitrine',
+    packName: 'Agence Web & Studio Logiciel Cotonou Bénin',
+    startingPriceNumber: 125000,
+    breadcrumbLabel: 'Agence web à Cotonou & au Bénin',
+    seoTitle: 'Agence web Cotonou & Bénin | MIDEESSI TECH S.A.R.L.',
+    seoDescription:
+      'MIDEESSI TECH S.A.R.L., agence web et studio logiciel à Zogbo, Cotonou (Capital 3M FCFA, e-MECeF). Sites web, e-commerce Mobile Money, apps métier, essor.bj & MICODÉ.',
+    seoKeywords: [
+      'agence web cotonou bénin',
+      'agence digitale cotonou zogbo',
+      'studio logiciel bénin',
+      'MIDEESSI TECH SARL cotonou',
+      'meilleure agence création site web bénin',
+      'développement web e-commerce mobile money bénin',
+      'essor.bj billetterie bénin',
+    ],
+    eyebrow: 'Agence Web & Studio Logiciel · Zogbo, Cotonou',
+    heroTitle: 'Agence web & studio logiciel à Cotonou, pour tout le Bénin',
+    heroAccent: 'MIDEESSI TECH S.A.R.L. : sites web, Mobile Money, apps métier & formations.',
+    heroSubtitle:
+      'Immatriculée à Cotonou (Zogbo, Capital 3 000 000 FCFA, RCCM RB/COT/26 B 43411, IFU 3202688549855, facturation normalisée e-MECeF), MIDEESSI accompagne les PME, commerces, institutions et entrepreneurs de Cotonou, Abomey-Calavi, Porto-Novo, Parakou et de la diaspora sur des produits numériques concrets et durables.',
+    whatsappHeroMessage:
+      'Bonjour MIDEESSI TECH S.A.R.L., je recherche une agence web fiable à Cotonou / au Bénin pour mon projet digital. Pouvons-nous en discuter ?',
+    whatsappMidMessage:
+      'Bonjour MIDEESSI, je souhaite comparer vos formules agence (Paiement Comptant Express ou paiement fractionné MIDEESSI ACCÈS en 3 tranches).',
+    whatsappBottomMessage:
+      'Bonjour MIDEESSI, je souhaite planifier un échange WhatsApp ou un rendez-vous à votre bureau de Zogbo (Cotonou) pour lancer mon projet.',
+    contractHref: '/acces/contrat?pack=vitrine',
+    highlights: [
+      {
+        label: 'S.A.R.L. immatriculée',
+        value: 'Capital 3 000 000 FCFA',
+        note: 'Zogbo, Cotonou · RCCM RB/COT/26 B 43411 · IFU 3202688549855 · e-MECeF',
+      },
+      {
+        label: 'Offre 360° mesurable',
+        value: 'Dès 125 000 FCFA',
+        note: 'Sites vitrines, E-Commerce Mobile Money, Apps métier, essor.bj & MICODÉ',
+      },
+      {
+        label: 'Proximité & conformité',
+        value: 'Bénin & Diaspora',
+        note: 'Bureau physique à Cotonou, contrats écrits OHADA & conformité APDP',
+      },
+    ],
+    deliverablesTitle: 'Tous les pôles d’expertise de notre studio digital à Cotonou',
+    deliverablesSubtitle:
+      'Plus qu’un simple prestataire de vitrines, MIDEESSI TECH S.A.R.L. réunit ingénierie web, encaissements locaux Mobile Money, produits propres et formation des talents béninois.',
+    deliverables: [
+      {
+        title: 'Création de sites web professionnels (dès 125 000 FCFA)',
+        detail:
+          'Sites vitrines et portfolios 5–7 pages conçus mobile-first pour la 4G béninoise, orientés prise de contact WhatsApp et référencement local Google, livrés en 3 à 5 jours ouvrés.',
+      },
+      {
+        title: 'Boutiques E-Commerce Mobile Money (dès 150 000 FCFA)',
+        detail:
+          'Vente en ligne 24h/24 avec intégration native FedaPay / Kkiapay (MTN MoMo, Moov Money, Wave, Celtiis Cash, Visa/Mastercard), livraison par quartier et gestion autonome depuis smartphone.',
+      },
+      {
+        title: 'Applications web métier & automatisations IA (dès 250 000 FCFA)',
+        detail:
+          'Portails multi-utilisateurs, gestion de dossiers/scolarité/immobilier, tableaux de bord temps réel, exports Excel/PDF et assistants WhatsApp IA développés sur architecture moderne sécurisée.',
+      },
+      {
+        title: 'Billetterie événementielle ESSOR (essor.bj)',
+        detail:
+          'Notre plateforme produit conçue à Cotonou : création d’événement par lecture IA d’affiche (Bléhoun), billetterie QR Code anti-fraude payable en Mobile Money et mécanique interactive CachePass.',
+      },
+      {
+        title: 'Formations tech MICODÉ & Bibliothèque PDF',
+        detail:
+          'Transfert concret de compétences au Bénin avec le programme MICODÉ (3 mois en direct 72 h + 3 mois stage à 45 000 FCFA) et des guides PDF Cybersécurité & Linux dès 2 000 FCFA.',
+      },
+      {
+        title: 'Cadre juridique OHADA, e-MECeF & protection APDP',
+        detail:
+          'Contrats écrits clairs, factures normalisées e-MECeF conformes DGI Bénin, respect du Code du Numérique (APDP, Loi n° 2017-20) et support réactif au bureau de Zogbo ou sur WhatsApp.',
+      },
+    ],
+    pricingTitle: 'Des conditions transparentes adaptées aux entreprises béninoises',
+    pricingSubtitle:
+      'Avec MIDEESSI TECH S.A.R.L., vous connaissez le montant ferme en FCFA, le délai exact et vos droits de propriété avant tout premier paiement.',
+    paymentOptions: [
+      {
+        badge: 'Option 01 · Comptant Express',
+        title: 'Paiement Comptant Express ou Jalons',
+        priceHeadline: 'Dès 125 000 FCFA',
+        scheduleLine: 'Intégral ou 50/50 sur sites web & e-commerce · Jalons 40 / 30 / 30 % sur plateformes sur mesure',
+        identityRule: 'Zéro pièce d’identité demandée en paiement comptant',
+        bullets: [
+          'Démarrage rapide dès validation du devis écrit et du premier règlement',
+          'Propriété intégrale du code source, des accès et du domaine transférée dès le solde',
+          'Règlement Mobile Money (MTN MoMo, Moov, Wave, Celtiis), virement bancaire ou espèces à Zogbo',
+          'Facture normalisée e-MECeF et contrat S.A.R.L. adaptés aux PME, cabinets et ONG',
+        ],
+        ctaLabel: 'Choisir le comptant',
+        ctaTo: '/acces/contrat?pack=vitrine&mode=cash',
+      },
+      {
+        badge: 'Option 02 · MIDEESSI ACCÈS',
+        title: 'Paiement fractionné en 3 tranches',
+        priceHeadline: '1er versement dès 50 000 FCFA',
+        scheduleLine: '3 tranches espacées de 30 jours sur Vitrine (125k), E-Commerce (150k) ou App Web V1 (250k)',
+        identityRule: 'Paiement fractionné en 3 tranches encadré par contrat écrit MIDEESSI ACCÈS + pièce filigranée APDP (purgée ≤ 6 mois après solde)',
+        bullets: [
+          'Mise en ligne immédiate après validation de votre aperçu privé sans attendre la dernière tranche',
+          'Tarif forfaitaire de base strictement identique au paiement comptant, confirmé par écrit',
+          'Contrat électronique en 7 articles horodaté (SHA-256) avec réserve de propriété technique temporaire',
+          'Transfert complet de tous les accès et du nom de domaine sous 5 jours ouvrés après la 3e tranche',
+        ],
+        ctaLabel: 'Découvrir MIDEESSI ACCÈS',
+        ctaTo: '/acces/contrat?pack=vitrine&mode=installment',
+        highlighted: true,
+      },
+    ],
+    sectorsTitle: 'Pourquoi les dirigeants béninois choisissent MIDEESSI TECH S.A.R.L.',
+    sectorsSubtitle:
+      'Nous travaillons avec des profils exigeants qui veulent un partenaire technique local joignable, immatriculé et capable de livrer vite.',
+    sectors: [
+      {
+        sector: 'PME, Cabinets & Sociétés de services',
+        locationExample: 'Cotonou (Ganhi, Haie Vive, Akpakpa, Fidjrossè)',
+        need: 'Un prestataire légalement constitué capable de signer un contrat clair, facturer en e-MECeF et livrer dans les délais.',
+        solution: 'Interlocuteur dédié à Zogbo, design sobre V3 orienté conversion, livraison en 3 à 5 jours et maintenance optionnelle.',
+        outcome: 'Image professionnelle solide auprès des clients, banques et donneurs d’ordres.',
+      },
+      {
+        sector: 'Commerçants, Marques & Promoteurs d’événements',
+        locationExample: 'Cotonou · Abomey-Calavi · Porto-Novo',
+        need: 'Encaisser facilement par Mobile Money des produits physiques ou des billets d’événements sans bricolage manuel.',
+        solution: 'Boutiques E-Commerce FedaPay/Kkiapay ou billetterie événementielle QR Code sur notre plateforme essor.bj.',
+        outcome: 'Ventes encaissées automatiquement 24h/24 et suivi comptable propre en FCFA.',
+      },
+      {
+        sector: 'Écoles, ONG, Immobilier & Institutions',
+        locationExample: 'Abomey-Calavi · Parakou · National',
+        need: 'Digitaliser les inscriptions, suivis de dossiers ou paiements tout en respectant la protection des données (APDP).',
+        solution: 'Applications web multi-rôles sécurisées, exports Excel/PDF et hébergement résilient adapté à la 4G.',
+        outcome: 'Opérations centralisées et traçabilité fiable pour la direction et les partenaires.',
+      },
+      {
+        sector: 'Entrepreneurs de la diaspora béninoise',
+        locationExample: 'France · Belgique · Canada · États-Unis',
+        need: 'Piloter un lancement commercial ou technologique au Bénin avec une équipe sérieuse, transparente et vérifiable sur place.',
+        solution: 'Points visio/WhatsApp réguliers, aperçus privés en ligne, paiements internationaux ou locaux et contrat horodaté.',
+        outcome: 'Exécution fluide à distance avec un studio logiciel réellement implanté à Cotonou.',
+      },
+    ],
+    localCoverageTitle: 'Implantée à Zogbo (Cotonou), active sur tout le Bénin et la diaspora',
+    localCoverageIntro:
+      'Vous pouvez nous rencontrer sur rendez-vous à notre siège d’Îlot 1953, Parcelle O, Zogbo (9e arrondissement de Cotonou) ou collaborer 100 % à distance via WhatsApp et visioconférence.',
+    coveredZones: [
+      'Cotonou (Zogbo, Ganhi, Haie Vive, Cadjèhoun, Akpakpa, Fidjrossè, Kouhounou)',
+      'Abomey-Calavi (Godomey, Calavi-Centre, Akassato, Togba, Cocotomey)',
+      'Porto-Novo & Sèmè-Kpodji',
+      'Ouidah, Allada, Bohicon & Abomey',
+      'Parakou, Natitingou & tout le Nord-Bénin',
+      'Diaspora béninoise & partenaires UEMOA (Togo, Côte d’Ivoire, Sénégal)',
+    ],
+    processTitle: 'Comment se déroule une collaboration avec notre agence',
+    processSteps: [
+      {
+        step: '01',
+        title: 'Diagnostic WhatsApp ou RDV Zogbo',
+        duration: '15 à 30 min',
+        description:
+          'Nous clarifions vos objectifs, votre cible et le bon format (vitrine, e-commerce, app métier ou essor.bj) sans jargon inutile.',
+      },
+      {
+        step: '02',
+        title: 'Proposition ferme & cadre écrit',
+        duration: 'Sous 24 h',
+        description:
+          'Devis clair en FCFA, calendrier précis et choix libre entre Paiement Comptant Express (zéro pièce d’identité) et MIDEESSI ACCÈS.',
+      },
+      {
+        step: '03',
+        title: 'Conception, développement & recette',
+        duration: '3 à 21 jours',
+        description:
+          'Validation sur lien privé avec 2 séries de retouches incluses, tests 4G sur smartphone et vérifications Mobile Money / SEO.',
+      },
+      {
+        step: '04',
+        title: 'Lancement, e-MECeF & suivi durable',
+        duration: 'Mise en ligne',
+        description:
+          'Déploiement sur votre domaine, facture normalisée e-MECeF, remise documentée des accès et support maintenance optionnel.',
+      },
+    ],
+    faqTitle: 'Questions fréquentes — Agence web MIDEESSI à Cotonou',
+    faqSubtitle: 'Vérifiez notre immatriculation, nos preuves techniques et nos garanties avant de choisir votre agence au Bénin.',
+    faqs: [
+      {
+        question: 'Comment vérifier l’existence légale de MIDEESSI TECH S.A.R.L. à Cotonou ?',
+        answer:
+          'MIDEESSI TECH S.A.R.L. est une société à responsabilité limitée au capital de 3 000 000 FCFA, immatriculée au RCCM sous le numéro RB/COT/26 B 43411 et titulaire de l’IFU 3202688549855. Notre siège social est situé à Îlot 1953, Parcelle O, Zogbo (9e arrondissement de Cotonou) et toutes nos prestations donnent lieu à une facturation normalisée e-MECeF.',
+      },
+      {
+        question: 'Qu’est-ce qui distingue MIDEESSI des freelances ou agences classiques au Bénin ?',
+        answer:
+          'Nous combinons la réactivité d’un studio logiciel moderne (livraison 3 à 5 jours pour une vitrine, 7 à 10 jours pour un e-commerce) avec la solidité d’une S.A.R.L. structurée : tarifs publiés en FCFA, preuves produits réelles comme la billetterie essor.bj, conformité APDP, factures e-MECeF et possibilité de régler via le paiement fractionné en 3 tranches encadré par contrat écrit MIDEESSI ACCÈS.',
+      },
+      {
+        question: 'Intervenez-vous uniquement à Cotonou ou aussi à Calavi, Porto-Novo, Parakou et pour la diaspora ?',
+        answer:
+          'Nous intervenons dans tout le Bénin et pour la diaspora. Dans le Grand Nokoué (Cotonou, Abomey-Calavi, Sèmè-Kpodji, Porto-Novo), nous pouvons échanger sur rendez-vous à Zogbo ou dans vos locaux. Pour Parakou, Bohicon, Ouidah et les clients basés en Europe ou en Amérique du Nord, tout le processus (brief, aperçu privé, contrat, paiement et livraison) est fluide à distance.',
+      },
+      {
+        question: 'Qu’est-ce que la plateforme essor.bj développée par MIDEESSI ?',
+        answer:
+          'essor.bj est notre solution de billetterie événementielle nouvelle génération conçue par le laboratoire MIDEESSI à Cotonou : lecture automatique d’affiche par IA (Bléhoun), vente de tickets par MTN MoMo, Moov Money et Celtiis Cash avec QR Code anti-fraude et jeu interactif CachePass. Elle démontre concrètement notre maîtrise des paiements Mobile Money et de l’ingénierie temps réel.',
+      },
+      {
+        question: 'Est-ce que MIDEESSI forme aussi les équipes ou jeunes développeurs au Bénin ?',
+        answer:
+          'Oui. Au-delà de nos prestations agence, nous pilotons le programme MICODÉ (3 mois de formation développement web & IA en direct — 72 h — suivis de 3 mois de stage pratique à 45 000 FCFA, sur PC ou smartphone) ainsi qu’une bibliothèque de guides PDF Cybersécurité & Linux dès 2 000 FCFA.',
+      },
+      {
+        question: 'Quels sont vos horaires d’ouverture et comment vous contacter rapidement ?',
+        answer:
+          'Notre équipe est joignable du lundi au vendredi de 08h00 à 18h00 et le samedi de 09h00 à 14h00 sur WhatsApp Business (+229 90 11 84 43), par téléphone (+229 01 64 40 96 91) ou par email (contact@mideessi.com), ainsi que sur rendez-vous au bureau de Zogbo, Cotonou.',
+      },
+    ],
+    relatedLinks: [
+      {
+        to: '/prix-site-web-benin',
+        title: 'Prix d’un site web au Bénin en 2026',
+        description: 'Consultez notre barème transparent en FCFA : vitrine 125k, e-commerce 150k, app web dès 250k et maintenance.',
+        tag: 'Tarifs FCFA 2026',
+      },
+      {
+        to: '/site-ecommerce-mobile-money-benin',
+        title: 'Site E-Commerce Mobile Money au Bénin',
+        description: 'Encaissez MTN MoMo, Moov Money, Wave et cartes diaspora avec livraison par quartier.',
+        tag: 'Dès 150 000 FCFA',
+      },
+      {
+        to: '/formation-developpement-web-cotonou-benin',
+        title: 'Formation Développement Web MICODÉ',
+        description: '3 mois de cours en direct + 3 mois de stage pratique à 45 000 FCFA, sur PC ou smartphone.',
+        tag: 'MICODÉ · Cotonou',
+      },
+    ],
+    bottomCtaTitle: 'Confiez votre projet digital à une agence web immatriculée à Cotonou',
+    bottomCtaSubtitle:
+      'Écrivez-nous directement sur WhatsApp (+229 90 11 84 43) pour un premier diagnostic gratuit ou passez nous rencontrer sur rendez-vous à Zogbo.',
+    serviceTypeSchema: 'Agence web, développement logiciel, e-commerce Mobile Money et formation tech à Cotonou (Bénin)',
+    serviceOfferDescription:
+      'MIDEESSI TECH S.A.R.L., agence web et studio logiciel à Zogbo, Cotonou (Bénin) : création de sites web dès 125 000 FCFA, boutiques E-Commerce Mobile Money dès 150 000 FCFA, applications web sur mesure dès 250 000 FCFA, billetterie essor.bj et formations MICODÉ.',
+  },
 };
 
 export const LOCAL_SEO_PAGE_LIST: LocalSeoPageConfig[] = [
   LOCAL_SEO_PAGES['creation-site-web-cotonou'],
   LOCAL_SEO_PAGES['site-ecommerce-mobile-money-benin'],
   LOCAL_SEO_PAGES['application-web-benin'],
+  LOCAL_SEO_PAGES['prix-site-web-benin'],
+  LOCAL_SEO_PAGES['formation-developpement-web-cotonou-benin'],
+  LOCAL_SEO_PAGES['agence-web-cotonou-benin'],
 ];
 
 export function buildLocalSeoWhatsAppUrl(message: string): string {
@@ -893,120 +1664,175 @@ export function buildLocalSeoStructuredData(page: LocalSeoPageConfig): Record<st
   const siteUrl = 'https://mideessi.com';
   const pageUrl = `${siteUrl}${page.path}`;
 
-  return {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'ProfessionalService',
-        '@id': `${siteUrl}/#local-business`,
-        name: 'MIDEESSI TECH S.A.R.L.',
-        alternateName: 'MIDEESSI Web',
-        url: siteUrl,
-        logo: `${siteUrl}/logo.png`,
-        image: `${siteUrl}/og/solutions.jpg`,
-        description:
-          'Agence web et studio logiciel à Cotonou (Bénin) spécialisé dans la création de sites web professionnels, boutiques e-commerce Mobile Money (MTN MoMo, Moov, Wave), applications web sur mesure et automatisations IA.',
-        telephone: '+2290164409691',
-        email: 'contact@mideessi.com',
-        taxID: '3202688549855',
-        priceRange: '125 000 FCFA - 2 500 000 FCFA',
-        currenciesAccepted: 'XOF',
-        paymentAccepted: 'MTN MoMo, Moov Money, Wave, Celtiis Cash, Virement bancaire, Espèces',
-        address: {
-          '@type': 'PostalAddress',
-          streetAddress: 'Îlot 1953, Parcelle O, Zogbo, 9e arrondissement',
-          addressLocality: 'Cotonou',
-          addressRegion: 'Littoral',
-          addressCountry: 'BJ',
-        },
-        geo: {
-          '@type': 'GeoCoordinates',
-          latitude: 6.3703,
-          longitude: 2.3912,
-        },
-        areaServed: [
-          { '@type': 'City', name: 'Cotonou' },
-          { '@type': 'City', name: 'Abomey-Calavi' },
-          { '@type': 'City', name: 'Porto-Novo' },
-          { '@type': 'City', name: 'Parakou' },
-          { '@type': 'Country', name: 'Bénin' },
-        ],
-        openingHoursSpecification: [
-          {
-            '@type': 'OpeningHoursSpecification',
-            dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-            opens: '08:30',
-            closes: '18:30',
-          },
-          {
-            '@type': 'OpeningHoursSpecification',
-            dayOfWeek: ['Saturday'],
-            opens: '09:00',
-            closes: '14:00',
-          },
-        ],
-        founder: {
-          '@type': 'Person',
-          name: 'Vivotin Medessi COOVI',
-        },
-        sameAs: [
-          'https://www.facebook.com/profile.php?id=61578393594703',
-          'https://linkedin.com/company/mideessi',
-        ],
+  const graph: Record<string, unknown>[] = [
+    {
+      '@type': 'ProfessionalService',
+      '@id': `${siteUrl}/#local-business`,
+      name: 'MIDEESSI TECH S.A.R.L.',
+      alternateName: 'MIDEESSI Web',
+      url: siteUrl,
+      logo: `${siteUrl}/logo.png`,
+      image: `${siteUrl}/og/solutions.jpg`,
+      description:
+        'Agence web et studio logiciel à Cotonou (Bénin) spécialisé dans la création de sites web professionnels, boutiques e-commerce Mobile Money (MTN MoMo, Moov, Wave), applications web sur mesure, billetterie essor.bj et formations tech MICODÉ.',
+      telephone: '+2290164409691',
+      email: 'contact@mideessi.com',
+      taxID: '3202688549855',
+      priceRange: '45 000 FCFA - 2 500 000 FCFA',
+      currenciesAccepted: 'XOF',
+      paymentAccepted: 'MTN MoMo, Moov Money, Wave, Celtiis Cash, Virement bancaire, Espèces',
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: 'Îlot 1953, Parcelle O, Zogbo, 9e arrondissement',
+        addressLocality: 'Cotonou',
+        addressRegion: 'Littoral',
+        addressCountry: 'BJ',
       },
-      {
-        '@type': 'Service',
-        '@id': `${pageUrl}#service`,
-        name: page.serviceTypeSchema,
-        serviceType: page.serviceTypeSchema,
+      geo: {
+        '@type': 'GeoCoordinates',
+        latitude: 6.391991,
+        longitude: 2.392571,
+      },
+      areaServed: [
+        { '@type': 'City', name: 'Cotonou' },
+        { '@type': 'City', name: 'Abomey-Calavi' },
+        { '@type': 'City', name: 'Porto-Novo' },
+        { '@type': 'City', name: 'Parakou' },
+        { '@type': 'Country', name: 'Bénin' },
+      ],
+      openingHoursSpecification: [
+        {
+          '@type': 'OpeningHoursSpecification',
+          dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+          opens: '08:00',
+          closes: '18:00',
+        },
+        {
+          '@type': 'OpeningHoursSpecification',
+          dayOfWeek: ['Saturday'],
+          opens: '09:00',
+          closes: '14:00',
+        },
+      ],
+      founder: {
+        '@type': 'Person',
+        name: 'Vivotin Medessi COOVI',
+      },
+      sameAs: [
+        'https://www.instagram.com/mideessiofficiel_/',
+        'https://www.facebook.com/profile.php?id=61578393594703',
+        'https://g.page/r/CecvSRn1DgfsEBM/review',
+      ],
+    },
+    {
+      '@type': 'Service',
+      '@id': `${pageUrl}#service`,
+      name: page.serviceTypeSchema,
+      serviceType: page.serviceTypeSchema,
+      description: page.serviceOfferDescription,
+      url: pageUrl,
+      provider: {
+        '@id': `${siteUrl}/#local-business`,
+      },
+      areaServed: [
+        { '@type': 'City', name: 'Cotonou' },
+        { '@type': 'City', name: 'Abomey-Calavi' },
+        { '@type': 'City', name: 'Porto-Novo' },
+        { '@type': 'City', name: 'Parakou' },
+        { '@type': 'Country', name: 'Bénin' },
+      ],
+      offers: {
+        '@type': 'Offer',
+        url: `${siteUrl}${page.contractHref}`,
+        price: String(page.startingPriceNumber),
+        priceCurrency: 'XOF',
+        availability: 'https://schema.org/InStock',
         description: page.serviceOfferDescription,
-        url: pageUrl,
-        provider: {
+        seller: {
           '@id': `${siteUrl}/#local-business`,
         },
-        areaServed: [
-          { '@type': 'City', name: 'Cotonou' },
-          { '@type': 'City', name: 'Abomey-Calavi' },
-          { '@type': 'City', name: 'Porto-Novo' },
-          { '@type': 'City', name: 'Parakou' },
-          { '@type': 'Country', name: 'Bénin' },
-        ],
-        offers: {
-          '@type': 'Offer',
-          url: `${siteUrl}${page.contractHref}`,
-          price: String(page.startingPriceNumber),
-          priceCurrency: 'XOF',
-          availability: 'https://schema.org/InStock',
-          description: page.serviceOfferDescription,
-          seller: {
-            '@id': `${siteUrl}/#local-business`,
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${pageUrl}#breadcrumb`,
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Accueil',
+          item: siteUrl,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: page.slug === 'formation-developpement-web-cotonou-benin' ? 'Apprendre' : 'MIDEESSI ACCÈS',
+          item:
+            page.slug === 'formation-developpement-web-cotonou-benin'
+              ? `${siteUrl}/apprendre`
+              : `${siteUrl}/acces`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: page.breadcrumbLabel,
+          item: pageUrl,
+        },
+      ],
+    },
+  ];
+
+  if (page.slug === 'formation-developpement-web-cotonou-benin') {
+    graph.push({
+      '@type': 'Course',
+      '@id': `${pageUrl}#course-micode`,
+      name: 'MICODÉ — Formation Développement Web & IA (3 mois en direct + 3 mois stage)',
+      description:
+        'Programme MICODÉ par MIDEESSI TECH S.A.R.L. : 3 mois de formation développement web et IA en direct (72 heures, 2×3 h/semaine, faisable sur PC ou smartphone) suivis de 3 mois de stage pratique sur projets réels à Cotonou et en ligne.',
+      url: `${siteUrl}/micode/programme`,
+      inLanguage: 'fr',
+      educationalLevel: 'Débutant à intermédiaire',
+      timeRequired: 'P6M',
+      provider: {
+        '@id': `${siteUrl}/#local-business`,
+      },
+      hasCourseInstance: [
+        {
+          '@type': 'CourseInstance',
+          courseMode: ['online', 'onsite'],
+          courseWorkload: 'PT72H',
+          inLanguage: 'fr',
+          location: {
+            '@type': 'Place',
+            name: 'Cotonou (Zogbo) & en ligne',
+            address: {
+              '@type': 'PostalAddress',
+              streetAddress: 'Îlot 1953, Parcelle O, Zogbo, 9e arrondissement',
+              addressLocality: 'Cotonou',
+              addressRegion: 'Littoral',
+              addressCountry: 'BJ',
+            },
           },
         },
+      ],
+      offers: {
+        '@type': 'Offer',
+        url: `${siteUrl}/micode/inscription`,
+        price: '45000',
+        priceCurrency: 'XOF',
+        category: 'Paid',
+        availability: 'https://schema.org/InStock',
+        description:
+          'Programme MICODÉ complet : 45 000 FCFA (soit 15 000 FCFA/mois pendant 3 mois + 5 000 FCFA de frais d’inscription via Mobile Money), incluant 3 mois de cours en direct (72 h) et 3 mois de stage pratique chez MIDEESSI.',
+        seller: {
+          '@id': `${siteUrl}/#local-business`,
+        },
       },
-      {
-        '@type': 'BreadcrumbList',
-        '@id': `${pageUrl}#breadcrumb`,
-        itemListElement: [
-          {
-            '@type': 'ListItem',
-            position: 1,
-            name: 'Accueil',
-            item: siteUrl,
-          },
-          {
-            '@type': 'ListItem',
-            position: 2,
-            name: 'MIDEESSI ACCÈS',
-            item: `${siteUrl}/acces`,
-          },
-          {
-            '@type': 'ListItem',
-            position: 3,
-            name: page.breadcrumbLabel,
-            item: pageUrl,
-          },
-        ],
-      },
-    ],
+    });
+  }
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': graph,
   };
 }

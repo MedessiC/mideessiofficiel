@@ -1,0 +1,72 @@
+# MIDEESSI TECH S.A.R.L. — Documentation Complète (llms-full.txt)
+
+> Dernière mise à jour : 2026-12-25 · Source officielle : https://mideessi.com
+
+## 1. Identité officielle de l’entreprise
+- **Nom commercial :** MIDEESSI
+- **Raison sociale :** MIDEESSI TECH S.A.R.L.
+- **Capital social :** 3 000 000 FCFA
+- **RCCM :** RB/COT/26 B 43411
+- **IFU :** 3202688549855
+- **Gérant / PDG :** Vivotin Medessi COOVI
+- **Adresse :** Îlot 1953, Parcelle O, Zogbo, 9e arrondissement, Cotonou, République du Bénin (GPS : 6.391991, 2.392571)
+- **Horaires d’ouverture :** Lundi à Vendredi 08h00 – 18h00, Samedi 09h00 – 14h00 (WAT / UTC+1)
+- **WhatsApp Business :** +229 90 11 84 43 (https://wa.me/2290190118443)
+- **Téléphone :** +229 01 64 40 96 91
+- **Email :** contact@mideessi.com
+- **Conformité :** Contrats écrits droit OHADA, factures normalisées e-MECeF (DGI Bénin), protection des données personnelles APDP (Loi n° 2017-20 portant Code du Numérique en République du Bénin).
+
+## 2. Services Web, E-Commerce & Applications (Tarifs transparents en FCFA)
+
+### Pack 1 — Site Vitrine Pro ou Portfolio
+- **Prix indicatif :** à partir de 125 000 FCFA
+- **Délai de livraison :** 3 à 5 jours ouvrés
+- **Inclus :** Design sur mesure responsive (mobile-first), nom de domaine professionnel (.com ou .bj) et hébergement inclus la 1re année, certificat SSL HTTPS, bouton WhatsApp direct, SEO local Bénin (balises, sitemap, Schema.org), formulaire de contact et formation de prise en main.
+
+### Pack 2 — Boutique E-Commerce Mobile Money Bénin
+- **Prix indicatif :** à partir de 150 000 FCFA
+- **Délai de livraison :** 5 à 7 jours ouvrés
+- **Inclus :** Catalogue produits illimité ou structuré, panier, tunnel de commande fluide sur mobile, intégration paiements Mobile Money Bénin (MTN MoMo, Moov Money, Wave, carte bancaire via FedaPay ou Kkiapay), commande WhatsApp 1 clic, gestion des frais de livraison par quartier (Cotonou, Calavi, Porto-Novo, Parakou), espace gestion commandes, domaine + SSL + SEO inclus la 1re année.
+
+### Pack 3 — Application Web, Plateforme Métier & Automatisations IA
+- **Prix indicatif :** à partir de 250 000 FCFA (ou sur devis selon cahier des charges)
+- **Délai de livraison :** 10 à 30 jours ouvrés selon périmètre
+- **Inclus :** Espaces multi-rôles (Admin, Superviseur, Agents, Clients), base de données sécurisée (Supabase / PostgreSQL), tableaux de bord KPI, exports Excel/PDF, intégration FedaPay/Kkiapay, notifications et assistants IA WhatsApp / Facebook / Instagram.
+
+### Maintenance, Hébergement & Évolutions (optionnel)
+- **Forfait Essentiel :** 20 000 FCFA / mois (sauvegardes, mises à jour sécurité, surveillance 24/7, petites modifications).
+- **Forfait Croissance :** 35 000 FCFA / mois (support prioritaire, optimisations SEO/conversion, rapports mensuels, évolutions mineures).
+
+## 3. Modalités de paiement : Comptant vs MIDEESSI ACCÈS
+- **Option A — Paiement Comptant (50 % / 50 %) :**
+  - 50 % au démarrage, 50 % à la livraison.
+  - Aucune pièce d’identité demandée (zéro KYC).
+  - Transfert immédiat de la pleine propriété (code source, accès, domaine) dès le règlement du solde.
+- **Option B — Offre MIDEESSI ACCÈS (Paiement fractionné en 3 tranches) :**
+  - Paiement fractionné en 3 tranches encadré par contrat écrit MIDEESSI ACCÈS (1er versement dès 50 000 FCFA selon la formule, puis 2 tranches mensuelles à J+30 et J+60 ; option 6 tranches disponible sur étude pour les projets sur mesure supérieurs à 250 000 FCFA).
+  - Contrat électronique et vérifié, pièce d’identité filigranée APDP conservée en coffre privé et purgée automatiquement sous 6 mois après règlement du solde.
+  - Moyens acceptés : MTN MoMo, Moov Money, Wave, virement bancaire, espèces au siège (Zogbo, Cotonou).
+
+## 4. Formations Tech & Livres Pratiques (MIDEESSI Learn)
+- **Programme MICODÉ (Création de sites web professionnels avec l’IA) :**
+  - Durée : 3 mois de cours en direct (72 heures, 2 séances de 3 h par semaine) + 3 mois de stage pratique sur projets réels.
+  - Accessibilité : réalisable sur ordinateur ou directement depuis un smartphone.
+  - Tarif : 45 000 FCFA au total (soit 15 000 FCFA / mois) · Frais d’inscription : 5 000 FCFA via Mobile Money.
+  - Page officielle : https://mideessi.com/apprendre et https://mideessi.com/formation-developpement-web-cotonou-benin
+- **Bibliothèque PDF MIDEESSI Learn (https://mideessi.com/librairies) :**
+  - Guides pratiques téléchargeables en cybersécurité, Linux / Termux sur Android et compétences numériques dès 2 000 FCFA.
+
+## 5. Laboratoire Produits : ESSOR (essor.bj)
+- Plateforme béninoise de création de pages événements et de billetterie en ligne à partir d’une simple affiche, avec encaissement Mobile Money et génération automatique de billets vérifiables par QR Code (https://mideessi.com/laboratoire/essor).
+
+## 6. Questions fréquentes (FAQ)
+- **Combien coûte un site web au Bénin avec MIDEESSI ?**
+  Un site vitrine professionnel démarre à 125 000 FCFA, une boutique e-commerce avec Mobile Money à 150 000 FCFA et une application web sur mesure à 250 000 FCFA. Avec MIDEESSI ACCÈS, le projet démarre dès 50 000 FCFA avec un paiement fractionné en 3 tranches encadré par contrat écrit.
+- **Quel est le délai pour livrer un site web à Cotonou ?**
+  3 à 5 jours ouvrés pour un site vitrine, 5 à 7 jours ouvrés pour un site e-commerce Mobile Money, et 10 à 30 jours ouvrés pour une application web sur mesure.
+- **MIDEESSI intègre-t-il MTN MoMo, Moov Money et Wave ?**
+  Oui, via FedaPay et Kkiapay, ainsi que les paiements par carte bancaire Visa/Mastercard et les commandes directes WhatsApp.
+- **MIDEESSI travaille-t-il hors de Cotonou ?**
+  Oui : Cotonou, Abomey-Calavi, Porto-Novo, Parakou, tout le Bénin ainsi que la diaspora et l’Afrique francophone (Togo, Côte d’Ivoire, Sénégal, Cameroun, France).
+- **Peut-on se former au développement web chez MIDEESSI sans ordinateur ?**
+  Oui, la formation MICODÉ (45 000 FCFA, 3 mois en direct + 3 mois de stage) est conçue pour être suivie sur ordinateur ou smartphone.

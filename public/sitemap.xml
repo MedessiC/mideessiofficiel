@@ -2,61 +2,109 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://mideessi.com/</loc>
-    <lastmod>2026-12-25T20:05:32.845Z</lastmod>
+    <lastmod>2026-12-25T22:05:46.671Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.00</priority>
   </url>
   <url>
     <loc>https://mideessi.com/acces</loc>
-    <lastmod>2026-12-25T20:05:32.845Z</lastmod>
+    <lastmod>2026-12-25T22:05:46.671Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
     <loc>https://mideessi.com/creation-site-web-cotonou</loc>
-    <lastmod>2026-12-25T20:05:32.845Z</lastmod>
+    <lastmod>2026-12-25T22:05:46.671Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.92</priority>
   </url>
   <url>
     <loc>https://mideessi.com/site-ecommerce-mobile-money-benin</loc>
-    <lastmod>2026-12-25T20:05:32.845Z</lastmod>
+    <lastmod>2026-12-25T22:05:46.671Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.92</priority>
   </url>
   <url>
     <loc>https://mideessi.com/application-web-benin</loc>
-    <lastmod>2026-12-25T20:05:32.845Z</lastmod>
+    <lastmod>2026-12-25T22:05:46.671Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.92</priority>
   </url>
   <url>
+    <loc>https://mideessi.com/prix-site-web-benin</loc>
+    <lastmod>2026-12-25T22:05:46.671Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.94</priority>
+  </url>
+  <url>
+    <loc>https://mideessi.com/formation-developpement-web-cotonou-benin</loc>
+    <lastmod>2026-12-25T22:05:46.671Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.92</priority>
+  </url>
+  <url>
+    <loc>https://mideessi.com/agence-web-cotonou-benin</loc>
+    <lastmod>2026-12-25T22:05:46.671Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.92</priority>
+  </url>
+  <url>
+    <loc>https://mideessi.com/acces/contrat</loc>
+    <lastmod>2026-12-25T22:05:46.671Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://mideessi.com/solutions</loc>
+    <lastmod>2026-12-25T22:05:46.671Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://mideessi.com/micode/programme</loc>
+    <lastmod>2026-12-25T22:05:46.671Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://mideessi.com/laboratoire/essor</loc>
+    <lastmod>2026-12-25T22:05:46.671Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://mideessi.com/about</loc>
+    <lastmod>2026-12-25T22:05:46.671Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://mideessi.com/article</loc>
-    <lastmod>2026-12-25T20:05:32.845Z</lastmod>
+    <lastmod>2026-12-25T22:05:46.671Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.70</priority>
   </url>
   <url>
     <loc>https://mideessi.com/apprendre</loc>
-    <lastmod>2026-12-25T20:05:32.845Z</lastmod>
+    <lastmod>2026-12-25T22:05:46.671Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.70</priority>
   </url>
   <url>
     <loc>https://mideessi.com/librairies</loc>
-    <lastmod>2026-12-25T20:05:32.845Z</lastmod>
+    <lastmod>2026-12-25T22:05:46.671Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://mideessi.com/projects</loc>
-    <lastmod>2026-12-25T20:05:32.845Z</lastmod>
+    <lastmod>2026-12-25T22:05:46.671Z</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
   <url>
     <loc>https://mideessi.com/contact</loc>
-    <lastmod>2026-12-25T20:05:32.845Z</lastmod>
+    <lastmod>2026-12-25T22:05:46.671Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>

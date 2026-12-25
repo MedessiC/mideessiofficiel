@@ -1,4 +1,4 @@
-import { Facebook, Linkedin, Github, Mail, Phone, MapPin, ArrowRight } from 'lucide-react';
+import { Facebook, Instagram, MessageCircle, Mail, Phone, MapPin, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getRoute } from '../utils/routes';
 import { openCookiePreferences } from '../utils/cookieConsent';
@@ -78,28 +78,40 @@ const Footer = () => {
                 <Facebook size={16} />
               </a>
               <a
-                href="https://linkedin.com"
+                href="https://www.instagram.com/mideessiofficiel_/"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="LinkedIn"
+                aria-label="Instagram @mideessiofficiel_"
                 className="flex items-center justify-center w-9 h-9 rounded-lg transition-colors"
                 style={{ backgroundColor: 'rgba(255,255,255,0.06)' }}
                 onMouseEnter={e => (e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.12)')}
                 onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.06)')}
               >
-                <Linkedin size={16} />
+                <Instagram size={16} />
               </a>
               <a
-                href="https://github.com"
+                href="https://wa.me/2290190118443"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="GitHub"
+                aria-label="WhatsApp MIDEESSI"
                 className="flex items-center justify-center w-9 h-9 rounded-lg transition-colors"
                 style={{ backgroundColor: 'rgba(255,255,255,0.06)' }}
                 onMouseEnter={e => (e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.12)')}
                 onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.06)')}
               >
-                <Github size={16} />
+                <MessageCircle size={16} />
+              </a>
+              <a
+                href="https://g.page/r/CecvSRn1DgfsEBM/review"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Google Maps & Avis MIDEESSI"
+                className="flex items-center justify-center w-9 h-9 rounded-lg transition-colors"
+                style={{ backgroundColor: 'rgba(255,255,255,0.06)' }}
+                onMouseEnter={e => (e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.12)')}
+                onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.06)')}
+              >
+                <MapPin size={16} />
               </a>
               <a
                 href="mailto:contact@mideessi.com"
@@ -122,13 +134,14 @@ const Footer = () => {
             <ul className="space-y-3">
               {[
                 { label: 'Offre MIDEESSI ACCÈS', href: getRoute.acces() },
+                { label: 'Prix site web Bénin', href: '/prix-site-web-benin' },
                 { label: 'Site web Cotonou', href: getRoute.seoSiteWebCotonou() },
                 { label: 'E-Commerce Mobile Money', href: getRoute.seoEcommerceBenin() },
                 { label: 'Application web Bénin', href: getRoute.seoAppWebBenin() },
-                { label: 'Notre mission', href: getRoute.about() },
+                { label: 'Formation web Cotonou (MICODÉ)', href: '/formation-developpement-web-cotonou-benin' },
+                { label: 'Agence web Bénin', href: '/agence-web-cotonou-benin' },
                 { label: 'Solutions', href: getRoute.solutions() },
                 { label: 'MIDEESSI Learn', href: getRoute.apprendre() },
-                { label: 'Nos projets', href: getRoute.projects() },
                 { label: 'Articles', href: getRoute.blog() },
               ].map(item => (
                 <li key={item.href}>

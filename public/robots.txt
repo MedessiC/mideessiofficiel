@@ -1,83 +1,105 @@
-# robots.txt - MIDEESSI.com
-# Mis à jour: Octobre 2025
+# robots.txt — MIDEESSI (MIDEESSI TECH S.A.R.L., Cotonou, Bénin)
+# Mis à jour : 25 décembre 2026
 
-# ========================================
-# RÈGLES POUR TOUS LES ROBOTS
-# ========================================
 User-agent: *
-
-# Autoriser toutes les pages publiques
 Allow: /
-Allow: /about
+Allow: /acces
+Allow: /acces/contrat
+Allow: /creation-site-web-cotonou
+Allow: /site-ecommerce-mobile-money-benin
+Allow: /application-web-benin
+Allow: /prix-site-web-benin
+Allow: /formation-developpement-web-cotonou-benin
+Allow: /agence-web-cotonou-benin
+Allow: /solutions
+Allow: /solutions/*
 Allow: /apprendre
 Allow: /micode/*
 Allow: /librairies
 Allow: /librairies/*
-Allow: /solutions
-Allow: /solutions/*
 Allow: /laboratoire
 Allow: /laboratoire/*
 Allow: /projects
-Allow: /blog
-Allow: /blog/*
 Allow: /article
 Allow: /article/*
+Allow: /about
 Allow: /contact
-
-# Interdire les pages d'administration
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /pricing.md
 Disallow: /admin/
 Disallow: /admin/*
-
-# Interdire les API endpoints (si présents)
 Disallow: /api/
-
-# Interdire les fichiers temporaires et de build
-Disallow: /*.json$
+Disallow: /clients/
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
+Disallow: /reset-password
 Disallow: /node_modules/
-Disallow: /dist/
 
-# ========================================
-# RÈGLES SPÉCIFIQUES GOOGLE
-# ========================================
+# Moteurs de recherche classiques
 User-agent: Googlebot
 Allow: /
 Disallow: /admin/
-Crawl-delay: 0
+Disallow: /api/
 
-# Googlebot Images
 User-agent: Googlebot-Image
 Allow: /
 Disallow: /admin/
 
-# ========================================
-# RÈGLES SPÉCIFIQUES BING
-# ========================================
 User-agent: Bingbot
 Allow: /
 Disallow: /admin/
-Crawl-delay: 0
+Disallow: /api/
 
-# ========================================
-# BLOQUER LES MAUVAIS BOTS
-# ========================================
+User-agent: Applebot
+Allow: /
+Disallow: /admin/
 
-# Bloqueur de scraper agressif
-User-agent: AhrefsBot
-Disallow: /
+User-agent: DuckDuckBot
+Allow: /
+Disallow: /admin/
 
-User-agent: SemrushBot
-Disallow: /
+# Moteurs de recherche & assistants IA (recherche, citations et réponses en direct)
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin/
+Disallow: /api/
 
-User-agent: MJ12bot
-Disallow: /
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin/
+Disallow: /api/
 
-User-agent: DotBot
-Disallow: /
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin/
+Disallow: /api/
 
-# Bloquer les bots de spam
-User-agent: spbot
-Disallow: /
+User-agent: Perplexity-User
+Allow: /
+Disallow: /admin/
+Disallow: /api/
 
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+
+User-agent: Claude-User
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+
+User-agent: meta-webindexer
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+
+User-agent: facebookexternalhit
+Allow: /
+
+# Bots indésirables / extracteurs d'emails
 User-agent: EmailCollector
 Disallow: /
 
@@ -87,28 +109,7 @@ Disallow: /
 User-agent: EmailWolf
 Disallow: /
 
-# ========================================
-# RÈGLES SPÉCIFIQUES FACEBOOK
-# ========================================
-User-agent: facebookexternalhit
-Allow: /
-
-
-# ========================================
-# SITEMAPS
-# ========================================
-
-# Sitemap principal (format XML)
+# Sitemap officiel
 Sitemap: https://mideessi.com/sitemap.xml
 
-# Sitemap alternatif (format texte pour Bing)
-Sitemap: https://mideessi.com/sitemap.txt
-
-# ========================================
-# INFORMATIONS
-# ========================================
-# Site: MIDEESSI
-# Description: Innovation Technologique & Apprentissage
-# Contact: mideessitmp@gmail.com
-# Location: Bénin, Afrique
-# ========================================
+# Contact officiel : contact@mideessi.com | +229 90 11 84 43 | Cotonou, Bénin

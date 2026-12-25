@@ -95,70 +95,152 @@
     <!-- Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
     
-    <!-- Schema.org JSON-LD -->
+    <!-- Schema.org JSON-LD (@graph complet : Organization, ProfessionalService, WebSite, OfferCatalog) -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "Organization",
-      "name": "MIDEESSI",
-      "legalName": "MIDEESSI TECH S.A.R.L.",
-      "url": "https://mideessi.com",
-      "logo": "https://mideessi.com/logo.png",
-      "description": "MIDEESSI conçoit des sites web, plateformes (ESSOR) et formations tech (MICODE, guides PDF) pour créateurs et entreprises au Bénin.",
-      "foundingDate": "2024",
-      "founder": {
-        "@type": "Person",
-        "name": "Vivotin Medessi COOVI"
-      },
-      "address": {
-        "@type": "PostalAddress",
-        "streetAddress": "Îlot 1953, Parcelle O, Zogbo, 9e arrondissement",
-        "addressLocality": "Cotonou",
-        "addressRegion": "Littoral",
-        "addressCountry": "BJ"
-      },
-      "sameAs": [
-        "https://twitter.com/mideessi",
-        "https://linkedin.com/company/mideessi",
-        "https://facebook.com/mideessi"
-      ],
-      "contactPoint": {
-        "@type": "ContactPoint",
-        "contactType": "Service Client & MIDEESSI ACCÈS",
-        "telephone": "+22990118443",
-        "email": "contact@mideessi.com",
-        "availableLanguage": ["French", "English"]
-      }
-    }
-    </script>
-    
-    <!-- Schema.org WebSite -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "MIDEESSI",
-      "alternateName": ["MIDEESSI Tech", "mideessi.com"],
-      "url": "https://mideessi.com/",
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": "https://mideessi.com/search?q={search_term_string}",
-        "query-input": "required name=search_term_string"
-      }
-    }
-    </script>
-    
-    <!-- Breadcrumb -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      "itemListElement": [{
-        "@type": "ListItem",
-        "position": 1,
-        "name": "Accueil",
-        "item": "https://mideessi.com/"
-      }]
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://mideessi.com/#organization",
+          "name": "MIDEESSI",
+          "legalName": "MIDEESSI TECH S.A.R.L.",
+          "alternateName": ["MIDEESSI Web", "MIDEESSI Tech", "MIDEESSI Learn"],
+          "url": "https://mideessi.com",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://mideessi.com/logo.png"
+          },
+          "description": "MIDEESSI TECH S.A.R.L. conçoit des sites web, boutiques e-commerce Mobile Money, applications web sur mesure, la plateforme ESSOR et des formations tech (MICODÉ, guides PDF) à Cotonou, Bénin.",
+          "foundingDate": "2024",
+          "founder": {
+            "@type": "Person",
+            "name": "Vivotin Medessi COOVI"
+          },
+          "taxID": "3202688549855",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Îlot 1953, Parcelle O, Zogbo, 9e arrondissement",
+            "addressLocality": "Cotonou",
+            "addressRegion": "Littoral",
+            "addressCountry": "BJ"
+          },
+          "sameAs": [
+            "https://www.instagram.com/mideessiofficiel_/",
+            "https://www.facebook.com/profile.php?id=61578393594703",
+            "https://g.page/r/CecvSRn1DgfsEBM/review"
+          ],
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "contactType": "Service Client, MIDEESSI ACCÈS & Formations MICODÉ",
+            "telephone": "+2290190118443",
+            "email": "contact@mideessi.com",
+            "areaServed": ["BJ", "TG", "CI", "SN", "FR"],
+            "availableLanguage": ["French", "English"]
+          }
+        },
+        {
+          "@type": "ProfessionalService",
+          "@id": "https://mideessi.com/#local-business",
+          "name": "MIDEESSI — Création de Sites Web, Apps & Formations Tech",
+          "legalName": "MIDEESSI TECH S.A.R.L.",
+          "url": "https://mideessi.com",
+          "image": "https://mideessi.com/og-image.jpg",
+          "telephone": "+2290190118443",
+          "email": "contact@mideessi.com",
+          "priceRange": "45 000 - 1 500 000 FCFA",
+          "parentOrganization": {
+            "@id": "https://mideessi.com/#organization"
+          },
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Îlot 1953, Parcelle O, Zogbo, 9e arrondissement",
+            "addressLocality": "Cotonou",
+            "addressRegion": "Littoral",
+            "addressCountry": "BJ"
+          },
+          "geo": {
+            "@type": "GeoCoordinates",
+            "latitude": 6.391991,
+            "longitude": 2.392571
+          },
+          "areaServed": [
+            { "@type": "City", "name": "Cotonou" },
+            { "@type": "City", "name": "Abomey-Calavi" },
+            { "@type": "City", "name": "Porto-Novo" },
+            { "@type": "City", "name": "Parakou" },
+            { "@type": "Country", "name": "Bénin" }
+          ],
+          "openingHoursSpecification": [
+            {
+              "@type": "OpeningHoursSpecification",
+              "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+              "opens": "08:00",
+              "closes": "18:00"
+            },
+            {
+              "@type": "OpeningHoursSpecification",
+              "dayOfWeek": ["Saturday"],
+              "opens": "09:00",
+              "closes": "14:00"
+            }
+          ],
+          "hasOfferCatalog": {
+            "@type": "OfferCatalog",
+            "name": "Services Web, Apps & Formations MIDEESSI",
+            "itemListElement": [
+              {
+                "@type": "Offer",
+                "name": "Site Vitrine Pro Cotonou",
+                "price": "125000",
+                "priceCurrency": "XOF",
+                "url": "https://mideessi.com/creation-site-web-cotonou"
+              },
+              {
+                "@type": "Offer",
+                "name": "Site E-Commerce Mobile Money Bénin",
+                "price": "150000",
+                "priceCurrency": "XOF",
+                "url": "https://mideessi.com/site-ecommerce-mobile-money-benin"
+              },
+              {
+                "@type": "Offer",
+                "name": "Application Web & Plateforme Métier Bénin",
+                "price": "250000",
+                "priceCurrency": "XOF",
+                "url": "https://mideessi.com/application-web-benin"
+              },
+              {
+                "@type": "Offer",
+                "name": "Formation MICODÉ — Création de sites web & IA (3 mois + stage)",
+                "price": "45000",
+                "priceCurrency": "XOF",
+                "url": "https://mideessi.com/formation-developpement-web-cotonou-benin"
+              }
+            ]
+          }
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://mideessi.com/#website",
+          "name": "MIDEESSI",
+          "alternateName": ["MIDEESSI Tech", "mideessi.com"],
+          "url": "https://mideessi.com/",
+          "publisher": {
+            "@id": "https://mideessi.com/#organization"
+          },
+          "inLanguage": "fr-BJ"
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [{
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Accueil",
+            "item": "https://mideessi.com/"
+          }]
+        }
+      ]
     }
     </script>
     

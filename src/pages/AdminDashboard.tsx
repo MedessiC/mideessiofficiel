@@ -48,7 +48,7 @@ const NAV_TABS: Array<{ id: TabType; label: string }> = [
   { id: 'analytics', label: 'Visiteurs' },
   { id: 'acces', label: 'ACCÈS' },
   { id: 'devis-pdf', label: 'Devis PDF' },
-  { id: 'facebook', label: 'Facebook IA' },
+  { id: 'facebook', label: 'FB & IG IA' },
   { id: 'clients', label: 'Clients' },
   { id: 'quotes', label: 'Devis' },
   { id: 'learn', label: 'Apprendre' },
@@ -227,7 +227,7 @@ const AdminDashboard = () => {
                 Tableau de bord
               </h1>
               <p className="text-sm text-[#4B5563] max-w-xl leading-relaxed">
-                Articles, dossiers MIDEESSI ACCÈS, réponses Facebook IA, clients, devis et formations.
+                Articles, dossiers MIDEESSI ACCÈS, réponses Facebook & Instagram IA, clients, devis et formations.
               </p>
             </div>
 

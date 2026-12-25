@@ -78,9 +78,9 @@ const SEO = ({
 
       // SEO local et géographique
       { name: 'geo.region', content: 'BJ' },
-      { name: 'geo.placename', content: 'Cotonou' },
-      { name: 'geo.position', content: '6.3703;2.3912' },
-      { name: 'ICBM', content: '6.3703, 2.3912' },
+      { name: 'geo.placename', content: 'Cotonou, Bénin' },
+      { name: 'geo.position', content: '6.391991;2.392571' },
+      { name: 'ICBM', content: '6.391991, 2.392571' },
 
       // Open Graph (Facebook, LinkedIn, WhatsApp, Messenger, etc.)
       { property: 'og:title', content: title },
@@ -133,7 +133,7 @@ const SEO = ({
         { property: 'article:modified_time', content: article.modifiedTime || new Date().toISOString() },
         { property: 'article:author', content: article.author || 'MIDEESSI' },
         { property: 'article:section', content: article.section || 'Innovation' },
-        { property: 'article:publisher', content: 'https://facebook.com/mideessi' },
+        { property: 'article:publisher', content: 'https://www.facebook.com/profile.php?id=61578393594703' },
       ];
       if (article.tags && article.tags.length > 0) {
         article.tags.forEach(tag => {
@@ -207,28 +207,29 @@ const SEO = ({
             '@context': 'https://schema.org',
             '@type': 'Organization',
             name: 'MIDEESSI',
-            legalName: 'MIDEESSI TECH SARL',
-            alternateName: 'MIDEESSI Tech Community',
+            legalName: 'MIDEESSI TECH S.A.R.L.',
+            alternateName: 'MIDEESSI Web & Learn',
             url: siteUrl,
             logo: `${siteUrl}/logo.png`,
             description:
-              'MIDEESSI est une startup tech béninoise qui inspire, forme et crée. Nous développons des solutions locales d\'automatisation et d\'intelligence artificielle pour libérer le potentiel des jeunes africains.',
+              'MIDEESSI TECH S.A.R.L. conçoit des sites web, boutiques e-commerce Mobile Money, applications sur mesure, la plateforme ESSOR et des formations tech (MICODÉ, guides PDF) à Cotonou, Bénin.',
             address: {
               '@type': 'PostalAddress',
+              streetAddress: 'Îlot 1953, Parcelle O, Zogbo, 9e arrondissement',
               addressLocality: 'Cotonou',
               addressCountry: 'BJ',
             },
             sameAs: [
-              'https://facebook.com/mideessi',
-              'https://twitter.com/mideessi',
-              'https://linkedin.com/company/mideessi',
-              'https://github.com/mideessi',
+              'https://www.instagram.com/mideessiofficiel_/',
+              'https://www.facebook.com/profile.php?id=61578393594703',
+              'https://g.page/r/CecvSRn1DgfsEBM/review',
             ],
             contactPoint: {
               '@type': 'ContactPoint',
+              telephone: '+2290190118443',
               email: 'contact@mideessi.com',
-              contactType: 'Support',
-              areaServed: 'Africa',
+              contactType: 'Service Client & Formations MICODÉ',
+              areaServed: 'BJ',
               availableLanguage: ['French', 'English'],
             },
           });
