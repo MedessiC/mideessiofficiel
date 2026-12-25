@@ -24,3 +24,9 @@ verify_jwt = false
 
 [functions.micode-feexpay-webhook]
 verify_jwt = false
+
+[functions.whatsapp-webhook]
+verify_jwt = false
+
+[functions.acces-dossier]
+verify_jwt = false

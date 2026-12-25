@@ -26,6 +26,12 @@ const SITE_PAGES = [
     name: 'Page d\'accueil',
   },
   {
+    url: '/acces',
+    priority: 0.95,
+    changefreq: 'weekly',
+    name: 'Offre MIDEESSI ACCÈS',
+  },
+  {
     url: '/article',
     priority: 0.7,
     changefreq: 'weekly',

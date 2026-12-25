@@ -121,8 +121,8 @@ function HeroSection({ hasLeadingSpotlight = false }: { hasLeadingSpotlight?: bo
         <div
           className="absolute inset-0 z-0 cursor-pointer"
           role="link"
-          aria-label="Voir le site vitrine"
-          onClick={() => navigate(getRoute.solutionSitewebDetail('vitrine'))}
+          aria-label="Découvrir l'offre MIDEESSI ACCÈS"
+          onClick={() => navigate(getRoute.acces())}
         />
         <div className="hero-acces-row">
           <div className="hero-acces-copy">
@@ -156,7 +156,7 @@ function HeroSection({ hasLeadingSpotlight = false }: { hasLeadingSpotlight?: bo
                   color: 'var(--color-brand)',
                 }}
               >
-                À partir de <span className="font-bold">75 000 FCFA</span>.
+                À partir de <span className="font-bold">125 000 FCFA</span>.
               </p>
               <p
                 className="font-medium"
@@ -166,7 +166,7 @@ function HeroSection({ hasLeadingSpotlight = false }: { hasLeadingSpotlight?: bo
                   color: 'var(--color-text-secondary)',
                 }}
               >
-                Jusqu’à 6 mois de paiement échelonnés.
+                Paiement échelonné en 3 tranches dès 50 000 FCFA.
               </p>
             </div>
 
@@ -175,15 +175,15 @@ function HeroSection({ hasLeadingSpotlight = false }: { hasLeadingSpotlight?: bo
             </div>
 
             <div className="hero-acces-cta-row">
-              <Link to={getRoute.solutionSitewebDetail('vitrine')} className="m-btn-secondary relative z-20 transition-transform duration-200 hover:scale-105 hover:shadow-xl">
-                En savoir plus
+              <Link to={getRoute.acces()} className="m-btn-secondary relative z-20 transition-transform duration-200 hover:scale-105 hover:shadow-xl">
+                Découvrir ACCÈS
                 <ArrowRight size={16} />
               </Link>
               <Link
-                to={getRoute.commander()}
+                to={getRoute.accesContrat('e-commerce', 'installment')}
                 className="m-btn-primary relative z-20 transition-transform duration-200 hover:scale-105 hover:shadow-xl cursor-pointer"
               >
-                Commander
+                Lancer mon site
               </Link>
             </div>
           </div>

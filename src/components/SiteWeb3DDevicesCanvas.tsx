@@ -21,7 +21,7 @@ export const SITE_WEB_SPECS: Record<SiteWebTypeKey, SiteScreenSpec> = {
     title: 'Présenter votre entreprise',
     desc: 'Un site vitrine sobre et crédible pour présenter votre savoir-faire, inspirer confiance et recevoir vos demandes de rendez-vous directement.',
     domain: 'atelierkora.bj',
-    cashPrice: 75000,
+    cashPrice: 125000,
   },
   'e-commerce': {
     key: 'e-commerce',
@@ -583,7 +583,7 @@ function renderAppWeb(
     const rows = [
       ['Studio Bénin', '250 000 F', 'Payée', '#047857'],
       ['Boutique Akpakpa', '150 000 F', 'En cours', '#71717A'],
-      ['Cabinet Kora', '75 000 F', 'Payée', '#047857'],
+      ['Cabinet Kora', '125 000 F', 'Payée', '#047857'],
     ];
     rows.forEach(([client, amt, st, scol], i) => {
       const ry = listY + h * 0.055 + i * h * 0.13;
@@ -689,7 +689,7 @@ function renderAppWeb(
   const tableRows = [
     ['#2041', 'Studio Bénin', '250 000 FCFA', 'Payée', '#047857'],
     ['#2042', 'Boutique Akpakpa', '150 000 FCFA', 'En cours', '#52525B'],
-    ['#2043', 'Atelier Kora', '75 000 FCFA', 'Payée', '#047857'],
+    ['#2043', 'Atelier Kora', '125 000 FCFA', 'Payée', '#047857'],
   ];
   tableRows.forEach(([num, client, amt, st, scol], i) => {
     const ry = tY + h * 0.13 + i * h * 0.095;

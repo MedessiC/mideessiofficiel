@@ -8,7 +8,7 @@ import { DatePickerModal, TimePickerModal } from '../components/project/DateTime
 import { persistRedirectTarget } from '../utils/authRedirect';
 
 const OFFERS = [
-  { slug: 'vitrine', name: 'Site Vitrine', basePrice: 75000, days: '3-5 jours', desc: 'Présentation claire et crédible de votre activité (5 à 7 pages).' },
+  { slug: 'vitrine', name: 'Site Vitrine', basePrice: 125000, days: '3-5 jours', desc: 'Présentation claire et crédible de votre activité (5 à 7 pages).' },
   { slug: 'e-commerce', name: 'Site E-Commerce', basePrice: 150000, days: '7-10 jours', desc: 'Boutique en ligne avec intégration Mobile Money & gestion du catalogue.' },
   { slug: 'application-web', name: 'Application Web', basePrice: 250000, days: '14-21 jours', desc: 'Plateforme sur mesure avec tableaux de bord et automatisations métier.' },
 ];
@@ -187,7 +187,10 @@ export default function CommanderPage() {
     return sum;
   }, [currentOffer, selectedFeatures]);
 
-  const installmentUpfront = Math.round(totalPrice * 0.4);
+  const installmentUpfront =
+    selectedOfferSlug === 'e-commerce' && totalPrice === 150000
+      ? 50000
+      : Math.round(totalPrice * 0.4);
   const installmentRemaining = totalPrice - installmentUpfront;
   const monthlyAmount = Math.round(installmentRemaining / 2);
 

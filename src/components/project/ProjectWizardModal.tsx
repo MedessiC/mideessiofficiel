@@ -12,7 +12,7 @@ interface ProjectWizardModalProps {
 }
 
 const OFFERS = [
-  { slug: 'vitrine', name: 'Site Vitrine', basePrice: 75000, days: '3-5 jours', desc: 'Présentez votre entreprise avec crédibilité (5 à 7 pages)' },
+  { slug: 'vitrine', name: 'Site Vitrine', basePrice: 125000, days: '3-5 jours', desc: 'Présentez votre entreprise avec crédibilité (5 à 7 pages)' },
   { slug: 'e-commerce', name: 'Site E-Commerce', basePrice: 150000, days: '7-10 jours', desc: 'Vendez vos produits 24h/24 avec paiements Mobile Money' },
   { slug: 'application-web', name: 'Application Web', basePrice: 250000, days: '14-21 jours', desc: 'Plateforme sur mesure, gestion de clients & automatisations' },
 ];
@@ -88,7 +88,10 @@ export const ProjectWizardModal: React.FC<ProjectWizardModalProps> = ({
   }, [currentOffer, selectedFeatures]);
 
   // Payment Schedule Calculation
-  const installmentUpfront = Math.round(totalPrice * 0.4);
+  const installmentUpfront =
+    selectedOfferSlug === 'e-commerce' && totalPrice === 150000
+      ? 50000
+      : Math.round(totalPrice * 0.4);
   const installmentRemaining = totalPrice - installmentUpfront;
   const monthlyAmount = Math.round(installmentRemaining / 2);
 

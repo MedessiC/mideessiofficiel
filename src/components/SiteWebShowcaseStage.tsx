@@ -50,7 +50,7 @@ export default function SiteWebShowcaseStage({ initialSlug }: SiteWebShowcaseSta
   const trackRef = useRef<HTMLDivElement | null>(null);
 
   const [siteType, setSiteType] = useState<SiteWebTypeKey>(() => mapSlugToSiteType(initialSlug));
-  const [monthsPlan, setMonthsPlan] = useState<1 | 3 | 6>(6);
+  const [monthsPlan, setMonthsPlan] = useState<1 | 3>(3);
   const [isMobile, setIsMobile] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
   );
@@ -201,7 +201,16 @@ export default function SiteWebShowcaseStage({ initialSlug }: SiteWebShowcaseSta
   }, []);
 
   const activeSpec = SITE_WEB_SPECS[siteType];
-  const monthlyEstimate = Math.round(activeSpec.cashPrice / monthsPlan);
+  const upfrontEstimate =
+    monthsPlan === 1
+      ? activeSpec.cashPrice
+      : siteType === 'e-commerce'
+      ? 50000
+      : Math.round(activeSpec.cashPrice * 0.4);
+  const monthlyEstimate =
+    monthsPlan === 1
+      ? activeSpec.cashPrice
+      : Math.round((activeSpec.cashPrice - upfrontEstimate) / 2);
 
   return (
     <div className="sw-page-root">
@@ -370,7 +379,7 @@ export default function SiteWebShowcaseStage({ initialSlug }: SiteWebShowcaseSta
             <div className="sw-config-block">
               <div className="sw-config-label">2. Échelonnement ACCÈS</div>
               <div className="sw-type-pills">
-                {([1, 3, 6] as const).map((m) => {
+                {([3, 1] as const).map((m) => {
                   const active = monthsPlan === m;
                   return (
                     <button
@@ -379,7 +388,7 @@ export default function SiteWebShowcaseStage({ initialSlug }: SiteWebShowcaseSta
                       onClick={() => setMonthsPlan(m)}
                       className={`sw-type-pill ${active ? 'sw-type-pill-active' : ''}`}
                     >
-                      {m === 1 ? 'Comptant (1x)' : `${m} mois sans frais`}
+                      {m === 1 ? 'Comptant (1x)' : 'Échelonné (3 tranches)'}
                     </button>
                   );
                 })}
@@ -404,13 +413,13 @@ export default function SiteWebShowcaseStage({ initialSlug }: SiteWebShowcaseSta
           <div className="sw-pricing-right">
             <div className="sw-price-domain">{activeSpec.domain}</div>
             <div className="sw-price-amount">
-              {monthlyEstimate.toLocaleString('fr-FR')} <span className="sw-price-currency">FCFA</span>
-              {monthsPlan > 1 && <span className="sw-price-per">/ mois</span>}
+              {upfrontEstimate.toLocaleString('fr-FR')} <span className="sw-price-currency">FCFA</span>
+              {monthsPlan > 1 && <span className="sw-price-per">1er versement</span>}
             </div>
             <p className="sw-price-sub">
               {monthsPlan === 1
-                ? 'Paiement unique à la commande'
-                : `Pendant ${monthsPlan} mois · Total ${activeSpec.cashPrice.toLocaleString('fr-FR')} FCFA · 0 FCFA d’intérêt`}
+                ? 'Paiement intégral à la commande · Transfert complet à la livraison'
+                : `Puis 2 mensualités de ${monthlyEstimate.toLocaleString('fr-FR')} FCFA · Total ferme ${activeSpec.cashPrice.toLocaleString('fr-FR')} FCFA (contrat MIDEESSI ACCÈS)`}
             </p>
 
             <button

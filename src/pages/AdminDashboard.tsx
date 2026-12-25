@@ -12,8 +12,9 @@ import AdminQuoteRequests from './AdminQuoteRequests';
 import AtelierManager from '../components/admin/AtelierManager';
 import ContentManager from '../components/admin/ContentManager';
 import LearningManager from '../components/admin/LearningManager';
+import AdminAccesDossiers from '../components/admin/AdminAccesDossiers';
 
-type TabType = 'blog' | 'learn' | 'hero' | 'slides' | 'popups' | 'promo' | 'clients' | 'quotes' | 'ateliers' | 'content';
+type TabType = 'blog' | 'acces' | 'learn' | 'hero' | 'slides' | 'popups' | 'promo' | 'clients' | 'quotes' | 'ateliers' | 'content';
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
@@ -143,6 +144,7 @@ const AdminDashboard = () => {
         <nav className="flex flex-wrap gap-2 pb-2">
           {[
             { id: 'blog', label: 'Blog', icon: <FileText className="w-4 h-4" /> },
+            { id: 'acces', label: 'ACCÈS', icon: <Sparkles className="w-4 h-4" /> },
             { id: 'learn', label: 'Apprendre', icon: <BookOpen className="w-4 h-4" /> },
             { id: 'clients', label: 'Clients', icon: <Users className="w-4 h-4" /> },
             { id: 'quotes', label: 'Devis', icon: <FileText className="w-4 h-4" /> },
@@ -267,6 +269,7 @@ const AdminDashboard = () => {
           </div>
         )}
 
+        {activeTab === 'acces' && <AdminAccesDossiers />}
         {activeTab === 'hero' && <HeroManager />}
         {activeTab === 'learn' && <LearningManager />}
         {activeTab === 'slides' && <HeroSlidesManager />}

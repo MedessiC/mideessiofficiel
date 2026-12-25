@@ -17,6 +17,8 @@ export const ROUTES = {
   ATELIER_DETAIL: '/ateliers/:slug',
   OFFRES: '/offres',
   OFFRES_DETAIL: '/offres/:slug',
+  ACCES: '/acces',
+  ACCES_CONTRAT: '/acces/contrat',
   DEV_SERVICES_DETAIL: '/dev-services/:slug',
   BLOG: '/article',
   BLOG_POST: '/article/:slug',
@@ -90,6 +92,14 @@ export const getRoute = {
   atelierDetail: (slug: string) => `/ateliers/${slug}`,
   offres: () => '/offres',
   offresDetail: (slug: string) => `/offres/${slug}`,
+  acces: () => '/acces',
+  accesContrat: (pack?: string, mode?: string) => {
+    const params = new URLSearchParams();
+    if (pack) params.set('pack', pack);
+    if (mode) params.set('mode', mode);
+    const qs = params.toString();
+    return qs ? `/acces/contrat?${qs}` : '/acces/contrat';
+  },
   devServicesDetail: (slug: string) => `/dev-services/${slug}`,
   blog: () => '/article',
   blogPost: (slug: string) => `/article/${slug}`,

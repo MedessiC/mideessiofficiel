@@ -121,6 +121,26 @@ const STATIC_ROUTES: Record<string, Omit<OgMeta, "url">> = {
     imageType: "image/jpeg",
     type: "website",
   },
+  "/acces": {
+    title: "Offre MIDEESSI ACCÈS — Obtenez votre site web dès 50 000 FCFA",
+    description:
+      "Site vitrine, portfolio, boutique e-commerce, application web ou projet spécifique. Commandez comptant ou profitez du paiement fractionné MIDEESSI ACCÈS en 3 tranches.",
+    image: `${SITE_URL}/og/solutions.jpg`,
+    imageWidth: 1200,
+    imageHeight: 630,
+    imageType: "image/jpeg",
+    type: "website",
+  },
+  "/acces/contrat": {
+    title: "Commander votre site web — Paiement comptant ou Offre MIDEESSI ACCÈS",
+    description:
+      "Choisissez votre formule : commande comptant rapide sans pièce d'identité, ou Offre MIDEESSI ACCÈS en 3 tranches encadrée par contrat MIDEESSI TECH S.A.R.L.",
+    image: `${SITE_URL}/og/solutions.jpg`,
+    imageWidth: 1200,
+    imageHeight: 630,
+    imageType: "image/jpeg",
+    type: "website",
+  },
   "/commander": {
     title: "Création de votre Site Web — Commander un projet | MIDEESSI",
     description:

@@ -31,9 +31,9 @@ const siteVitrineProduct: ProductDefinition = {
   subtitle: 'Un site vitrine pour être trouvé facilement, n\'importe où dans le monde par n\'importe qui.',
   image: 'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1200&q=80',
   animation: '/site_vitrine_animation.json',
-  price: '75 000 FCFA',
-  accessPrice: '26 000 FCFA',
-  accessInstallment: '× 3 mois',
+  price: '125 000 FCFA',
+  accessPrice: '50 000 FCFA',
+  accessInstallment: '1er versement · 3 tranches',
   cta: 'Commander',
   isDark: false,
   otherSolutions: [
@@ -89,7 +89,7 @@ const siteECommerceProduct: ProductDefinition = {
   image: 'https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=1200&q=80',
   price: '150 000 FCFA',
   accessPrice: '50 000 FCFA',
-  accessInstallment: '× 3 mois',
+  accessInstallment: '× 3 tranches',
   cta: 'Commander',
   isDark: true,
   projects: [
@@ -123,8 +123,8 @@ const applicationWebProduct: ProductDefinition = {
   subtitle: 'Plateforme sur mesure, espace client sécurisé et outils de gestion adaptés aux besoins uniques de votre entreprise.',
   image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1200&q=80',
   price: '250 000 FCFA',
-  accessPrice: 'ACCÈS',
-  accessInstallment: 'Sur mesure',
+  accessPrice: '100 000 FCFA',
+  accessInstallment: '1er versement · 3 tranches',
   cta: 'Commander',
   isDark: false,
   projects: [
@@ -201,7 +201,7 @@ const automatisationIAProduct: ProductDefinition = {
     },
   ],
   otherSolutions: [
-    { name: 'Site Web & Applications', description: 'Sites vitrines et e-commerce.', href: '/solution/siteweb' },
+    { name: 'Site Web & Applications', description: 'Sites vitrines, e-commerce et projets sur mesure.', href: '/acces' },
     { name: 'Réseaux Sociaux', description: 'Engagement et croissance digitale.', href: '/solutions/reseaux-sociaux' },
     { name: 'Couverture Événementielle', description: 'Captation et présence sur scène.', href: '/solutions/couverture-evenementielle' },
   ],
@@ -231,7 +231,7 @@ const reseauxSociauxProduct: ProductDefinition = {
     },
   ],
   otherSolutions: [
-    { name: 'Site Web & Applications', description: 'Sites vitrines et e-commerce.', href: '/solution/siteweb' },
+    { name: 'Site Web & Applications', description: 'Sites vitrines, e-commerce et projets sur mesure.', href: '/acces' },
     { name: 'Automatisation & IA', description: 'Optimisez vos processus métier.', href: '/solutions/automatisation-ia' },
     { name: 'Couverture Événementielle', description: 'Captation et présence sur scène.', href: '/solutions/couverture-evenementielle' },
   ],
@@ -261,7 +261,7 @@ const couvertureEvenementielleProduct: ProductDefinition = {
     },
   ],
   otherSolutions: [
-    { name: 'Site Web & Applications', description: 'Sites vitrines et e-commerce.', href: '/solution/siteweb' },
+    { name: 'Site Web & Applications', description: 'Sites vitrines, e-commerce et projets sur mesure.', href: '/acces' },
     { name: 'Automatisation & IA', description: 'Optimisez vos processus métier.', href: '/solutions/automatisation-ia' },
     { name: 'Réseaux Sociaux', description: 'Engagement et croissance digitale.', href: '/solutions/reseaux-sociaux' },
   ],
@@ -309,7 +309,7 @@ const SolutionDetail = () => {
 
   useEffect(() => {
     if (slug && !productCatalog[resolvedSlug ?? slug] && !initiativeProject) {
-      navigate(getRoute.solutionSiteweb());
+      navigate(getRoute.acces());
     }
   }, [slug, resolvedSlug, initiativeProject, navigate]);
 
@@ -539,7 +539,7 @@ const SolutionDetail = () => {
                 Payez progressivement.
               </h2>
               <p className={`mt-3 max-w-[440px] text-[15px] leading-relaxed ${isDark ? 'text-[#8E9AB4]' : 'text-[#8E9AB4]'}`}>
-                Avec l&apos;offre ACCÈS, échelonnez votre règlement en 3 tranches sans stress et lancez votre projet dès maintenant.
+                Avec l&apos;offre ACCÈS, échelonnez votre règlement en 3 tranches encadrées par contrat et lancez votre projet dès le 1er versement.
               </p>
             </div>
 

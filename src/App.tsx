@@ -85,6 +85,8 @@ const ClientProjectDetail = lazy(() => import('./pages/ClientProjectDetail'));
 const AdminQuoteRequests = lazy(() => import('./pages/AdminQuoteRequests'));
 const AdminProjectsManagement = lazy(() => import('./pages/AdminProjectsManagement'));
 const CommanderPage = lazy(() => import('./pages/CommanderPage'));
+const AccesPage = lazy(() => import('./pages/AccesPage'));
+const AccesContratPage = lazy(() => import('./pages/AccesContratPage'));
 
 function LegacyLibraryRedirect({ mode }: { mode: 'list' | 'detail' | 'read' }) {
   const { slug } = useParams<{ slug?: string }>();
@@ -134,13 +136,15 @@ function AppContent() {
             <Route path={ROUTES.TEAM_MEMBER} element={<TeamMemberProfile />} />
             <Route path={ROUTES.SOLUTIONS} element={<Solutions />} />
             <Route path={ROUTES.SOLUTION_SITEWEB} element={<SiteWebPage />} />
-            <Route path={ROUTES.SOLUTION_SITEWEB_DETAIL} element={<SolutionDetail />} />
+            <Route path={ROUTES.SOLUTION_SITEWEB_DETAIL} element={<Navigate to={ROUTES.ACCES} replace />} />
             <Route path={ROUTES.SOLUTION_DETAIL} element={<SolutionDetail />} />
             <Route path={ROUTES.PROJECTS} element={<Projects />} />
             <Route path={ROUTES.PROJECT_DETAIL} element={<ProjectDetail />} />
             <Route path={ROUTES.ATELIERS} element={<Ateliers />} />
             <Route path={ROUTES.ATELIER_DETAIL} element={<AtelierDetail />} />
-            <Route path={ROUTES.OFFRES} element={<Navigate to="/" replace />} />
+            <Route path={ROUTES.OFFRES} element={<Navigate to={ROUTES.ACCES} replace />} />
+            <Route path={ROUTES.ACCES} element={<AccesPage />} />
+            <Route path={ROUTES.ACCES_CONTRAT} element={<AccesContratPage />} />
             <Route path={ROUTES.OFFRES_DETAIL} element={<DetailOffre />} />
             <Route path={ROUTES.DEV_SERVICES_DETAIL} element={<DetailDevService />} />
             <Route path={ROUTES.BLOG} element={<ModernBlog />} />

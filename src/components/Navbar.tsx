@@ -41,6 +41,12 @@ const mideessiMenu: DropdownItem[] = [
 
 const servicesMenu: DropdownItem[] = [
   {
+    label: 'Offre MIDEESSI ACCÈS',
+    description: 'Site web professionnel avec paiement échelonné par contrat',
+    href: getRoute.acces(),
+    highlight: 'Dès 50 000 FCFA',
+  },
+  {
     label: 'Sites web & applications',
     description: 'Création de sites web, applications et boutiques en ligne',
     href: getRoute.solutionSiteweb(),
