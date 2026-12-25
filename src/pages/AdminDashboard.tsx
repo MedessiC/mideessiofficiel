@@ -23,11 +23,13 @@ import AtelierManager from '../components/admin/AtelierManager';
 import ContentManager from '../components/admin/ContentManager';
 import LearningManager from '../components/admin/LearningManager';
 import AdminAccesDossiers from '../components/admin/AdminAccesDossiers';
+import AdminAnalytics from '../components/admin/AdminAnalytics';
 import AdminFacebookBot from '../components/admin/AdminFacebookBot';
 import AdminDevisGenerator from '../components/admin/AdminDevisGenerator';
 
 type TabType =
   | 'blog'
+  | 'analytics'
   | 'acces'
   | 'devis-pdf'
   | 'facebook'
@@ -43,6 +45,7 @@ type TabType =
 
 const NAV_TABS: Array<{ id: TabType; label: string }> = [
   { id: 'blog', label: 'Blog' },
+  { id: 'analytics', label: 'Visiteurs' },
   { id: 'acces', label: 'ACCÈS' },
   { id: 'devis-pdf', label: 'Devis PDF' },
   { id: 'facebook', label: 'Facebook IA' },
@@ -426,6 +429,7 @@ const AdminDashboard = () => {
           </div>
         )}
 
+        {activeTab === 'analytics' && <AdminAnalytics />}
         {activeTab === 'acces' && <AdminAccesDossiers />}
         {activeTab === 'devis-pdf' && <AdminDevisGenerator />}
         {activeTab === 'facebook' && <AdminFacebookBot />}

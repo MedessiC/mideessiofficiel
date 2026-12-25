@@ -10,7 +10,7 @@ import {
   rejectOptionalCookies,
   saveCookieConsent,
 } from '../utils/cookieConsent';
-import { initGa4, trackGa4PageView } from '../utils/analytics';
+import { initClarity, initGa4, trackGa4PageView, updateClarityConsent } from '../utils/analytics';
 
 const ADSENSE_SCRIPT_ID = 'adsense-script';
 
@@ -46,6 +46,9 @@ export default function CookieConsent() {
     setMarketingEnabled(existing.marketing);
     if (existing.analytics) {
       initGa4();
+      initClarity();
+    } else {
+      updateClarityConsent(false);
     }
     loadAdvertisingIfConsented(existing.marketing);
     return undefined;
@@ -68,6 +71,7 @@ export default function CookieConsent() {
   const handleAcceptAll = () => {
     acceptAllCookies();
     initGa4();
+    initClarity();
     trackGa4PageView();
     loadAdvertisingIfConsented(true);
     setAnalyticsEnabled(true);
@@ -78,6 +82,7 @@ export default function CookieConsent() {
 
   const handleRejectOptional = () => {
     rejectOptionalCookies();
+    updateClarityConsent(false);
     setAnalyticsEnabled(false);
     setMarketingEnabled(false);
     setShowBanner(false);
@@ -91,7 +96,10 @@ export default function CookieConsent() {
     });
     if (saved.analytics) {
       initGa4();
+      initClarity();
       trackGa4PageView();
+    } else {
+      updateClarityConsent(false);
     }
     loadAdvertisingIfConsented(saved.marketing);
     setShowBanner(false);

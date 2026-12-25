@@ -17,7 +17,7 @@ import PageLoader from './components/PageLoader';
 import NewHome from './pages/NewHome';
 import { ProjectProvider } from './contexts/ProjectContext';
 import { trackMetaPageView } from './utils/metaPixel';
-import { initGa4, trackGa4PageView } from './utils/analytics';
+import { initClarity, initGa4, setupScrollDepthTracking, trackGa4PageView } from './utils/analytics';
 
 const About = lazy(() => import('./pages/About'));
 const Learn = lazy(() => import('./pages/Learn'));
@@ -103,18 +103,29 @@ function AppContent() {
   const { loading: authLoading } = useAuth();
   const { loading: clientLoading } = useClientAuth();
 
+  const isAdminRoute = location.pathname.startsWith('/admin');
+
   useEffect(() => {
     initGa4();
+    if (!isAdminRoute) {
+      initClarity();
+    }
+
+    const fullPath = `${location.pathname}${location.search}`;
     if (isFirstRouteRef.current) {
       isFirstRouteRef.current = false;
-      trackGa4PageView(`${location.pathname}${location.search}`);
-      return;
+      trackGa4PageView(fullPath);
+    } else {
+      trackMetaPageView();
+      trackGa4PageView(fullPath);
     }
-    trackMetaPageView();
-    trackGa4PageView(`${location.pathname}${location.search}`);
-  }, [location.pathname, location.search]);
 
-  const isAdminRoute = location.pathname.startsWith('/admin');
+    if (isAdminRoute) {
+      return undefined;
+    }
+    return setupScrollDepthTracking(location.pathname);
+  }, [location.pathname, location.search, isAdminRoute]);
+
   // Keep global header/footer visible for admin pages to match site styling.
   // Only hide global nav for public auth flows (non-admin) like unified login and signup.
   const isAuthRoute = location.pathname === ROUTES.LOGIN || location.pathname === ROUTES.SIGNUP || location.pathname === ROUTES.CLIENTS || location.pathname === ROUTES.FORGOT_PASSWORD || location.pathname === ROUTES.RESET_PASSWORD;

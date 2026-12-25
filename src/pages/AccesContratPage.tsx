@@ -993,7 +993,7 @@ export default function AccesContratPage() {
 
         {/* ── VUE 2B : FORMULAIRE RAPIDE PAIEMENT COMPTANT ── */}
         {view === 'cash-form' && (
-          <form onSubmit={handleCashSubmit} className="space-y-8">
+          <form onSubmit={handleCashSubmit} data-clarity-mask="true" className="space-y-8">
             <header className="space-y-2.5">
               <h1
                 className="font-bold text-[#111111]"
@@ -1194,7 +1194,7 @@ export default function AccesContratPage() {
 
         {/* ── VUE 3 : CONNEXION (APRÈS ACCEPTATION DU CONTRAT ÉCHELONNÉ) ── */}
         {view === 'auth' && (
-          <div className="max-w-md space-y-7">
+          <div data-clarity-mask="true" className="max-w-md space-y-7">
             <header className="space-y-2.5">
               <h1
                 className="font-bold text-[#111111]"
@@ -1329,7 +1329,7 @@ export default function AccesContratPage() {
 
         {/* ── VUE 4 : DOSSIER, PIÈCE FILIGRANÉE APDP & SIGNATURE (ÉCHELONNÉ) ── */}
         {view === 'dossier' && (
-          <form onSubmit={handleAccesSubmit} className="space-y-10">
+          <form onSubmit={handleAccesSubmit} data-clarity-mask="true" className="space-y-10">
             <header className="space-y-2 pb-6 border-b border-[#E5E7EB]">
               <h1
                 className="font-bold text-[#111111]"
@@ -1660,7 +1660,7 @@ export default function AccesContratPage() {
 
         {/* ── VUE 5 : CONFIRMATION OFFICIELLE ── */}
         {view === 'confirmed' && submittedDossier && (
-          <div className="space-y-9">
+          <div data-clarity-mask="true" className="space-y-9">
             <header className="space-y-3">
               <span className="m-label mb-0">
                 {submittedDossier.payment_mode === 'cash'
@@ -1775,7 +1775,7 @@ export default function AccesContratPage() {
 
         {/* Historique minimal si connecté */}
         {user && myDossiers.length > 0 && view !== 'confirmed' && (
-          <div className="pt-8 border-t border-[#E5E7EB] space-y-3">
+          <div data-clarity-mask="true" className="pt-8 border-t border-[#E5E7EB] space-y-3">
             <div className="text-xs font-semibold uppercase tracking-[0.12em] text-[#6B7280]">
               Vos dossiers existants
             </div>
