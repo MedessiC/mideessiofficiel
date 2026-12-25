@@ -1,85 +1,257 @@
-import { useState, useEffect } from 'react';
-import { Cookie, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ShieldCheck, X } from 'lucide-react';
+import {
+  acceptAllCookies,
+  applySavedConsentOnBoot,
+  getCookieConsent,
+  hasMadeConsentChoice,
+  OPEN_COOKIE_SETTINGS_EVENT,
+  rejectOptionalCookies,
+  saveCookieConsent,
+} from '../utils/cookieConsent';
+import { initGa4, trackGa4PageView } from '../utils/analytics';
 
 const ADSENSE_SCRIPT_ID = 'adsense-script';
 
-const loadAdvertising = () => {
+function loadAdvertisingIfConsented(marketingAllowed: boolean): void {
+  if (!marketingAllowed || typeof document === 'undefined') return;
   if (document.getElementById(ADSENSE_SCRIPT_ID)) return;
 
   const script = document.createElement('script');
   script.id = ADSENSE_SCRIPT_ID;
   script.async = true;
-  script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2477743008037360';
+  script.src =
+    'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2477743008037360';
   script.crossOrigin = 'anonymous';
   document.head.appendChild(script);
-};
+}
 
-const CookieConsent = () => {
-  const [isVisible, setIsVisible] = useState(false);
+export default function CookieConsent() {
+  const [showBanner, setShowBanner] = useState(false);
+  const [showModal, setShowModal] = useState(false);
+  const [analyticsEnabled, setAnalyticsEnabled] = useState(true);
+  const [marketingEnabled, setMarketingEnabled] = useState(true);
 
   useEffect(() => {
-    const consent = localStorage.getItem('cookieConsent');
-    if (consent === 'accepted') {
-      loadAdvertising();
-    } else if (!consent) {
-      setTimeout(() => setIsVisible(true), 1000);
+    applySavedConsentOnBoot();
+    const existing = getCookieConsent();
+
+    if (!existing) {
+      const timer = window.setTimeout(() => setShowBanner(true), 600);
+      return () => window.clearTimeout(timer);
     }
+
+    setAnalyticsEnabled(existing.analytics);
+    setMarketingEnabled(existing.marketing);
+    if (existing.analytics) {
+      initGa4();
+    }
+    loadAdvertisingIfConsented(existing.marketing);
+    return undefined;
   }, []);
 
-  const acceptCookies = () => {
-    localStorage.setItem('cookieConsent', 'accepted');
-    loadAdvertising();
-    setIsVisible(false);
+  useEffect(() => {
+    const handleOpenSettings = () => {
+      const current = getCookieConsent();
+      setAnalyticsEnabled(current ? current.analytics : true);
+      setMarketingEnabled(current ? current.marketing : true);
+      setShowModal(true);
+    };
+
+    window.addEventListener(OPEN_COOKIE_SETTINGS_EVENT, handleOpenSettings);
+    return () => {
+      window.removeEventListener(OPEN_COOKIE_SETTINGS_EVENT, handleOpenSettings);
+    };
+  }, []);
+
+  const handleAcceptAll = () => {
+    acceptAllCookies();
+    initGa4();
+    trackGa4PageView();
+    loadAdvertisingIfConsented(true);
+    setAnalyticsEnabled(true);
+    setMarketingEnabled(true);
+    setShowBanner(false);
+    setShowModal(false);
   };
 
-  const declineCookies = () => {
-    localStorage.setItem('cookieConsent', 'declined');
-    setIsVisible(false);
+  const handleRejectOptional = () => {
+    rejectOptionalCookies();
+    setAnalyticsEnabled(false);
+    setMarketingEnabled(false);
+    setShowBanner(false);
+    setShowModal(false);
   };
 
-  if (!isVisible) return null;
+  const handleSaveCustom = () => {
+    const saved = saveCookieConsent({
+      analytics: analyticsEnabled,
+      marketing: marketingEnabled,
+    });
+    if (saved.analytics) {
+      initGa4();
+      trackGa4PageView();
+    }
+    loadAdvertisingIfConsented(saved.marketing);
+    setShowBanner(false);
+    setShowModal(false);
+  };
+
+  if (!showBanner && !showModal) {
+    return null;
+  }
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 border-t-2 border-gray-200 bg-white px-4 py-3 shadow-2xl animate-slide-up dark:border-gray-700 dark:bg-gray-900 sm:p-4">
-      <div className="max-w-7xl mx-auto">
-        <div className="flex flex-col items-start justify-between gap-3 md:flex-row md:items-center md:gap-4">
-          <div className="flex items-start gap-3 flex-1">
-            <Cookie className="mt-0.5 h-6 w-6 flex-shrink-0 text-blue-600 sm:mt-1 sm:h-8 sm:w-8" />
-            <div>
-              <h3 className="mb-1 text-base font-bold text-gray-900 dark:text-white sm:mb-2 sm:text-lg">
-                Nous utilisons des cookies
-              </h3>
-              <p className="text-xs leading-relaxed text-gray-600 dark:text-gray-300 sm:text-sm">
-                Ce site utilise des cookies pour améliorer votre expérience, analyser le trafic et personnaliser le contenu.
-                En cliquant sur "Accepter", vous consentez à l'utilisation de tous les cookies.
-              </p>
+    <>
+      {/* Bandeau discret MIDEESSI V3 (dégagé au-dessus de la barre mobile, boutons 1 ligne) */}
+      {showBanner && !showModal && (
+        <aside
+          role="dialog"
+          aria-label="Gestion des cookies"
+          className="fixed left-3 right-3 bottom-20 lg:bottom-5 lg:left-6 lg:right-auto lg:max-w-[540px] z-[60] bg-white border border-[#E5E7EB] rounded-2xl p-4 sm:p-5 shadow-[0_12px_36px_rgba(17,17,17,0.10)]"
+        >
+          <div className="flex items-start gap-3">
+            <ShieldCheck className="w-5 h-5 text-[#191970] shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="min-w-0 flex-1 space-y-3">
+              <div className="space-y-1">
+                <p className="text-sm font-semibold text-[#111111]">
+                  Vos préférences de confidentialité
+                </p>
+                <p className="text-xs leading-relaxed text-[#4B5563]">
+                  MIDEESSI utilise des cookies essentiels au fonctionnement du site et, avec votre accord, des cookies de mesure d’audience et de suivi publicitaire.{' '}
+                  <Link
+                    to="/legal#cookies"
+                    className="text-[#191970] font-medium underline underline-offset-2"
+                  >
+                    En savoir plus
+                  </Link>
+                </p>
+              </div>
+
+              {/* Boutons strictement sur 1 seule ligne sur mobile */}
+              <div className="flex flex-nowrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleAcceptAll}
+                  className="px-3.5 sm:px-4 py-2 rounded-full bg-[#191970] hover:bg-[#141560] text-white text-xs font-medium whitespace-nowrap transition-colors"
+                >
+                  Tout accepter
+                </button>
+                <button
+                  type="button"
+                  onClick={handleRejectOptional}
+                  className="px-3 sm:px-4 py-2 rounded-full border border-[#191970] bg-white hover:bg-[#F3F4F6] text-[#191970] text-xs font-medium whitespace-nowrap transition-colors"
+                >
+                  Essentiels
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowModal(true)}
+                  className="px-2 py-2 text-xs font-medium text-[#4B5563] hover:text-[#111111] whitespace-nowrap transition-colors"
+                >
+                  Personnaliser
+                </button>
+              </div>
             </div>
           </div>
-          <div className="flex w-full items-center justify-end gap-2 sm:w-auto sm:gap-3 flex-shrink-0">
-            <button
-              onClick={declineCookies}
-              className="px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:text-gray-900 dark:text-gray-300 dark:hover:text-white sm:px-4"
-            >
-              Refuser
-            </button>
-            <button
-              onClick={acceptCookies}
-              className="rounded-lg bg-blue-600 px-5 py-2 text-sm font-bold text-white transition-colors hover:bg-blue-700 sm:px-6"
-            >
-              Accepter
-            </button>
-            <button
-              onClick={declineCookies}
-              className="p-1.5 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 sm:p-2"
-              aria-label="Fermer"
-            >
-              <X className="w-5 h-5" />
-            </button>
+        </aside>
+      )}
+
+      {/* Modale de personnalisation APDP Bénin / RGPD */}
+      {showModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="cookie-modal-title"
+          className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center bg-black/40 p-3 sm:p-5 backdrop-blur-sm"
+        >
+          <div className="w-full max-w-[520px] bg-white border border-[#E5E7EB] rounded-2xl shadow-2xl overflow-hidden">
+            <div className="px-5 py-4 sm:px-6 border-b border-[#E5E7EB] flex items-center justify-between gap-3">
+              <div>
+                <h2 id="cookie-modal-title" className="text-base font-bold text-[#111111]">
+                  Gérer mes préférences cookies
+                </h2>
+                <p className="text-xs text-[#6B7280] mt-0.5">
+                  Conformité APDP Bénin (Loi n° 2017-20) &amp; RGPD · Conservé 6 mois
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Fermer"
+                onClick={() => {
+                  setShowModal(false);
+                  if (!hasMadeConsentChoice()) setShowBanner(true);
+                }}
+                className="p-1.5 rounded-full text-[#6B7280] hover:bg-[#F3F4F6] hover:text-[#111111]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="px-5 py-5 sm:px-6 space-y-4 text-sm">
+              <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#E5E7EB]">
+                <div className="space-y-0.5">
+                  <div className="font-semibold text-[#111111]">Cookies essentiels</div>
+                  <p className="text-xs text-[#4B5563] leading-relaxed">
+                    Indispensables à la navigation, à la connexion client et à la sécurisation des contrats MIDEESSI ACCÈS.
+                  </p>
+                </div>
+                <span className="text-xs font-medium text-[#15803D] whitespace-nowrap pt-0.5">
+                  Toujours actifs
+                </span>
+              </div>
+
+              <label className="flex items-start justify-between gap-4 pb-4 border-b border-[#E5E7EB] cursor-pointer">
+                <div className="space-y-0.5">
+                  <div className="font-semibold text-[#111111]">Mesure d’audience</div>
+                  <p className="text-xs text-[#4B5563] leading-relaxed">
+                    Permet de comprendre les pages consultées et d’améliorer la clarté du site (Google Analytics / Consent Mode v2).
+                  </p>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={analyticsEnabled}
+                  onChange={(e) => setAnalyticsEnabled(e.target.checked)}
+                  className="mt-1 h-4 w-4 accent-[#191970] shrink-0 cursor-pointer"
+                />
+              </label>
+
+              <label className="flex items-start justify-between gap-4 cursor-pointer">
+                <div className="space-y-0.5">
+                  <div className="font-semibold text-[#111111]">Publicité &amp; mesure Meta</div>
+                  <p className="text-xs text-[#4B5563] leading-relaxed">
+                    Permet d’évaluer l’efficacité de nos campagnes Facebook et Instagram (Meta Pixel &amp; Conversions API).
+                  </p>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={marketingEnabled}
+                  onChange={(e) => setMarketingEnabled(e.target.checked)}
+                  className="mt-1 h-4 w-4 accent-[#191970] shrink-0 cursor-pointer"
+                />
+              </label>
+            </div>
+
+            <div className="px-5 py-4 sm:px-6 bg-[#FAFAFA] border-t border-[#E5E7EB] flex flex-nowrap items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={handleRejectOptional}
+                className="px-3.5 py-2 rounded-full border border-[#E5E7EB] bg-white hover:bg-[#F3F4F6] text-[#111111] text-xs font-medium whitespace-nowrap transition-colors"
+              >
+                Essentiels uniquement
+              </button>
+              <button
+                type="button"
+                onClick={handleSaveCustom}
+                className="px-4 py-2 rounded-full bg-[#191970] hover:bg-[#141560] text-white text-xs font-medium whitespace-nowrap transition-colors"
+              >
+                Enregistrer mes choix
+              </button>
+            </div>
           </div>
         </div>
-      </div>
-    </div>
+      )}
+    </>
   );
-};
-
-export default CookieConsent;
+}

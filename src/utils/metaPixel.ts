@@ -1,5 +1,6 @@
 import { supabaseConfig } from '../lib/supabase';
 import { trackGa4Event } from './analytics';
+import { hasMarketingConsent } from './cookieConsent';
 
 export const META_PIXEL_ID = '1786432805790912';
 
@@ -13,7 +14,7 @@ type FbqFn = (
 type MetaCapiClientEventName = 'ViewContent' | 'InitiateCheckout' | 'Contact';
 
 function getFbq(): FbqFn | null {
-  if (typeof window === 'undefined') return null;
+  if (typeof window === 'undefined' || !hasMarketingConsent()) return null;
   const candidate = (window as Window & { fbq?: FbqFn }).fbq;
   return typeof candidate === 'function' ? candidate : null;
 }
@@ -75,7 +76,7 @@ function sendAccesMetaCapiSignal(params: {
   paymentMode?: string;
   source?: string;
 }): void {
-  if (typeof window === 'undefined' || !supabaseConfig.url || !supabaseConfig.anonKey) {
+  if (typeof window === 'undefined' || !hasMarketingConsent() || !supabaseConfig.url || !supabaseConfig.anonKey) {
     return;
   }
 

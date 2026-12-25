@@ -165,20 +165,43 @@
     <!-- Optimisation performance -->
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" />
 
-    <!-- Meta Pixel Code -->
+    <!-- Google Consent Mode v2 + Meta Pixel Code (pilotés par le consentement cookies APDP/RGPD) -->
     <script>
-      !function(f,b,e,v,n,t,s)
-      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-      n.queue=[];t=b.createElement(e);t.async=!0;
-      t.src=v;s=b.getElementsByTagName(e)[0];
-      s.parentNode.insertBefore(t,s)}(window, document,'script',
-      'https://connect.facebook.net/en_US/fbevents.js');
-      fbq('init', '1786432805790912');
-      fbq('track', 'PageView');
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){window.dataLayer.push(arguments);}
+      (function(){
+        var m = document.cookie.match(/(?:^|;\s*)mideessi_consent=([^;]+)/);
+        var val = m ? decodeURIComponent(m[1]) : '';
+        var parsed = val.match(/^v1:a([01]):m([01])$/);
+        var allowAnalytics = parsed ? parsed[1] === '1' : false;
+        var allowMarketing = parsed ? parsed[2] === '1' : false;
+
+        gtag('consent', 'default', {
+          ad_storage: allowMarketing ? 'granted' : 'denied',
+          ad_user_data: allowMarketing ? 'granted' : 'denied',
+          ad_personalization: allowMarketing ? 'granted' : 'denied',
+          analytics_storage: allowAnalytics ? 'granted' : 'denied',
+          functionality_storage: 'granted',
+          security_storage: 'granted',
+          wait_for_update: 500
+        });
+
+        !function(f,b,e,v,n,t,s)
+        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+        n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];
+        s.parentNode.insertBefore(t,s)}(window, document,'script',
+        'https://connect.facebook.net/en_US/fbevents.js');
+        fbq('consent', allowMarketing ? 'grant' : 'revoke');
+        fbq('init', '1786432805790912');
+        if (allowMarketing) {
+          fbq('track', 'PageView');
+        }
+      })();
     </script>
-    <!-- End Meta Pixel Code -->
+    <!-- End Consent Mode & Meta Pixel Code -->
     
   </head>
   <body itemscope itemtype="https://schema.org/WebPage">

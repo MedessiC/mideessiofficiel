@@ -1,6 +1,7 @@
 import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import SEO from '../components/SEO';
+import { openCookiePreferences } from '../utils/cookieConsent';
 
 const Legal = () => {
   return (
@@ -233,13 +234,20 @@ const Legal = () => {
               </ul>
             </div>
 
-            <div>
+            <div id="cookies" className="scroll-mt-24">
               <h3 className="font-bold text-lg text-[#191970] dark:text-white mb-2">
-                Cookies
+                Cookies &amp; traceurs (APDP Bénin / RGPD)
               </h3>
-              <p>
-                Ce site utilise des cookies techniques nécessaires à l’authentification et au bon fonctionnement des services, ainsi que des outils de mesure d’audience. Vous pouvez gérer vos préférences à tout moment via le bandeau de consentement cookies.
+              <p className="mb-3">
+                Ce site utilise trois catégories de traceurs : des <strong>cookies essentiels</strong> (toujours actifs pour la session et la sécurité des contrats), des cookies de <strong>mesure d’audience</strong> (Google Analytics / Consent Mode v2) et des traceurs de <strong>publicité &amp; mesure Meta</strong> (Meta Pixel &amp; Conversions API). Les cookies non essentiels ne sont activés qu’avec votre accord explicite, conservé pendant 6 mois.
               </p>
+              <button
+                type="button"
+                onClick={openCookiePreferences}
+                className="inline-flex items-center justify-center rounded-full border border-[#191970] text-[#191970] dark:border-[#ffd700] dark:text-[#ffd700] px-4 py-2 text-xs sm:text-sm font-medium hover:bg-[#F3F4F6] dark:hover:bg-gray-800 transition-colors"
+              >
+                Modifier mes préférences cookies
+              </button>
             </div>
 
             <div>

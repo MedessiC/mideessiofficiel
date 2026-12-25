@@ -1,4 +1,6 @@
-type GtagCommand = 'js' | 'config' | 'event';
+import { hasAnalyticsConsent } from './cookieConsent';
+
+type GtagCommand = 'js' | 'config' | 'event' | 'consent';
 type GtagFn = (command: GtagCommand, targetOrEvent: string | Date, params?: Record<string, unknown>) => void;
 
 interface Ga4Window extends Window {
@@ -16,11 +18,11 @@ export function isGa4Configured(): boolean {
 }
 
 /**
- * Initialise GA4 uniquement si VITE_GA4_MEASUREMENT_ID est configuré dans l'environnement.
+ * Initialise GA4 uniquement si VITE_GA4_MEASUREMENT_ID est configuré et que le visiteur a accepté la mesure d'audience.
  * Aucun identifiant fictif n'est injecté par défaut.
  */
 export function initGa4(): void {
-  if (!GA4_MEASUREMENT_ID || ga4Initialized || typeof window === 'undefined' || typeof document === 'undefined') {
+  if (!GA4_MEASUREMENT_ID || ga4Initialized || !hasAnalyticsConsent() || typeof window === 'undefined' || typeof document === 'undefined') {
     return;
   }
 
@@ -47,7 +49,7 @@ export function initGa4(): void {
 }
 
 export function trackGa4PageView(pagePath?: string): void {
-  if (!GA4_MEASUREMENT_ID || typeof window === 'undefined') return;
+  if (!GA4_MEASUREMENT_ID || !hasAnalyticsConsent() || typeof window === 'undefined') return;
   if (!ga4Initialized) initGa4();
   const win = window as Ga4Window;
   if (typeof win.gtag !== 'function') return;
@@ -61,7 +63,7 @@ export function trackGa4PageView(pagePath?: string): void {
 }
 
 export function trackGa4Event(eventName: string, params?: Record<string, unknown>): void {
-  if (!GA4_MEASUREMENT_ID || typeof window === 'undefined') return;
+  if (!GA4_MEASUREMENT_ID || !hasAnalyticsConsent() || typeof window === 'undefined') return;
   if (!ga4Initialized) initGa4();
   const win = window as Ga4Window;
   if (typeof win.gtag !== 'function') return;

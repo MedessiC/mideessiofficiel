@@ -1,6 +1,7 @@
 import { Facebook, Linkedin, Github, Mail, Phone, MapPin, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getRoute } from '../utils/routes';
+import { openCookiePreferences } from '../utils/cookieConsent';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -169,6 +170,18 @@ const Footer = () => {
                   </Link>
                 </li>
               ))}
+              <li>
+                <button
+                  type="button"
+                  onClick={openCookiePreferences}
+                  className="text-sm transition-colors text-left"
+                  style={{ color: 'rgba(250,250,250,0.55)' }}
+                  onMouseEnter={e => (e.currentTarget.style.color = 'rgba(250,250,250,0.9)')}
+                  onMouseLeave={e => (e.currentTarget.style.color = 'rgba(250,250,250,0.55)')}
+                >
+                  Gérer mes cookies
+                </button>
+              </li>
             </ul>
           </div>
 
