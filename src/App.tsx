@@ -14,6 +14,7 @@ import CookieConsent from './components/CookieConsent';
 import LoadingSpinner from './components/LoadingSpinner';
 import ScrollToTop from './components/ScrollToTop';
 import PageLoader from './components/PageLoader';
+import RouteChangeLoader from './components/RouteChangeLoader';
 import NewHome from './pages/NewHome';
 import { ProjectProvider } from './contexts/ProjectContext';
 import { trackMetaPageView } from './utils/metaPixel';
@@ -140,7 +141,7 @@ function AppContent() {
   return (
     <div className="min-h-screen bg-white dark:bg-gray-900 transition-colors">
       <ScrollToTop />
-      {/* PageLoader removed — loading handled via context components or inline fallbacks */}
+      <RouteChangeLoader />
       {!isAdminRoute && !isAuthRoute && <Navbar />}
       <main id="main-content" role="main">
         <Suspense fallback={<PageLoader />}>
