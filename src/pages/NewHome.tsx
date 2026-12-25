@@ -175,12 +175,12 @@ function HeroSection({ hasLeadingSpotlight = false }: { hasLeadingSpotlight?: bo
             </div>
 
             <div className="hero-acces-cta-row">
-              <Link to={getRoute.acces()} className="m-btn-secondary relative z-20 transition-transform duration-200 hover:scale-105 hover:shadow-xl">
-                Découvrir ACCÈS
+              <Link to={getRoute.accesContrat('e-commerce', 'installment')} className="m-btn-secondary relative z-20 transition-transform duration-200 hover:scale-105 hover:shadow-xl">
+                Voir les conditions
                 <ArrowRight size={16} />
               </Link>
               <Link
-                to={getRoute.accesContrat('e-commerce', 'installment')}
+                to={getRoute.acces()}
                 className="m-btn-primary relative z-20 transition-transform duration-200 hover:scale-105 hover:shadow-xl cursor-pointer"
               >
                 Lancer mon site

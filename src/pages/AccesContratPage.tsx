@@ -683,10 +683,10 @@ export default function AccesContratPage() {
     'w-full px-3.5 py-2.5 bg-white border border-[#E5E7EB] rounded-lg text-sm text-[#111111] placeholder-[#9CA3AF] focus:border-[#191970] outline-none transition-colors';
 
   const selectorBar = (
-    <div className="border-y border-[#E5E7EB] py-3.5 space-y-3">
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
-        {/* Ligne 1 : 5 types de sites sur 1 seule ligne horizontale */}
-        <div className="flex flex-nowrap items-center gap-4 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <div className="border-y border-[#E5E7EB] py-4 space-y-3.5">
+      <div className="flex flex-col gap-3">
+        {/* Ligne 1 : 5 types de sites sur 1 seule ligne propre (zéro coupure desktop & mobile) */}
+        <div className="flex flex-nowrap items-center gap-4 sm:gap-6 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {ACCES_SELECTOR_ORDER.map((slug) => {
             const p = ACCES_PACKS[slug];
             const active = slug === packSlug;
@@ -708,8 +708,8 @@ export default function AccesContratPage() {
           })}
         </div>
 
-        {/* Ligne 2 : Choix du parcours (Comptant rapide vs Offre ACCÈS 3 tranches) */}
-        <div className="flex flex-nowrap items-center gap-5 shrink-0 text-xs sm:text-sm">
+        {/* Ligne 2 : Choix du parcours (séparé proprement de la ligne 1) */}
+        <div className="flex flex-nowrap items-center gap-6 pt-2 border-t border-[#F3F4F6] text-xs sm:text-sm">
           <button
             type="button"
             onClick={() => handleModeSwitch('installment')}
