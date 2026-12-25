@@ -39,7 +39,8 @@ const DEFAULT_GA4_MEASUREMENT_ID = 'G-WZ7HS871M6';
 const RAW_GA4_ID = (import.meta.env.VITE_GA4_MEASUREMENT_ID ?? DEFAULT_GA4_MEASUREMENT_ID).trim();
 const GA4_MEASUREMENT_ID = /^G-[A-Z0-9]{6,20}$/i.test(RAW_GA4_ID) ? RAW_GA4_ID : '';
 
-const RAW_CLARITY_ID = (import.meta.env.VITE_CLARITY_PROJECT_ID ?? '').trim();
+const DEFAULT_CLARITY_PROJECT_ID = 'zyrq26cnw2';
+const RAW_CLARITY_ID = (import.meta.env.VITE_CLARITY_PROJECT_ID ?? DEFAULT_CLARITY_PROJECT_ID).trim();
 const CLARITY_PROJECT_ID = /^[a-z0-9]{6,24}$/i.test(RAW_CLARITY_ID) ? RAW_CLARITY_ID : '';
 
 const SESSION_ID_KEY = 'mideessi_analytics_sid_v1';
