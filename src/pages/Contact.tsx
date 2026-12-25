@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { MapPin, Clock, ArrowRight } from 'lucide-react';
 import { FaWhatsapp, FaPhone, FaEnvelope } from 'react-icons/fa';
 import SEO from '../components/SEO';
+import { trackAccesWhatsAppContact } from '../utils/metaPixel';
 
 const Contact = () => {
   useEffect(() => {
@@ -87,6 +88,15 @@ const Contact = () => {
                   href={card.link}
                   target={card.title === 'Email' ? '_self' : '_blank'}
                   rel="noopener noreferrer"
+                  onClick={() => {
+                    if (card.title === 'WhatsApp') {
+                      trackAccesWhatsAppContact({
+                        source: 'contact_page_card',
+                        packSlug: 'contact-whatsapp',
+                        packName: 'WhatsApp MIDEESSI Contact',
+                      });
+                    }
+                  }}
                   className="group flex flex-col items-center text-center p-2 sm:p-3 md:p-6 lg:p-8 rounded-lg sm:rounded-xl md:rounded-2xl lg:rounded-3xl transition-all duration-300 hover:shadow-lg"
                   style={{
                     backgroundColor: '#FFFFFF',
@@ -215,7 +225,7 @@ const Contact = () => {
                   width="100%"
                   height="100%"
                   style={{ border: 'none' }}
-                  allowFullScreen=""
+                  allowFullScreen
                   loading="lazy"
                   referrerPolicy="strict-origin-when-cross-origin"
                   title="Localisation MIDEESSI"

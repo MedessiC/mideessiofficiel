@@ -1,14 +1,15 @@
 export interface ProcessedKycFile {
   blob: Blob;
-  contentType: string;
-  extension: string;
-  previewUrl: string | null;
+  contentType: 'image/jpeg';
+  extension: 'jpg';
+  previewUrl: string;
   sizeKb: number;
-  watermarked: boolean;
+  watermarked: true;
 }
 
 const MAX_DIMENSION = 1400;
-const MAX_PDF_BYTES = 5 * 1024 * 1024;
+const MAX_KYC_BYTES = 5 * 1024 * 1024;
+const ALLOWED_IMAGE_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
 function loadImageFromFile(file: File): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -20,33 +21,31 @@ function loadImageFromFile(file: File): Promise<HTMLImageElement> {
     };
     img.onerror = () => {
       URL.revokeObjectURL(objectUrl);
-      reject(new Error('Impossible de lire cette image. Essayez un fichier JPG ou PNG.'));
+      reject(new Error('Impossible de lire cette image. Importez une photo nette au format JPG, PNG ou WebP.'));
     };
     img.src = objectUrl;
   });
 }
 
 /**
- * Compresse automatiquement une photo de pièce d'identité (4G mobile-friendly)
- * et applique un filigrane diagonal léger protégeant le client contre toute réutilisation.
+ * Compresse automatiquement une photo de pièce d'identité (JPG, PNG ou WebP, 4G mobile-friendly)
+ * et applique systématiquement un filigrane diagonal indélébile conforme APDP Bénin.
+ * Les fichiers PDF sont refusés afin de garantir un filigranage APDP à 100 %.
  */
 export async function processKycFileWithWatermark(file: File): Promise<ProcessedKycFile> {
-  if (file.type === 'application/pdf') {
-    if (file.size > MAX_PDF_BYTES) {
-      throw new Error('Le fichier PDF dépasse 5 Mo. Compressez-le ou prenez une photo nette.');
-    }
-    return {
-      blob: file,
-      contentType: 'application/pdf',
-      extension: 'pdf',
-      previewUrl: null,
-      sizeKb: Math.round(file.size / 1024),
-      watermarked: false,
-    };
+  const mime = (file.type || '').toLowerCase();
+  const fileName = (file.name || '').toLowerCase();
+
+  if (mime === 'application/pdf' || fileName.endsWith('.pdf')) {
+    throw new Error(
+      'Les fichiers PDF ne sont pas acceptés pour les pièces d’identité afin de garantir le filigrane de protection APDP à 100 %. Prenez ou importez une photo nette (JPG, PNG ou WebP) de votre pièce.',
+    );
   }
 
-  if (!file.type.startsWith('image/')) {
-    throw new Error('Format non supporté. Utilisez une photo (JPG, PNG, WebP) ou un PDF.');
+  if (!ALLOWED_IMAGE_MIME_TYPES.has(mime)) {
+    throw new Error(
+      'Format non supporté. Merci d’importer une photo nette de votre pièce d’identité au format JPG, PNG ou WebP (filigrane APDP appliqué automatiquement).',
+    );
   }
 
   const img = await loadImageFromFile(file);
@@ -67,10 +66,10 @@ export async function processKycFileWithWatermark(file: File): Promise<Processed
   ctx.fillRect(0, 0, targetW, targetH);
   ctx.drawImage(img, 0, 0, targetW, targetH);
 
-  // Filigrane diagonal discret de protection client APDP
+  // Filigrane diagonal indélébile de protection client APDP
   const today = new Date().toLocaleDateString('fr-FR');
-  const stamp = `USAGE EXCLUSIF CONTRAT MIDEESSI TECH SARL · ${today}`;
-  const fontSize = Math.max(16, Math.round(targetW * 0.026));
+  const stamp = `USAGE EXCLUSIF MIDEESSI ACCÈS — MIDEESSI TECH SARL · ${today}`;
+  const fontSize = Math.max(15, Math.round(targetW * 0.023));
 
   ctx.save();
   ctx.translate(targetW / 2, targetH / 2);
@@ -81,10 +80,10 @@ export async function processKycFileWithWatermark(file: File): Promise<Processed
 
   const stepY = Math.max(90, Math.round(fontSize * 4.2));
   for (let y = -targetH; y <= targetH; y += stepY) {
-    ctx.strokeStyle = 'rgba(0, 0, 0, 0.24)';
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.28)';
     ctx.lineWidth = 2.5;
     ctx.strokeText(stamp, 0, y);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.38)';
     ctx.fillText(stamp, 0, y);
   }
   ctx.restore();
@@ -100,8 +99,8 @@ export async function processKycFileWithWatermark(file: File): Promise<Processed
     );
   });
 
-  if (blob.size > MAX_PDF_BYTES) {
-    throw new Error('Image trop volumineuse après traitement. Rapprochez la caméra et réessayez.');
+  if (blob.size > MAX_KYC_BYTES) {
+    throw new Error('Image trop volumineuse après traitement (max. 5 Mo). Rapprochez la caméra et réessayez.');
   }
 
   return {

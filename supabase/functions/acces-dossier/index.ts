@@ -1,14 +1,26 @@
 // Edge Function officielle MIDEESSI ACCÈS :
 // - Validation serveur des tarifs (anti-altération client)
 // - Empreinte cryptographique SHA-256 du contrat accepté + horodatage UTC + IP
-// - Gestion sécurisée des pièces KYC (bucket privé acces-kyc-documents, URLs signées 60 s)
-// - Conformité APDP Bénin (planification + purge des pièces 6 mois après solde)
+// - Gestion sécurisée des pièces KYC (bucket privé acces-kyc-documents, images filigranées uniquement, URLs signées 60 s)
+// - Journal d'audit APDP (`acces_kyc_access_logs`) + purge automatisée cron-ready (`cron_purge_due_kyc`)
+// - Tracking Meta Conversions API (CAPI) dédupliqué par `event_id` (ViewContent, InitiateCheckout, Lead, Contact)
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  extractMetaClientContext,
+  sendMetaCapiWebEvent,
+  type MetaCapiWebEventName,
+} from "../_shared/metaCapi.ts";
 
 const ALLOWED_ORIGINS = new Set([
   "https://mideessi.com",
   "https://www.mideessi.com",
+]);
+
+const ALLOWED_CLIENT_META_EVENTS = new Set<MetaCapiWebEventName>([
+  "ViewContent",
+  "InitiateCheckout",
+  "Contact",
 ]);
 
 function isAllowedOrigin(origin: string): boolean {
@@ -23,7 +35,7 @@ function corsHeaders(req: Request): Record<string, string> {
   const allowOrigin = isAllowedOrigin(origin) ? origin : "https://mideessi.com";
   return {
     "Access-Control-Allow-Origin": allowOrigin,
-    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-cron-secret",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Vary": "Origin",
   };
@@ -34,6 +46,24 @@ function json(body: Record<string, unknown>, status: number, cors: Record<string
     status,
     headers: { ...cors, "Content-Type": "application/json" },
   });
+}
+
+function timingSafeEqualString(a: string, b: string): boolean {
+  const enc = new TextEncoder();
+  const ab = enc.encode(a);
+  const bb = enc.encode(b);
+  if (ab.length !== bb.length || ab.length === 0) return false;
+  let diff = 0;
+  for (let i = 0; i < ab.length; i += 1) {
+    diff |= ab[i] ^ bb[i];
+  }
+  return diff === 0;
+}
+
+function isDisallowedKycPath(path: string | null): boolean {
+  if (!path) return false;
+  const lower = path.toLowerCase();
+  return lower.endsWith(".pdf") || !/\.(jpg|jpeg|png|webp)$/.test(lower);
 }
 
 const PACK_CATALOG: Record<
@@ -130,6 +160,124 @@ async function isActiveAdmin(supabaseAdmin: ReturnType<typeof createClient>, use
   return Boolean(data && data.role === "admin" && data.is_active && !data.is_banned);
 }
 
+async function recordKycAuditLog(
+  supabaseAdmin: ReturnType<typeof createClient>,
+  entry: {
+    dossierId: string;
+    dossierReference: string;
+    adminUserId: string | null;
+    action: "admin_sign_kyc" | "admin_purge_kyc" | "cron_auto_purge_kyc";
+    signedSides?: string[];
+    expiresInSeconds?: number | null;
+    actorIp?: string | null;
+    actorUserAgent?: string | null;
+    metadata?: Record<string, unknown>;
+  },
+): Promise<void> {
+  const { error } = await supabaseAdmin.from("acces_kyc_access_logs").insert({
+    dossier_id: entry.dossierId,
+    dossier_reference: entry.dossierReference,
+    admin_user_id: entry.adminUserId,
+    action: entry.action,
+    signed_sides: entry.signedSides ?? [],
+    expires_in_seconds: entry.expiresInSeconds ?? null,
+    actor_ip: entry.actorIp ?? null,
+    actor_user_agent: entry.actorUserAgent ?? null,
+    metadata: entry.metadata ?? {},
+  });
+  if (error) {
+    console.error("[acces-dossier] KYC audit log insert warning:", error.message);
+  }
+}
+
+async function executeDueKycPurgeBatch(
+  supabaseAdmin: ReturnType<typeof createClient>,
+  params: {
+    action: "cron_auto_purge_kyc" | "admin_purge_kyc";
+    adminUserId: string | null;
+    actorIp: string;
+    actorUserAgent: string;
+    limit?: number;
+  },
+): Promise<{ checkedCount: number; purgedCount: number; purgedReferences: string[] }> {
+  // 1. Planifier aussi les dossiers annulés/abandonnés > 30 jours (non bloquant si RPC absente)
+  try {
+    await supabaseAdmin.rpc("schedule_abandoned_acces_kyc_purges");
+  } catch {
+    // fallback direct query below
+  }
+
+  const batchLimit = Math.max(1, Math.min(params.limit ?? 100, 500));
+  const nowIso = new Date().toISOString();
+
+  const { data: dueRows, error: queryErr } = await supabaseAdmin
+    .from("acces_dossiers")
+    .select("id, reference, id_doc_front_path, id_doc_back_path, kyc_purge_due_at")
+    .not("kyc_purge_due_at", "is", null)
+    .lte("kyc_purge_due_at", nowIso)
+    .is("kyc_purged_at", null)
+    .or("id_doc_front_path.not.is.null,id_doc_back_path.not.is.null")
+    .order("kyc_purge_due_at", { ascending: true })
+    .limit(batchLimit);
+
+  if (queryErr) {
+    throw new Error(`Erreur sélection dossiers à purger : ${queryErr.message}`);
+  }
+
+  const rows = dueRows ?? [];
+  const purgedReferences: string[] = [];
+
+  for (const row of rows) {
+    const toRemove = [row.id_doc_front_path, row.id_doc_back_path].filter(Boolean) as string[];
+    if (toRemove.length > 0) {
+      const { error: removeErr } = await supabaseAdmin.storage
+        .from("acces-kyc-documents")
+        .remove(toRemove);
+      if (removeErr) {
+        console.error("[acces-dossier] Storage remove error for", row.reference, removeErr.message);
+        continue;
+      }
+    }
+
+    const purgeIso = new Date().toISOString();
+    const { error: updErr } = await supabaseAdmin
+      .from("acces_dossiers")
+      .update({
+        id_doc_front_path: null,
+        id_doc_back_path: null,
+        kyc_purged_at: purgeIso,
+        updated_at: purgeIso,
+      })
+      .eq("id", row.id);
+
+    if (updErr) {
+      console.error("[acces-dossier] DB purge update error for", row.reference, updErr.message);
+      continue;
+    }
+
+    await recordKycAuditLog(supabaseAdmin, {
+      dossierId: row.id,
+      dossierReference: row.reference,
+      adminUserId: params.adminUserId,
+      action: params.action,
+      actorIp: params.actorIp,
+      actorUserAgent: params.actorUserAgent,
+      metadata: {
+        removed_paths_count: toRemove.length,
+        kyc_purge_due_at: row.kyc_purge_due_at,
+      },
+    });
+
+    purgedReferences.push(row.reference);
+  }
+
+  return {
+    checkedCount: rows.length,
+    purgedCount: purgedReferences.length,
+    purgedReferences,
+  };
+}
+
 Deno.serve(async (req) => {
   const cors = corsHeaders(req);
   if (req.method === "OPTIONS") {
@@ -151,6 +299,66 @@ Deno.serve(async (req) => {
 
   const body = ((await req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
   const action = clean(body.action, 40) || "submit";
+
+  // ── Endpoint Cron APDP : Purge automatique des pièces échues (kyc_purge_due_at <= now()) ──
+  if (action === "cron_purge_due_kyc") {
+    const expectedSecret = (
+      Deno.env.get("ACCES_KYC_CRON_SECRET") ??
+      Deno.env.get("CRON_SECRET") ??
+      ""
+    ).trim();
+    const providedSecret = (req.headers.get("x-cron-secret") ?? "").trim();
+
+    if (!expectedSecret || !timingSafeEqualString(providedSecret, expectedSecret)) {
+      return json({ error: "Accès cron non autorisé." }, 401, cors);
+    }
+
+    try {
+      const requestedLimit = typeof body.limit === "number" ? body.limit : 100;
+      const result = await executeDueKycPurgeBatch(supabaseAdmin, {
+        action: "cron_auto_purge_kyc",
+        adminUserId: null,
+        actorIp: getClientIp(req),
+        actorUserAgent: (req.headers.get("user-agent") ?? "cron").slice(0, 260),
+        limit: requestedLimit,
+      });
+      return json({ ok: true, ...result }, 200, cors);
+    } catch (err) {
+      console.error("[acces-dossier] cron_purge_due_kyc error:", err);
+      return json({ error: "Erreur lors de la purge automatique APDP." }, 500, cors);
+    }
+  }
+
+  // ── Signal Meta CAPI dédupliqué par event_id (ViewContent, InitiateCheckout, Contact) ──
+  if (action === "track_meta_event") {
+    const rawEventName = clean(body.eventName, 32) as MetaCapiWebEventName;
+    const eventId = clean(body.eventId, 120);
+    if (!ALLOWED_CLIENT_META_EVENTS.has(rawEventName) || eventId.length < 4) {
+      return json({ ok: false, error: "Événement Meta non valide." }, 400, cors);
+    }
+
+    const metaCtx = extractMetaClientContext(req, body.metaTracking);
+    const valueNum = typeof body.value === "number" && Number.isFinite(body.value) ? body.value : undefined;
+
+    const capiRes = await sendMetaCapiWebEvent({
+      eventName: rawEventName,
+      eventId,
+      contentId: clean(body.contentId, 100) || undefined,
+      contentName: clean(body.contentName, 160) || "MIDEESSI ACCES",
+      contentCategory: clean(body.contentCategory, 80) || "site_web",
+      value: valueNum,
+      currency: clean(body.currency, 8) || "XOF",
+      paymentMode: clean(body.paymentMode, 40) || undefined,
+      source: clean(body.source, 80) || undefined,
+      fbp: metaCtx.fbp,
+      fbc: metaCtx.fbc,
+      sourceUrl: metaCtx.sourceUrl,
+      clientIp: metaCtx.clientIp,
+      userAgent: metaCtx.userAgent,
+    });
+
+    return json({ ok: capiRes.ok, skipped: Boolean(capiRes.skipped) }, 200, cors);
+  }
 
   const authHeader = req.headers.get("authorization") ?? "";
   const token = authHeader.replace(/^Bearer\s+/i, "").trim();
@@ -178,6 +386,8 @@ Deno.serve(async (req) => {
       const customSiteType = clean(body.custom_site_type, 160) || null;
       const projectBrief = clean(body.project_brief, 1400);
       const acceptedCashTerms = body.accepted_cash_terms === true;
+      const leadEventId = clean(body.leadEventId, 120);
+      const metaCtx = extractMetaClientContext(req, body.metaTracking);
 
       if (fullName.length < 3) {
         return json({ error: "Indiquez votre nom et prénoms complets." }, 400, cors);
@@ -275,6 +485,28 @@ Deno.serve(async (req) => {
         return json({ error: "Impossible d’enregistrer votre commande pour le moment." }, 500, cors);
       }
 
+      // Envoi CAPI Lead dédupliqué (non bloquant)
+      await sendMetaCapiWebEvent({
+        eventName: "Lead",
+        eventId: leadEventId || `LEAD-${reference}`,
+        contentId: packSlug,
+        contentName: `${inserted.pack_name} — Comptant`,
+        contentCategory: "site_web",
+        value: pack.totalPrice,
+        currency: "XOF",
+        paymentMode: "cash",
+        source: "acces_contrat_cash",
+        orderId: reference,
+        email,
+        phone: whatsappPhone,
+        fullName,
+        fbp: metaCtx.fbp,
+        fbc: metaCtx.fbc,
+        sourceUrl: metaCtx.sourceUrl || "https://mideessi.com/acces/contrat?step=comptant",
+        clientIp: metaCtx.clientIp || clientIp,
+        userAgent: metaCtx.userAgent || userAgent,
+      }).catch(() => {});
+
       return json({ dossier: inserted }, 201, cors);
     } catch (err) {
       console.error("[acces-dossier] submit_cash error:", err);
@@ -309,8 +541,10 @@ Deno.serve(async (req) => {
       const desiredDomain = clean(body.desired_domain, 120) || null;
       const customSiteType = clean(body.custom_site_type, 160) || null;
       const projectBrief = clean(body.project_brief, 1200);
-      const contractVersion = clean(body.contract_version, 40) || "v1.1-2026-12";
+      const contractVersion = clean(body.contract_version, 40) || "v1.2-2026-12";
       const contractText = typeof body.contract_text === "string" ? body.contract_text.slice(0, 24000) : "";
+      const leadEventId = clean(body.leadEventId, 120);
+      const metaCtx = extractMetaClientContext(req, body.metaTracking);
 
       const rawFeatures = Array.isArray(body.selected_features) ? body.selected_features : [];
       const selectedFeatureIds: string[] = [];
@@ -372,6 +606,14 @@ Deno.serve(async (req) => {
       }
       if (idDocBackPath && !idDocBackPath.startsWith(expectedPrefix)) {
         return json({ error: "Chemin de pièce verso non autorisé." }, 403, cors);
+      }
+      // Garantie APDP : uniquement des images filigranées (aucun PDF brut)
+      if (isDisallowedKycPath(idDocFrontPath) || isDisallowedKycPath(idDocBackPath)) {
+        return json(
+          { error: "Seules les photos filigranées (JPG, PNG, WebP) sont autorisées pour la pièce d’identité." },
+          400,
+          cors,
+        );
       }
       if (!idDocDeferred && (!idDocType || !idDocNumber || !idDocFrontPath)) {
         return json(
@@ -469,6 +711,28 @@ Deno.serve(async (req) => {
         return json({ error: "Impossible d’enregistrer le dossier pour le moment." }, 500, cors);
       }
 
+      // Envoi CAPI Lead dédupliqué (non bloquant)
+      await sendMetaCapiWebEvent({
+        eventName: "Lead",
+        eventId: leadEventId || `LEAD-${reference}`,
+        contentId: packSlug,
+        contentName: `${inserted.pack_name} — ACCÈS 3 tranches`,
+        contentCategory: "site_web",
+        value: computedTotal,
+        currency: "XOF",
+        paymentMode,
+        source: "acces_contrat_installment",
+        orderId: reference,
+        email,
+        phone: whatsappPhone,
+        fullName,
+        fbp: metaCtx.fbp,
+        fbc: metaCtx.fbc,
+        sourceUrl: metaCtx.sourceUrl || "https://mideessi.com/acces/contrat?step=dossier",
+        clientIp: metaCtx.clientIp || clientIp,
+        userAgent: metaCtx.userAgent || userAgent,
+      }).catch(() => {});
+
       return json({ dossier: inserted }, 201, cors);
     }
 
@@ -485,6 +749,13 @@ Deno.serve(async (req) => {
       }
       if (!idDocFrontPath.startsWith(`${user.id}/`) || (idDocBackPath && !idDocBackPath.startsWith(`${user.id}/`))) {
         return json({ error: "Chemin de pièce non autorisé." }, 403, cors);
+      }
+      if (isDisallowedKycPath(idDocFrontPath) || isDisallowedKycPath(idDocBackPath)) {
+        return json(
+          { error: "Seules les photos filigranées (JPG, PNG, WebP) sont autorisées pour la pièce d’identité." },
+          400,
+          cors,
+        );
       }
 
       const { data: updated, error: updErr } = await supabaseAdmin
@@ -541,7 +812,7 @@ Deno.serve(async (req) => {
         const dossierId = clean(body.dossier_id, 64);
         const { data: row } = await supabaseAdmin
           .from("acces_dossiers")
-          .select("id_doc_front_path, id_doc_back_path")
+          .select("id, reference, id_doc_front_path, id_doc_back_path")
           .eq("id", dossierId)
           .maybeSingle();
 
@@ -549,18 +820,35 @@ Deno.serve(async (req) => {
 
         let frontUrl: string | null = null;
         let backUrl: string | null = null;
+        const signedSides: string[] = [];
+
         if (row.id_doc_front_path) {
           const res = await supabaseAdmin.storage
             .from("acces-kyc-documents")
             .createSignedUrl(row.id_doc_front_path, 60);
           frontUrl = res.data?.signedUrl ?? null;
+          if (frontUrl) signedSides.push("front");
         }
         if (row.id_doc_back_path) {
           const res = await supabaseAdmin.storage
             .from("acces-kyc-documents")
             .createSignedUrl(row.id_doc_back_path, 60);
           backUrl = res.data?.signedUrl ?? null;
+          if (backUrl) signedSides.push("back");
         }
+
+        // Journalisation obligatoire APDP de chaque consultation admin
+        await recordKycAuditLog(supabaseAdmin, {
+          dossierId: row.id,
+          dossierReference: row.reference,
+          adminUserId: user.id,
+          action: "admin_sign_kyc",
+          signedSides,
+          expiresInSeconds: 60,
+          actorIp: getClientIp(req),
+          actorUserAgent: (req.headers.get("user-agent") ?? "").slice(0, 260),
+        });
+
         return json({ frontUrl, backUrl, expiresInSeconds: 60 }, 200, cors);
       }
 
@@ -580,6 +868,8 @@ Deno.serve(async (req) => {
           const purgeDate = new Date();
           purgeDate.setMonth(purgeDate.getMonth() + 6);
           patch.kyc_purge_due_at = purgeDate.toISOString();
+        } else if (nextStatus === "annule") {
+          patch.kyc_purge_due_at = new Date().toISOString();
         }
 
         const { data: updated, error } = await supabaseAdmin
@@ -597,7 +887,7 @@ Deno.serve(async (req) => {
         const dossierId = clean(body.dossier_id, 64);
         const { data: row } = await supabaseAdmin
           .from("acces_dossiers")
-          .select("id_doc_front_path, id_doc_back_path")
+          .select("id, reference, id_doc_front_path, id_doc_back_path, kyc_purge_due_at")
           .eq("id", dossierId)
           .maybeSingle();
 
@@ -622,7 +912,33 @@ Deno.serve(async (req) => {
           .single();
 
         if (error) return json({ error: "Erreur lors de la purge APDP." }, 500, cors);
+
+        await recordKycAuditLog(supabaseAdmin, {
+          dossierId: row.id,
+          dossierReference: row.reference,
+          adminUserId: user.id,
+          action: "admin_purge_kyc",
+          actorIp: getClientIp(req),
+          actorUserAgent: (req.headers.get("user-agent") ?? "").slice(0, 260),
+          metadata: {
+            removed_paths_count: toRemove.length,
+            kyc_purge_due_at: row.kyc_purge_due_at,
+          },
+        });
+
         return json({ dossier: updated }, 200, cors);
+      }
+
+      if (action === "admin_purge_due_kyc") {
+        const requestedLimit = typeof body.limit === "number" ? body.limit : 100;
+        const result = await executeDueKycPurgeBatch(supabaseAdmin, {
+          action: "admin_purge_kyc",
+          adminUserId: user.id,
+          actorIp: getClientIp(req),
+          actorUserAgent: (req.headers.get("user-agent") ?? "").slice(0, 260),
+          limit: requestedLimit,
+        });
+        return json({ ok: true, ...result }, 200, cors);
       }
     }
 

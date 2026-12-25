@@ -17,6 +17,13 @@ import { supabase, supabaseConfig } from '../lib/supabase';
 import { persistRedirectTarget } from '../utils/authRedirect';
 import { processKycFileWithWatermark } from '../utils/kycWatermark';
 import {
+  createMetaEventId,
+  getMetaBrowserIds,
+  trackAccesInitiateCheckout,
+  trackAccesLead,
+  trackAccesWhatsAppContact,
+} from '../utils/metaPixel';
+import {
   ACCES_CONTRACT_VERSION,
   ACCES_SELECTOR_ORDER,
   ACCES_PACKS,
@@ -180,6 +187,7 @@ export default function AccesContratPage() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const drawingRef = useRef(false);
   const [hasSignatureStroke, setHasSignatureStroke] = useState(false);
+  const trackedCheckoutModesRef = useRef<Set<string>>(new Set());
 
   // Soumission & Résultat
   const [submitting, setSubmitting] = useState(false);
@@ -203,6 +211,25 @@ export default function AccesContratPage() {
       setView('dossier');
     }
   }, [user, contractAccepted, view]);
+
+  useEffect(() => {
+    const mode: 'choose' | 'cash' | 'installment' | null =
+      view === 'choose'
+        ? 'choose'
+        : view === 'cash-form'
+          ? 'cash'
+          : view === 'contract-sheet' || view === 'auth' || view === 'dossier'
+            ? 'installment'
+            : null;
+    if (!mode || trackedCheckoutModesRef.current.has(mode)) return;
+    trackedCheckoutModesRef.current.add(mode);
+    trackAccesInitiateCheckout({
+      paymentMode: mode,
+      packSlug: pack.slug,
+      packName: pack.name,
+      value: pack.totalPrice,
+    });
+  }, [view, pack.slug, pack.name, pack.totalPrice]);
 
   useEffect(() => {
     if (view === 'confirmed') return;
@@ -353,9 +380,7 @@ export default function AccesContratPage() {
         throw new Error(uploadErr.message || 'Impossible de téléverser la pièce pour le moment.');
       }
 
-      const metaLabel = processed.watermarked
-        ? `Filigrane APDP appliqué · ${processed.sizeKb} Ko`
-        : `PDF sécurisé · ${processed.sizeKb} Ko`;
+      const metaLabel = `Filigrane APDP appliqué · ${processed.sizeKb} Ko`;
 
       if (side === 'front') {
         setFrontPath(storagePath);
@@ -457,6 +482,8 @@ export default function AccesContratPage() {
 
     setSubmitting(true);
     try {
+      const leadEventId = createMetaEventId('LEAD');
+      const metaTracking = getMetaBrowserIds();
       const headers: Record<string, string> = {
         'Content-Type': 'application/json',
         apikey: supabaseConfig.anonKey,
@@ -481,6 +508,8 @@ export default function AccesContratPage() {
           desired_domain: desiredDomain.trim() || null,
           project_brief: projectBrief.trim(),
           accepted_cash_terms: true,
+          leadEventId,
+          metaTracking,
         }),
       });
 
@@ -489,8 +518,18 @@ export default function AccesContratPage() {
         throw new Error(data.error || 'Impossible d’enregistrer votre commande pour le moment.');
       }
 
+      const saved = data.dossier as SavedDossier;
+      trackAccesLead({
+        reference: saved.reference,
+        paymentMode: 'cash',
+        packSlug: saved.pack_slug,
+        packName: saved.pack_name,
+        value: saved.total_price,
+        eventID: leadEventId,
+      });
+
       clearDraft();
-      setSubmittedDossier(data.dossier as SavedDossier);
+      setSubmittedDossier(saved);
       navigateView('confirmed');
     } catch (err: any) {
       setFormError(err?.message || 'Erreur lors de l’envoi de votre commande.');
@@ -541,6 +580,8 @@ export default function AccesContratPage() {
 
     setSubmitting(true);
     try {
+      const leadEventId = createMetaEventId('LEAD');
+      const metaTracking = getMetaBrowserIds();
       const signatureDataUrl =
         hasSignatureStroke && canvasRef.current ? canvasRef.current.toDataURL('image/png') : null;
       const canonicalText = buildCanonicalContractText(
@@ -583,6 +624,8 @@ export default function AccesContratPage() {
           accepted_apdp: true,
           signature_typed_name: signatureTyped.trim(),
           signature_data_url: signatureDataUrl,
+          leadEventId,
+          metaTracking,
         }),
       });
 
@@ -591,8 +634,18 @@ export default function AccesContratPage() {
         throw new Error(data.error || 'Impossible d’enregistrer votre dossier pour le moment.');
       }
 
+      const saved = data.dossier as SavedDossier;
+      trackAccesLead({
+        reference: saved.reference,
+        paymentMode: 'installment',
+        packSlug: saved.pack_slug,
+        packName: saved.pack_name,
+        value: saved.total_price,
+        eventID: leadEventId,
+      });
+
       clearDraft();
-      setSubmittedDossier(data.dossier as SavedDossier);
+      setSubmittedDossier(saved);
       navigateView('confirmed');
     } catch (err: any) {
       setFormError(err?.message || 'Erreur lors de la validation du dossier.');
@@ -704,6 +757,25 @@ export default function AccesContratPage() {
                 </div>
               </div>
             </button>
+          </div>
+
+          <div className="text-center pt-2">
+            <a
+              href={buildWhatsAppAccesUrl(`Bonjour MIDEESSI, j'aimerais être conseillé pour lancer mon site web (${pack.name}).`)}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() =>
+                trackAccesWhatsAppContact({
+                  source: 'acces_contrat_choose',
+                  packSlug: pack.slug,
+                  packName: pack.name,
+                  value: pack.totalPrice,
+                })
+              }
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#4B5563] hover:text-[#191970] underline underline-offset-4 transition-colors"
+            >
+              Préférez-vous démarrer directement sur WhatsApp ? ({ACCES_WHATSAPP_DISPLAY})
+            </a>
           </div>
         </div>
       </div>
@@ -1102,6 +1174,15 @@ export default function AccesContratPage() {
                   href={buildWhatsAppAccesUrl(`Bonjour MIDEESSI, je souhaite commander un ${pack.name} en paiement comptant.`)}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() =>
+                    trackAccesWhatsAppContact({
+                      source: 'acces_contrat_cash_form',
+                      paymentMode: 'cash',
+                      packSlug: pack.slug,
+                      packName: pack.name,
+                      value: pack.totalPrice,
+                    })
+                  }
                   className="m-btn-secondary flex-none !px-3.5 sm:!px-6 !py-3 text-xs sm:text-sm"
                 >
                   WhatsApp
@@ -1394,7 +1475,7 @@ export default function AccesContratPage() {
                   3. Pièce d’identité (filigrane APDP automatique)
                 </h2>
                 <p className="text-xs text-[#4B5563] leading-relaxed">
-                  Votre photo reçoit automatiquement le filigrane « USAGE EXCLUSIF CONTRAT MIDEESSI TECH SARL » avant envoi dans notre coffre privé. Suppression définitive sous 6 mois après règlement final.
+                  Importez uniquement une photo nette (JPG, PNG ou WebP) : notre système applique automatiquement le filigrane « USAGE EXCLUSIF MIDEESSI ACCÈS — MIDEESSI TECH SARL » avant envoi dans notre coffre privé. Suppression définitive sous 6 mois après règlement final.
                 </p>
               </div>
 
@@ -1446,7 +1527,7 @@ export default function AccesContratPage() {
                         {uploadingSide === 'front' ? 'Filigrane & envoi…' : frontPath ? 'Remplacer le recto' : 'Choisir ou photographier'}
                         <input
                           type="file"
-                          accept="image/*,application/pdf"
+                          accept="image/jpeg,image/png,image/webp"
                           className="hidden"
                           onChange={(e) => handleKycFile('front', e.target.files?.[0] ?? null)}
                         />
@@ -1468,7 +1549,7 @@ export default function AccesContratPage() {
                         {uploadingSide === 'back' ? 'Filigrane & envoi…' : backPath ? 'Remplacer le verso' : 'Ajouter le verso'}
                         <input
                           type="file"
-                          accept="image/*,application/pdf"
+                          accept="image/jpeg,image/png,image/webp"
                           className="hidden"
                           onChange={(e) => handleKycFile('back', e.target.files?.[0] ?? null)}
                         />
@@ -1649,6 +1730,15 @@ export default function AccesContratPage() {
                 href={confirmWhatsAppUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() =>
+                  trackAccesWhatsAppContact({
+                    source: 'acces_contrat_confirmed',
+                    paymentMode: submittedDossier.payment_mode,
+                    packSlug: submittedDossier.pack_slug,
+                    packName: submittedDossier.pack_name,
+                    value: submittedDossier.total_price,
+                  })
+                }
                 className="m-btn-primary flex-1 sm:flex-none !px-4 sm:!px-7 !py-3 text-xs sm:text-sm"
               >
                 <ExternalLink className="w-4 h-4 shrink-0" />

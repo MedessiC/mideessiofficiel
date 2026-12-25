@@ -4,6 +4,8 @@ import { ArrowRight } from 'lucide-react';
 import lottie from 'lottie-web';
 import { useProjects } from '../contexts/ProjectContext';
 import { getRoute } from '../utils/routes';
+import { ACCES_WHATSAPP_DISPLAY, buildWhatsAppAccesUrl } from '../data/accesOffer';
+import { trackAccesWhatsAppContact } from '../utils/metaPixel';
 import { EssorHandShowcase } from '../components/EssorHandShowcase';
 import { EssorRichText } from '../components/EssorText';
 import SEO from '../components/SEO';
@@ -197,6 +199,25 @@ function HeroSection({ hasLeadingSpotlight = false }: { hasLeadingSpotlight?: bo
               >
                 Lancer mon site
               </Link>
+            </div>
+            <div className="mt-3 pointer-events-auto relative z-20">
+              <a
+                href={buildWhatsAppAccesUrl("Bonjour MIDEESSI, je souhaite lancer mon site web avec l'offre ACCÈS. Pouvez-vous m'accompagner ?")}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  trackAccesWhatsAppContact({
+                    source: 'home_hero_acces',
+                    packSlug: 'mideessi-acces',
+                    packName: 'MIDEESSI ACCES',
+                    value: 125000,
+                  });
+                }}
+                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#4B5563] hover:text-[#191970] underline underline-offset-4 transition-colors"
+              >
+                Ou démarrer directement sur WhatsApp ({ACCES_WHATSAPP_DISPLAY})
+              </a>
             </div>
           </div>
 

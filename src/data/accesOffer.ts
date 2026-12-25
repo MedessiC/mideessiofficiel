@@ -30,7 +30,7 @@ export interface AccesFeatureAddon {
   includedIn?: AccesPackSlug[];
 }
 
-export const ACCES_CONTRACT_VERSION = 'v1.1-2026-12';
+export const ACCES_CONTRACT_VERSION = 'v1.2-2026-12';
 export const ACCES_WHATSAPP_NUMBER = '22990118443';
 export const ACCES_WHATSAPP_DISPLAY = '+229 90 11 84 43';
 export const ACCES_HERO_STARTING_PRICE = '50 000 FCFA';
@@ -338,11 +338,11 @@ export function buildAccesContractArticles(
   return [
     {
       number: 'Article 1',
-      title: 'Objet du contrat, périmètre et spécificités',
+      title: 'Objet du contrat, périmètre et qualification juridique',
       paragraphs: [
-        `Le présent contrat est conclu entre MIDEESSI TECH S.A.R.L. (Capital social : 3 000 000 FCFA, RCCM RB/COT/26 B 43411, IFU 3202688549855, siège social : Îlot 1953, Parcelle O, Zogbo, Cotonou, République du Bénin, représentée par son Gérant Vivotin Medessi COOVI) et ${clientText}.`,
+        `Le présent contrat est conclu entre MIDEESSI TECH S.A.R.L. (Capital social : 3 000 000 FCFA, RCCM RB/COT/26 B 43411, IFU 3202688549855, siège social : Îlot 1953, Parcelle O, Zogbo, 9e arrondissement, Cotonou, République du Bénin, représentée par son Gérant Vivotin Medessi COOVI) et ${clientText}.`,
         `MIDEESSI TECH S.A.R.L. s’engage à concevoir, développer et mettre en ligne la solution choisie : ${solutionDescription} (nom de domaine souhaité : ${domainText}), dans un délai indicatif de ${pack.estimatedDays} à compter de la réunion des conditions de démarrage prévues à l’Article 3.${addonsSummary}`,
-        'Le présent engagement constitue une prestation de services numériques à paiement fractionné : il ne constitue en aucun cas un prêt d’argent, un crédit bancaire ni une opération soumise à intérêt.',
+        'Qualification juridique : le présent engagement constitue une prestation de services numériques (contrat d’entreprise) à paiement fractionné en trois (3) tranches commerciales, à tarif forfaitaire ferme identique au règlement comptant, consenti directement par MIDEESSI TECH S.A.R.L. dans l’exercice normal de son activité conformément au droit commercial OHADA (AUDCG) et aux dérogations de la réglementation bancaire UMOA.',
       ],
     },
     {
@@ -360,7 +360,7 @@ export function buildAccesContractArticles(
       number: 'Article 3',
       title: 'Conditions obligatoires de démarrage et révisions',
       paragraphs: [
-        'La création et la mise en ligne ne démarrent qu’après la réunion effective de quatre éléments : (1) acceptation et signature du présent contrat, (2) transmission d’une copie lisible d’une pièce d’identité en cours de validité (CIP, CNI ou Passeport), (3) validation écrite du montant définitif et encaissement effectif du premier versement, et (4) validation du brief fonctionnel (activité, contacts, logo ou échange vocal de 15 minutes).',
+        'La création et la mise en ligne ne démarrent qu’après la réunion effective de quatre éléments : (1) acceptation et signature du présent contrat, (2) transmission d’une photo nette (JPG, PNG ou WebP) d’une pièce d’identité en cours de validité (CIP, CNI ou Passeport) marquée automatiquement du filigrane APDP, (3) validation écrite du montant définitif et encaissement effectif du premier versement, et (4) validation du brief fonctionnel (activité, contacts, logo ou échange vocal de 15 minutes).',
         'Avant ouverture publique, MIDEESSI TECH S.A.R.L. soumet un lien privé d’aperçu au Client. Deux (2) séries de retouches mineures (textes, couleurs, visuels) sont incluses dans le périmètre validé. Le Client dispose de cinq (5) jours ouvrés pour formuler ses observations.',
       ],
     },
@@ -369,7 +369,7 @@ export function buildAccesContractArticles(
       title: 'Exploitation immédiate et réserve de propriété technique',
       paragraphs: [
         'Dès la validation de l’aperçu et la mise en ligne, le Client exploite librement et publiquement son site web pour son activité commerciale ou professionnelle.',
-        'Toutefois, par dérogation expresse et jusqu’au paiement intégral du montant définitif convenu, MIDEESSI TECH S.A.R.L. conserve la propriété et l’administration technique exclusive du code source, de l’hébergement, des bases de données serveur et du transfert du nom de domaine.',
+        'Toutefois, conformément aux articles 72 à 78 de l’Acte uniforme OHADA portant organisation des sûretés (AUS) et à l’Annexe VII de l’Accord de Bangui (OAPI), jusqu’au paiement intégral du montant définitif convenu, MIDEESSI TECH S.A.R.L. conserve la propriété et l’administration technique exclusive du code source, de l’hébergement, des bases de données serveur et du transfert du nom de domaine.',
         'Le transfert définitif et intégral de l’ensemble des accès techniques, du code source et du nom de domaine au Client intervient sous cinq (5) jours ouvrés après encaissement confirmé de la dernière mensualité.',
       ],
     },
@@ -383,19 +383,19 @@ export function buildAccesContractArticles(
     },
     {
       number: 'Article 6',
-      title: 'Protection des données personnelles (Loi n° 2017-20 — APDP Bénin)',
+      title: 'Protection des données personnelles (Livre V, Loi n° 2017-20 — APDP Bénin)',
       paragraphs: [
-        'Les informations d’identité et la copie de la pièce d’identité transmises par le Client (stockées dans un espace privé chiffré à accès restreint et protégées par filigrane d’usage exclusif) sont traitées uniquement par MIDEESSI TECH S.A.R.L. pour l’identification du cocontractant, l’exécution du contrat, la facturation et le suivi des échéances.',
-        'La copie de la pièce d’identité est supprimée définitivement au plus tard six (6) mois après le règlement intégral du contrat. Les contrats et factures comptables sont archivés selon les délais légaux en vigueur.',
-        'Conformément au Code du Numérique en République du Bénin, le Client dispose des droits d’accès, de rectification, de suppression, d’opposition et d’oubli numérique en écrivant à contact@mideessi.com (réponse sous 1 mois) et peut saisir l’APDP Bénin (apdp.bj).',
+        'Conformément au Livre V de la Loi n° 2017-20 portant Code du Numérique en République du Bénin, les informations d’identité et la photo de la pièce d’identité transmises par le Client (marquée automatiquement du filigrane d’usage exclusif MIDEESSI ACCÈS, stockée dans un coffre privé chiffré et consultée uniquement par URL signée temporaire de 60 secondes avec journal d’audit) sont traitées exclusivement par MIDEESSI TECH S.A.R.L. pour l’identification du cocontractant, l’exécution du contrat, la facturation et le suivi des échéances.',
+        'La copie de la pièce d’identité est supprimée définitivement au plus tard six (6) mois après le règlement intégral du contrat (ou sous 30 jours pour un dossier abandonné sans démarrage). Les contrats et factures comptables sont archivés selon les délais légaux en vigueur (5 à 10 ans).',
+        'Conformément aux articles 437 et suivants du Code du Numérique, le Client dispose des droits d’accès, de rectification, de suppression, d’opposition et d’oubli numérique en écrivant à contact@mideessi.com (réponse sous 30 jours calendaires) et peut saisir l’APDP Bénin (https://apdp.bj).',
       ],
     },
     {
       number: 'Article 7',
-      title: 'Preuve électronique, droit applicable et litiges',
+      title: 'Preuve électronique (Livre II, Loi n° 2017-20), droit applicable et litiges',
       paragraphs: [
-        'Le Client reconnaît expressément que son authentification sur mideessi.com, son acceptation horodatée, les cases cochées et sa signature électronique valent engagement contractuel au même titre qu’une signature manuscrite conformément au Livre V du Code du Numérique du Bénin.',
-        'Le présent contrat est régi par le droit en vigueur en République du Bénin. Tout différend fera l’objet d’une tentative de règlement amiable préalable de quinze (15) jours avant saisine des juridictions compétentes de Cotonou.',
+        'Conformément au Livre II de la Loi n° 2017-20 portant Code du Numérique en République du Bénin (articles 284 à 286 relatifs à la signature électronique et articles 299 à 300 relatifs à l’horodatage électronique) ainsi qu’à l’article 5 de l’AUDCG OHADA, le Client reconnaît expressément que son authentification sur mideessi.com, ses cases cochées, sa signature électronique, l’horodatage serveur UTC, son adresse IP et l’empreinte cryptographique SHA-256 valent signature originale et font pleine foi entre les Parties, au même titre que les échanges sur les adresses email et numéros WhatsApp officiels déclarés.',
+        'Le présent contrat est régi par le droit en vigueur en République du Bénin et les Actes uniformes OHADA. Tout différend fera l’objet d’une tentative de règlement amiable préalable de quinze (15) jours avant saisine du Tribunal de Commerce de Cotonou (pour les litiges commerciaux) ou des juridictions compétentes de Cotonou.',
       ],
     },
   ];
@@ -405,11 +405,11 @@ export function buildGeneralAccesContractArticles(): ContractArticle[] {
   return [
     {
       number: 'Article 1',
-      title: 'Objet du contrat et parties engagées',
+      title: 'Objet du contrat, parties engagées et qualification juridique',
       paragraphs: [
-        'Le présent contrat est conclu entre MIDEESSI TECH S.A.R.L. (Capital social : 3 000 000 FCFA, RCCM RB/COT/26 B 43411, IFU 3202688549855, siège social : Îlot 1953, Parcelle O, Zogbo, Cotonou, République du Bénin, représentée par son Gérant Vivotin Medessi COOVI) et le Client identifié lors de la validation de son dossier sur mideessi.com.',
+        'Le présent contrat est conclu entre MIDEESSI TECH S.A.R.L. (Capital social : 3 000 000 FCFA, RCCM RB/COT/26 B 43411, IFU 3202688549855, siège social : Îlot 1953, Parcelle O, Zogbo, 9e arrondissement, Cotonou, République du Bénin, représentée par son Gérant Vivotin Medessi COOVI) et le Client identifié lors de la validation de son dossier sur mideessi.com.',
         'MIDEESSI TECH S.A.R.L. s’engage à concevoir, développer et mettre en ligne la solution web définie au dossier du Client (site vitrine, portfolio, boutique e-commerce, application web ou projet spécifique), dans le délai indicatif confirmé lors du démarrage.',
-        'Le présent engagement constitue une prestation de services numériques à paiement fractionné : il ne constitue en aucun cas un prêt d’argent, un crédit bancaire ni une opération soumise à intérêt.',
+        'Qualification juridique : le présent engagement constitue une prestation de services numériques (contrat d’entreprise) à paiement fractionné en trois (3) tranches commerciales, à tarif forfaitaire ferme identique au règlement comptant, consenti directement par MIDEESSI TECH S.A.R.L. dans l’exercice normal de son activité conformément au droit commercial OHADA (AUDCG) et aux dérogations de la réglementation bancaire UMOA.',
       ],
     },
     {
@@ -426,7 +426,7 @@ export function buildGeneralAccesContractArticles(): ContractArticle[] {
       number: 'Article 3',
       title: 'Conditions de démarrage et révisions incluses',
       paragraphs: [
-        'La production ne démarre qu’après réunion effective de quatre éléments : (1) acceptation et signature électronique du présent contrat, (2) transmission d’une copie lisible d’une pièce d’identité en cours de validité (CIP, CNI ou Passeport), (3) accord écrit sur le montant définitif et encaissement du 1er versement, et (4) validation du brief de base (textes, logo ou échange vocal de 15 minutes).',
+        'La production ne démarre qu’après réunion effective de quatre éléments : (1) acceptation et signature électronique du présent contrat, (2) transmission d’une photo nette (JPG, PNG ou WebP) d’une pièce d’identité en cours de validité (CIP, CNI ou Passeport) marquée automatiquement du filigrane APDP, (3) accord écrit sur le montant définitif et encaissement du 1er versement, et (4) validation du brief de base (textes, logo ou échange vocal de 15 minutes).',
         'Un lien privé d’aperçu est transmis avant mise en ligne publique. Deux (2) séries de retouches mineures sont incluses. Le Client dispose de cinq (5) jours ouvrés pour formuler ses retours.',
       ],
     },
@@ -435,7 +435,7 @@ export function buildGeneralAccesContractArticles(): ContractArticle[] {
       title: 'Exploitation immédiate et réserve de propriété technique',
       paragraphs: [
         'Dès validation de l’aperçu et mise en ligne, le Client exploite publiquement son site web pour son activité commerciale ou professionnelle.',
-        'Jusqu’au règlement intégral du prix convenu, MIDEESSI TECH S.A.R.L. conserve la propriété et l’administration technique exclusive du code source, de l’hébergement, des bases de données serveur et du transfert du nom de domaine.',
+        'Conformément aux articles 72 à 78 de l’Acte uniforme OHADA portant organisation des sûretés (AUS) et à l’Annexe VII de l’Accord de Bangui (OAPI), jusqu’au règlement intégral du prix convenu, MIDEESSI TECH S.A.R.L. conserve la propriété et l’administration technique exclusive du code source, de l’hébergement, des bases de données serveur et du transfert du nom de domaine.',
         'Le transfert définitif et intégral de l’ensemble des accès techniques, du code source et du nom de domaine intervient sous cinq (5) jours ouvrés après encaissement confirmé de la dernière mensualité.',
       ],
     },
@@ -449,18 +449,18 @@ export function buildGeneralAccesContractArticles(): ContractArticle[] {
     },
     {
       number: 'Article 6',
-      title: 'Protection des données personnelles (Loi n° 2017-20 — APDP Bénin)',
+      title: 'Protection des données personnelles (Livre V, Loi n° 2017-20 — APDP Bénin)',
       paragraphs: [
-        'Les données d’identité et la copie de pièce d’identité (marquée automatiquement du filigrane d’usage exclusif MIDEESSI et stockée dans un coffre privé chiffré à accès restreint) sont traitées uniquement pour l’identification du cocontractant, l’exécution du contrat, la facturation et le suivi des échéances.',
-        'La copie de la pièce d’identité est supprimée définitivement au plus tard six (6) mois après le règlement intégral du contrat. Le Client peut exercer ses droits d’accès, rectification, suppression et opposition auprès de contact@mideessi.com (réponse sous 1 mois) ou saisir l’APDP Bénin (apdp.bj).',
+        'Conformément au Livre V de la Loi n° 2017-20 portant Code du Numérique en République du Bénin, les données d’identité et la photo de pièce d’identité (marquée automatiquement du filigrane d’usage exclusif MIDEESSI ACCÈS, stockée dans un coffre privé chiffré et consultée uniquement par URL signée temporaire de 60 secondes journalisée) sont traitées uniquement pour l’identification du cocontractant, l’exécution du contrat, la facturation et le suivi des échéances.',
+        'La copie de la pièce d’identité est supprimée définitivement au plus tard six (6) mois après le règlement intégral du contrat (ou sous 30 jours pour un dossier abandonné sans démarrage). Le Client peut exercer ses droits d’accès, rectification, suppression et opposition auprès de contact@mideessi.com (réponse sous 30 jours calendaires) ou saisir l’APDP Bénin (https://apdp.bj).',
       ],
     },
     {
       number: 'Article 7',
-      title: 'Preuve électronique, droit applicable et règlement des litiges',
+      title: 'Preuve électronique (Livre II, Loi n° 2017-20), droit applicable et règlement des litiges',
       paragraphs: [
-        'Conformément au Livre V du Code du Numérique en République du Bénin, l’authentification sur mideessi.com, l’acceptation horodatée, les cases cochées et la signature électronique valent engagement contractuel au même titre qu’une signature manuscrite.',
-        'Le présent contrat est régi par le droit béninois. Tout différend fera l’objet d’une tentative de règlement amiable de quinze (15) jours avant saisine des juridictions compétentes de Cotonou.',
+        'Conformément au Livre II de la Loi n° 2017-20 portant Code du Numérique en République du Bénin (articles 284 à 286 relatifs à la signature électronique et articles 299 à 300 relatifs à l’horodatage électronique) et à l’article 5 de l’AUDCG OHADA, l’authentification sur mideessi.com, l’acceptation horodatée, les cases cochées, la signature électronique et l’empreinte cryptographique SHA-256 valent engagement contractuel original et font pleine foi entre les Parties.',
+        'Le présent contrat est régi par le droit béninois et les Actes uniformes OHADA. Tout différend fera l’objet d’une tentative de règlement amiable de quinze (15) jours avant saisine du Tribunal de Commerce de Cotonou (pour les litiges commerciaux) ou des juridictions compétentes de Cotonou.',
       ],
     },
   ];

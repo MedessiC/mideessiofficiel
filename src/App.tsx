@@ -17,6 +17,7 @@ import PageLoader from './components/PageLoader';
 import NewHome from './pages/NewHome';
 import { ProjectProvider } from './contexts/ProjectContext';
 import { trackMetaPageView } from './utils/metaPixel';
+import { initGa4, trackGa4PageView } from './utils/analytics';
 
 const About = lazy(() => import('./pages/About'));
 const Learn = lazy(() => import('./pages/Learn'));
@@ -102,11 +103,14 @@ function AppContent() {
   const { loading: clientLoading } = useClientAuth();
 
   useEffect(() => {
+    initGa4();
     if (isFirstRouteRef.current) {
       isFirstRouteRef.current = false;
+      trackGa4PageView(`${location.pathname}${location.search}`);
       return;
     }
     trackMetaPageView();
+    trackGa4PageView(`${location.pathname}${location.search}`);
   }, [location.pathname, location.search]);
 
   const isAdminRoute = location.pathname.startsWith('/admin');

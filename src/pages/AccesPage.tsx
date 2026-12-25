@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Plus, Minus } from 'lucide-react';
 import SEO from '../components/SEO';
 import { AccesPrototypeScreen } from '../components/acces/AccesLaptopMockups';
 import { getRoute } from '../utils/routes';
+import { trackAccesViewContent, trackAccesWhatsAppContact } from '../utils/metaPixel';
 import {
   ACCES_HERO_ORDER,
   ACCES_HERO_STARTING_PRICE,
@@ -80,7 +81,7 @@ const FAQS = [
   },
   {
     q: 'Pourquoi demander une pièce d’identité et un contrat écrit ?',
-    a: 'Le contrat MIDEESSI TECH S.A.R.L. sécurise les deux parties (périmètre, délai, paiement fractionné sans prêt ni intérêt). Votre photo est automatiquement marquée d’un filigrane « Usage exclusif contrat MIDEESSI », stockée dans un coffre privé et supprimée définitivement au plus tard 6 mois après le règlement final (Loi APDP Bénin).',
+    a: 'Le contrat MIDEESSI TECH S.A.R.L. sécurise les deux parties (périmètre, délai, paiement fractionné en 3 tranches à tarif forfaitaire ferme, encadré par contrat écrit MIDEESSI ACCÈS). Votre photo (JPG, PNG ou WebP) est automatiquement marquée d’un filigrane « Usage exclusif MIDEESSI ACCÈS », stockée dans un coffre privé et supprimée définitivement au plus tard 6 mois après le règlement final (Loi APDP Bénin).',
   },
   {
     q: 'Et si je n’ai pas encore mes textes ni ma pièce sur moi aujourd’hui ?',
@@ -105,6 +106,7 @@ export default function AccesPage() {
   const [openFaq, setOpenFaq] = useState<number>(0);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const viewTrackedRef = useRef(false);
   const swipeRef = useRef<{ active: boolean; startX: number; startY: number; dx: number; horizontal: boolean | null; moved: boolean }>({
     active: false,
     startX: 0,
@@ -113,6 +115,16 @@ export default function AccesPage() {
     horizontal: null,
     moved: false,
   });
+
+  useEffect(() => {
+    if (viewTrackedRef.current) return;
+    viewTrackedRef.current = true;
+    trackAccesViewContent({
+      packSlug: 'mideessi-acces',
+      packName: 'MIDEESSI ACCES',
+      value: 125000,
+    });
+  }, []);
 
   useEffect(() => {
     const updateWidth = () => {
@@ -402,6 +414,24 @@ export default function AccesPage() {
             <Link to={tarifsHref} className="acces-btn-secondary">
               Voir les tarifs
             </Link>
+          </div>
+          <div className="pt-1">
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() =>
+                trackAccesWhatsAppContact({
+                  source: 'acces_page_hero',
+                  packSlug: heroPack.slug,
+                  packName: heroPack.name,
+                  value: heroPack.totalPrice,
+                })
+              }
+              className="inline-flex items-center gap-1.5 text-xs text-white/75 hover:text-white underline underline-offset-4 transition-colors"
+            >
+              Ou démarrer directement sur WhatsApp ({ACCES_WHATSAPP_DISPLAY})
+            </a>
           </div>
         </div>
 
@@ -735,6 +765,14 @@ export default function AccesPage() {
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() =>
+                trackAccesWhatsAppContact({
+                  source: 'acces_page_bottom',
+                  packSlug: heroPack.slug,
+                  packName: heroPack.name,
+                  value: heroPack.totalPrice,
+                })
+              }
               className="acces-btn-secondary"
             >
               WhatsApp
