@@ -1,7 +1,7 @@
 import { supabaseConfig } from '../lib/supabase';
 import { trackGa4Event } from './analytics';
 
-export const META_PIXEL_ID = '1196536839526928';
+export const META_PIXEL_ID = '1786432805790912';
 
 type FbqFn = (
   command: 'init' | 'track' | 'trackCustom',

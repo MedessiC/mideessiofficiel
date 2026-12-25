@@ -45,7 +45,7 @@ export interface SendMetaCapiBookEventParams {
   testEventCode?: string | null;
 }
 
-const DEFAULT_META_PIXEL_ID = "1196536839526928";
+const DEFAULT_META_PIXEL_ID = "1786432805790912";
 
 async function sha256Hex(value: string): Promise<string> {
   const data = new TextEncoder().encode(value);
