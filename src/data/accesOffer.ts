@@ -31,8 +31,8 @@ export interface AccesFeatureAddon {
 }
 
 export const ACCES_CONTRACT_VERSION = 'v1.2-2026-12';
-export const ACCES_WHATSAPP_NUMBER = '22990118443';
-export const ACCES_WHATSAPP_DISPLAY = '+229 90 11 84 43';
+export const ACCES_WHATSAPP_NUMBER = '2290190118443';
+export const ACCES_WHATSAPP_DISPLAY = '+229 01 90 11 84 43';
 export const ACCES_HERO_STARTING_PRICE = '50 000 FCFA';
 
 export const ACCES_PACKS: Record<AccesPackSlug, AccesPackDefinition> = {

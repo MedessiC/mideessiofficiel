@@ -10,7 +10,7 @@ Site web : https://mideessi.com
 Page dédiée Offre ACCÈS : https://mideessi.com/acces
 Contrat & Dossier en ligne : https://mideessi.com/acces/contrat
 Email : contact@mideessi.com
-Téléphone / WhatsApp principal : +229 90 11 84 43
+Téléphone / WhatsApp principal : +229 01 90 11 84 43 (lien direct : https://wa.me/2290190118443)
 
 === OFFRE PHARE : MIDEESSI ACCÈS (Création de site web avec paiement échelonné) ===
 Principe : Prestation de services numériques à paiement fractionné en 3 tranches (ou comptant 1x), sans prêt d'argent ni intérêt, encadrée par contrat écrit MIDEESSI TECH S.A.R.L.

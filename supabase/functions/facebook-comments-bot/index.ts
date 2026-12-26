@@ -167,8 +167,8 @@ async function classifyAndDraftReply(
     : `de la Page Facebook officielle ${settings.page_name}`;
   const dmChannel = isInstagram ? "DM Instagram" : "message privé Messenger";
   const linkHint = isInstagram
-    ? "indique le lien en bio (mideessi.com/acces) et/ou WhatsApp +229 90 11 84 43 (évite les URLs trop longues en commentaire Instagram)"
-    : "donne le lien https://mideessi.com/acces et/ou WhatsApp +229 90 11 84 43";
+    ? "indique le lien en bio (mideessi.com/acces) et/ou WhatsApp direct https://wa.me/2290190118443 (+229 01 90 11 84 43)"
+    : "donne le lien direct WhatsApp https://wa.me/2290190118443 (+229 01 90 11 84 43) et/ou https://mideessi.com/acces";
 
   const extraBlock = settings.custom_instructions.trim()
     ? `\n\n=== CONSIGNES SUPPLÉMENTAIRES ADMIN ===\n${settings.custom_instructions.trim()}`
@@ -190,7 +190,7 @@ ${DEFAULT_MIDEESSI_KNOWLEDGE}${extraBlock}
    - "ignored" : simple emoji isolé sans question, simple mention d'un ami, ou texte incompréhensible -> NE PAS répondre automatiquement.
 3. Si classification vaut "prospect" ou "question" :
    - public_reply : 2 à 4 phrases courtes, chaleureuses, professionnelles en français. Si un nom/pseudo réel est connu (${firstName ? `interlocuteur : "${firstName}"` : "aucun nom disponible — salue simplement par « Bonjour »"}), utilise-le naturellement, réponds directement à la question (Site vitrine dès 125 000 FCFA, E-Commerce dès 150 000 FCFA, projets sur mesure sur devis, formations tech MICODÉ ; paiement comptant ou paiement fractionné en 3 tranches dès 50 000 FCFA encadré par contrat MIDEESSI ACCÈS) et ${linkHint}. Maximum 430 caractères, 0 à 1 emoji.
-   - private_reply : court ${dmChannel} chaleureux (2 à 3 phrases) pour poursuivre directement la discussion et demander son type de projet ou lui envoyer https://mideessi.com/acces/contrat et WhatsApp +229 90 11 84 43. Maximum 380 caractères.
+   - private_reply : court ${dmChannel} chaleureux (2 à 3 phrases) pour poursuivre directement la discussion et demander son type de projet ou lui envoyer le lien direct WhatsApp https://wa.me/2290190118443 (+229 01 90 11 84 43) et https://mideessi.com/acces/contrat. Maximum 380 caractères.
 4. Si classification vaut "praise" :
    - should_reply_public=true avec un court remerciement chaleureux (1 à 2 phrases), should_reply_private=false.
 5. Si classification vaut "negative", "spam" ou "ignored" :
